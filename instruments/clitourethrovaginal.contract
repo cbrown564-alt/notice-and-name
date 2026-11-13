@@ -7,7 +7,7 @@ use Sagittal, sagX, sagY, sagPlace, sagBulbPath, sagShaftPath, sagUrethraPath fr
 
 fn cuvCount(clit: bool, urethra: bool, wall: bool): number = (clit ? 1 : 0) + (urethra ? 1 : 0) + (wall ? 1 : 0)
 fn cuvOne(clit: bool, urethra: bool): string = clit ? "The clitoris. Most of it is inside, reaching back beside the urethra and the front wall." : urethra ? "The urethra, wrapped in spongy tissue, runs just in front of the vaginal wall." : "The front wall of the vagina. The urethra and the internal clitoris lie right against it."
-fn cuvLine(clit: bool, urethra: bool, wall: bool): string = cuvCount(clit, urethra, wall) == 0 ? "Three tissues share this small space. Tap each one to light it." : cuvCount(clit, urethra, wall) == 1 ? cuvOne(clit, urethra) : cuvCount(clit, urethra, wall) == 2 ? "Two of the three. They are joined, not just near: pressure on one moves the other." : "Not a button: a neighbourhood. Clitoris, urethra and front wall respond together, and that is what G-spot names."
+fn cuvLine(clit: bool, urethra: bool, wall: bool): string = cuvCount(clit, urethra, wall) == 0 ? "Three tissues share this small space. Tap each one to light it." : cuvCount(clit, urethra, wall) == 1 ? cuvOne(clit, urethra) : cuvCount(clit, urethra, wall) == 2 ? "Two of the three. They are joined, not just near: pressure on one moves the other." : "Not a button: a neighbourhood. Clitoris, urethra and front wall respond together, which may be what G-spot has been naming."
 
 keyframes cuv-breathe
   50% scale=1.07 opacity=0.6

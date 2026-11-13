@@ -3,7 +3,70 @@
 **What this is.** A machine fact-check of every factual and quantitative claim in
 `content.ts`, the instruments' captions and `docs/DESIGN.md`, made on 2026-11-13.
 It is preparation for the review by a named clinician or researcher, not a
-substitute for it. Nothing in the app has been changed on the strength of it yet.
+substitute for it. A second pass the same day re-read the primary abstracts and
+applied the corrections listed under "Status" below; the table in section 1
+still describes the text as it stood before them.
+
+## Status after the second pass
+
+**Re-verified.** The abstracts of 27 cited or proposed papers were read from
+PubMed itself (not through search results), and Hensel 2021 in full text at PLOS
+ONE. Every [A] verdict in section 1 held. Three [S] or [M] points are now
+confirmed from the primary source:
+
+- Uloko 2023: seven samples from transmasculine patients having phalloplasty,
+  five analysed; 5,140 fibres per nerve, doubled to 10,281 (row 3).
+- Hensel 2021: the items ask whether women had **ever** used or found
+  pleasurable each technique; 76.4% and 83.8% are in the results text; the
+  survey was run by Ipsos, funded by For Goodness Sake LLC, and the lead author
+  consults for it (row 14).
+- Frederick 2018: the abstract's wording is "deep kissing, manual genital
+  stimulation, and/or oral sex in addition to vaginal intercourse" (row 4).
+
+One new source: Hilliges 1995 found free nerve endings in the epithelium only
+near the entrance, which supports the shallowing instrument's fine-touch claim
+better than the density counts do (row 5).
+
+**Applied** to `content.ts`, the captions, the tests and `DESIGN.md`:
+
+| Rows | What changed |
+|---|---|
+| 1, 21 | Warm-up: the Chivers cite and "twenty to forty-five minutes" are gone; Kukkonen 2007 is cited for the one timed figure. The instrument's axis no longer shows minutes (Start to Later; chips At rest, Arriving, Filling, Full). Two captions reworded. Lubricant, menopause, breastfeeding and medication are mentioned in Try. |
+| 2 | Non-concordance: one meta-analysis, r = .26 and .66, "10-30% overlap" deleted; a line that response during unwanted contact is a reflex and never consent; the Reflect prompt softened. |
+| 3 | Nerve density: Uloko 2023 cited for the count, "nerve fibres", "a small study". |
+| 4 | Golden Trio: Richters 2006 added and cited for 50 and 86; Frederick's own trio named. The instrument's middle step still says 71 (see Open). |
+| 5 | Shallowing: captions and Understand name the studies on both sides. |
+| 6 | Reaching Inside: Foldès & Buisson described as what it was; Komisaruk 2011 added; "Deeper is a different place, not a nearer one"; "a few centimetres in" is now "not far in". |
+| 7 | The Gap: "a large US online survey"; "Same bodies, different script" replaced in the text, the caption and DESIGN.md. |
+| 8 | The Whole Clitoris: O'Connell 1998 and 2005 cited for the structure only; nine centimetres is called "the figure usually quoted" (see Open). |
+| 9 | Pulsing: Masters & Johnson 1966 and Bohlen 1982 replace Meston & Buss; the lengthening gaps are stated. |
+| 10 | Brakes: Bancroft 2009 and Graham 2006 cited; "outweigh" softened to "for many people" and marked as a clinician's observation. The instrument's arithmetic is unchanged. |
+| 11 | Language of Touch: cut back to what the abstract supports (specific, varied preferences). The direct-versus-beside claim is removed, not replaced, because the tables were not seen. |
+| 12 | Asking: "something about sex"; "women", not "people"; the last sentence marked as advice. |
+| 13, 14 | Pairing, Angling, Rocking, Shallowing: labels say "have made / have found", the funder is named in each `source`, Herbenick 2018 added to Pairing. |
+| 15 | Body Appreciation: one study of 247 women, as found. |
+| 16 | The Front Wall: "may be what G-spot has been naming"; no separate structure found. |
+| 17 | Responsive Desire: "one common pattern", Sand & Fisher 2007, willingness and stop-any-time wording. |
+| 18, 19, 20, 22 | Edging, Spreading, Sexual Self-Esteem, Spectatoring, Embodied Presence: unsourced research claims replaced by a named study or by a plain statement that it is experience. |
+| Section 4 | "If anything hurts, stop" in the five Try texts that involve penetration; a scope note in Yours (education, not medical advice; when to see a clinician). |
+
+**Open, for the reviewer.**
+
+- **Golden Trio, middle figure**: the instrument and its test still show 71.
+  Frederick 2018 cites Richters as 73; no full text was reachable. Section 3,
+  item 1.
+- **"About nine centimetres"** stays in the stat, one caption and DESIGN.md,
+  worded as the figure usually quoted. Section 3, item 2.
+- **Row 23** (a pause is not a reset) is unchanged.
+- **Say-it phrases were not edited**: they are first-person and match the
+  recordings in `archive/audio`. Three carry claims a reviewer may flag:
+  "Twenty unhurried minutes" (warm-up), "is really internal clitoris for me"
+  and "angle usually beats force" (Reaching Inside), "that's how I'm wired"
+  (Responsive Desire).
+- **Section 4 items not addressed**: whose bodies the anatomy assumes, the
+  WEIRD samples behind "of women", and the penetration-centred Touch chapter.
+- These edits were made without building the app (see the commit message), so
+  the longer captions have not been checked at the largest text size.
 
 **How far to trust it.** Full texts could not be opened (the session's network
 blocked the journal hosts), so each check rests on one of:

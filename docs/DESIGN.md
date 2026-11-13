@@ -55,18 +55,18 @@ Each instrument, its gesture, and the one thing it is for.
 | --- | --- | --- |
 | The Whole Clitoris | Drag down through the skin | The bead you can see is the tip of an organ about nine centimetres long: body, bulbs and legs appear in turn. |
 | Nerve Density | Slide a lens across the skin; change the pressure | A handful of endings fire on the thigh, a blaze on the glans; there, "firm" is simply too much signal. |
-| The Front Wall | Tap each tissue | Clitoris, urethra and front vaginal wall meet in one neighbourhood: what "G-spot" names. |
-| Reaching Inside | Drag a pressure point inside the canal | Toward the front wall reaches the internal clitoris; deeper does not. |
+| The Front Wall | Tap each tissue | Clitoris, urethra and front vaginal wall meet in one neighbourhood: what "G-spot" may have been naming. |
+| Reaching Inside | Drag a pressure point inside the canal | Toward the front wall reaches the internal clitoris; deeper is a different place, not a nearer one. |
 
 ### The Curve — how arousal moves through time
 
 | Concept | Gesture | What you find out |
 | --- | --- | --- |
-| The Warm-up Window | Scrub through half an hour | Arousal is a physical change: tissue fills, and touch that was too sharp becomes good. |
+| The Warm-up Window | Scrub through unhurried time | Arousal is a physical change: tissue fills, and touch that was too sharp becomes good. |
 | Building | Press and hold | It starts as almost nothing, then carries itself; let go and it fades slowly, so a pause is not a reset. |
 | Plateauing | Set how much touch there is | Some amount of touch simply holds the level: a hover is a place, not a stall. |
-| Edging | Hold to climb, let go before the edge | Approach, ease back, approach again; the wanting stays, and release after approaches lands differently. |
-| Pulsing | Tap along | High arousal has a beat, about one every 0.8 seconds at orgasm; touch can meet it. |
+| Edging | Hold to climb, let go before the edge | Approach, ease back, approach again; the wanting stays, and many people find release lands differently afterwards. |
+| Pulsing | Tap along | Orgasm has a beat, about one contraction every 0.8 seconds at first; touch can meet it. |
 | Spreading | Touch a spot, widen attention | Sensation can leave the place being touched and travel through the body. |
 
 Building, Plateauing and Edging are one simulation (`engine.contract`) played
@@ -78,7 +78,7 @@ three ways, so the same model of arousal is felt from three sides.
 | --- | --- | --- |
 | Spontaneous Desire | Tap anywhere in an ordinary day | Wanting can arrive first, out of nowhere. One door, not the standard. |
 | Responsive Desire | Add context to a coal | Arousal lifts first; wanting wakes second. No spark beforehand is not a no. |
-| Brakes & Accelerators | Tap what is true tonight | Brakes outweigh accelerators: lifting one does more than adding stimulation. |
+| Brakes & Accelerators | Tap what is true tonight | Brakes count as much as accelerators and are easier to overlook: for many people, lifting one does more than adding stimulation. |
 | Non-concordance | Compare two meters; switch the scatter | Body response and felt arousal are separate signals, and in women barely correlated. Ask; do not infer. |
 
 ### Attention — where your mind is changes what your body feels
@@ -97,15 +97,15 @@ three ways, so the same model of arousal is felt from three sides.
 | The Language of Touch | Set pressure, pace, pattern, place | Any touch is four words, and the four words make a sentence you can say. |
 | Angling | Drag to tilt the pelvis | A few degrees moves where the same pressure lands. |
 | Rocking | Pull two forms apart; switch thrusting and rocking | Thrusting breaks external contact every stroke; rocking never does. |
-| Shallowing | Drag along the canal | The entrance is the most densely nerved part: a destination, not a warm-up. |
+| Shallowing | Drag along the canal | Fine touch registers most near the entrance: a destination, not a warm-up. |
 | Pairing | Switch inside and outside on | One organ, reached from both ends. |
-| The Golden Trio | Add kinds of touch | 50, then 71, then 86 in a hundred: variety is ordinary. |
+| The Golden Trio | Add kinds of touch | 50 in a hundred with intercourse alone, 86 with hands and mouth too: variety is ordinary. |
 
 ### Saying It — turning what you know into words between you
 
 | Concept | Gesture | What you find out |
 | --- | --- | --- |
-| The Orgasm Gap | Tap a bar to compare | Women with women, 86; women with men, 65. Same bodies, different script. |
+| The Orgasm Gap | Tap a bar to compare | Lesbian women, 86; heterosexual women, 65. The script differs more than the bodies do. |
 | Asking | Build a sentence from three parts | Warm, specific, and an invitation: a request someone can actually act on. |
 
 ## Visual language

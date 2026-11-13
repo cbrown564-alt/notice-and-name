@@ -1,6 +1,7 @@
 // Shallowing: drag a touch along the canal. The touch-sensitive nerve endings
-// crowd the entrance and the first third and thin out fast beyond it, so the
-// number that light up under the touch is how much fine feeling is there.
+// are drawn crowding the entrance and thinning out beyond it, as Hilliges 1995
+// and Li 2014 found (Pauls 2006 found no difference), so the number that light
+// up under the touch is how much fine feeling is there.
 use clamp, clamp01, mag, rnd, ease, span, Caption, Chip from "./kit.contract"
 use Sagittal, sagX, sagY, sagLen, sagDepth from "./sagittal.contract"
 
@@ -19,7 +20,7 @@ fn shCx(t: number): number = 64 + 226 * t
 fn shCy(t: number): number = 326 - 30 * shFeel(t)
 fn shCurve(): string = `M${shCx(0)} ${shCy(0)}L${shCx(0.04)} ${shCy(0.04)}L${shCx(0.1)} ${shCy(0.1)}L${shCx(0.16)} ${shCy(0.16)}L${shCx(0.22)} ${shCy(0.22)}L${shCx(0.28)} ${shCy(0.28)}L${shCx(0.34)} ${shCy(0.34)}L${shCx(0.4)} ${shCy(0.4)}L${shCx(0.46)} ${shCy(0.46)}L${shCx(0.52)} ${shCy(0.52)}L${shCx(0.58)} ${shCy(0.58)}L${shCx(1)} ${shCy(1)}`
 
-fn shLine(d: number): string = d < 0.33 ? "The entrance and the first third are the most densely nerved part of the vagina. Lingering here is not a warm-up." : d < 0.66 ? "Further in, the touch-sensitive nerve endings thin out. Fine touch begins to blur into pressure." : "Deep inside there are few of them. This is felt more as pressure and fullness than as fine touch."
+fn shLine(d: number): string = d < 0.33 ? "Several studies find the most nerve fibres near the entrance, and many women feel fine touch best here. Lingering here is not a warm-up." : d < 0.66 ? "Further in, those studies find fewer touch-sensitive endings. Fine touch begins to blur into pressure." : "Deep inside, touch is felt more as pressure and fullness than as fine detail."
 
 keyframes sh-twinkle
   50% opacity=0.55

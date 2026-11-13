@@ -34,7 +34,7 @@ test "going beneath the skin shows the whole clitoris"
 
 test "the warm-up window fills with time"
   at "/atlas/warmup-window"
-  tap "ww-25"
+  tap "ww-full"
   clock settle
   expect text "caption" == "Fully engorged: larger, firmer, far more responsive. Nothing was wrong earlier. It simply was not time yet."
 
@@ -71,7 +71,7 @@ test "easing back from the edge counts as an approach, and going over releases"
   type "ar-stage" key " " down
   clock +7000
   expect state aReleasing == true
-  expect text "caption" == "Over the edge. After approaching and easing back, release often lands deeper."
+  expect text "caption" == "Over the edge. After approaching and easing back, many people find release lands differently."
 
 test "erase everything empties Yours"
   at "/atlas/angling"

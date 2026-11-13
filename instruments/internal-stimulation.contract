@@ -1,6 +1,6 @@
 // Reaching Inside: drag a point of pressure anywhere in the canal. The line
 // shows how far it is from the internal clitoris, and the tissue glows as the
-// pressure reaches it: toward the front wall a few centimetres in, not deeper.
+// pressure reaches it: toward the front wall, not far in, rather than deeper.
 use clamp, clamp01, mag, ease, span, Caption, Chip from "./kit.contract"
 use Sagittal, sagX, sagY, sagLen, sagDepth, sagOff, sagBulbX, sagBulbY, sagDist from "./sagittal.contract"
 
@@ -16,7 +16,7 @@ fn isFar(depth: number, aim: number): number = sagDist(isPX(depth, aim), isPY(de
 // travels the way it is pushed, so pressing the back wall sends none.
 fn isReach(depth: number, aim: number): number = (1 - ease(span(isFar(depth, aim), 18, 70))) * clamp01(0.28 + 0.72 * aim)
 
-fn isLine(depth: number, aim: number): string = isReach(depth, aim) >= 0.55 ? "Toward the front, a few centimetres in, pressure passes through the wall to the internal clitoris. Fuller, not deeper." : depth > 0.6 ? "Deeper is not closer. Up here the pressure is a long way from the internal clitoris." : aim < -0.35 ? "Toward the back, the pressure heads away from the clitoris. A different feeling, and some people like it." : "Up the middle, the pressure only brushes past. Lean it toward the front wall and watch."
+fn isLine(depth: number, aim: number): string = isReach(depth, aim) >= 0.55 ? "Toward the front, not far in, pressure passes through the wall to the internal clitoris. Fuller, not deeper." : depth > 0.6 ? "Deeper is a different place, not a nearer one. Up here the pressure is a long way from the internal clitoris." : aim < -0.35 ? "Toward the back, the pressure heads away from the clitoris. A different feeling, and some people like it." : "Up the middle, the pressure only brushes past. Lean it toward the front wall and watch."
 
 keyframes is-pulse
   50% opacity=0.55 scale=1.2

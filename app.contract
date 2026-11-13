@@ -236,6 +236,7 @@ component App
                       column class=Card gap=10
                         text "Private by design" class=Serif font-size="min(-exact-title3, 32px)" font-weight=600
                         text "There is no account and no server. Your words, phrases and notes are stored only on this device, and you can erase them at any moment." font-size="0.9375rem" line-height=1.45 color="ink.soft"
+                        text "Notice & Name is education, not medical advice. Pain that persists, bleeding, or a sudden change is worth taking to a clinician." font-size="0.9375rem" line-height=1.45 color="ink.soft" testId="scope-note"
                         row
                           button commandfor="erase-all" command="show-modal" testId="erase-open"
                             text "Erase everything"
