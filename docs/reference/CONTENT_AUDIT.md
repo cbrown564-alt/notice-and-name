@@ -7,6 +7,29 @@ substitute for it. A second pass the same day re-read the primary abstracts and
 applied the corrections listed under "Status" below; the table in section 1
 still describes the text as it stood before them.
 
+## Companion update · 17 December 2026
+
+The November notes below are historical. The following findings supersede
+the corresponding open items. Clinical review is still pending.
+
+- [Richters et al. (2006)](https://doi.org/10.1080/00224490609552320),
+  [Table 6 in the full text](https://www.scribd.com/document/803937794/richters2006),
+  reports 49.6%, 70.9% and 85.6% for the three groups shown in Golden Trio.
+  The middle group received manual stimulation, while 72.8% belongs to the
+  oral-only addition. Keep 50, 71 and 86. These are weighted percentages
+  within combinations received at the last heterosexual encounter, not
+  individual predictions. Table 6 gives proportions, not raw cell counts.
+- Removed the single whole-organ length from the anatomy lesson. Clarified
+  the five-sample [Uloko estimate](https://pubmed.ncbi.nlm.nih.gov/36763957/)
+  and marked the dots in Nerve Density as illustrative.
+- Checked the four technique percentages against [Hensel et al.](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0249242).
+  Identified the US survey population in those cards and in
+  [Asking](https://pubmed.ncbi.nlm.nih.gov/31502071/) and
+  [The Orgasm Gap](https://pubmed.ncbi.nlm.nih.gov/28213723/).
+- Changed the opening Responsive Desire caption to make willingness and
+  stopping explicit. Removed language that could be read as inferring
+  consent from a physical response. Check these changes with an educator.
+
 ## Status after the second pass
 
 **Re-verified.** The abstracts of 27 cited or proposed papers were read from

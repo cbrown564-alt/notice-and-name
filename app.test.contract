@@ -30,7 +30,7 @@ test "going beneath the skin shows the whole clitoris"
   expect text "caption" == "From outside, the clitoris is a small bead under a hood. That bead is the glans: only the tip."
   tap "cs-legs"
   clock settle
-  expect text "caption" == "Two legs, the crura, reach back along the pelvic bone. All of this is the clitoris: about nine centimetres, mostly unseen."
+  expect text "caption" == "Two legs, the crura, reach back along the pelvic bone. Most of the clitoris is hidden from view."
 
 test "the warm-up window fills with time"
   at "/atlas/warmup-window"

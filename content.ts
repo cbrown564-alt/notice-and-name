@@ -88,7 +88,7 @@ export const chapters: Chapter[] = [
 export const pathways: Pathway[] = [
   {
     "id": "foundations",
-    "name": "Understand My Body",
+    "name": "Understand my body",
     "summary": "Start with the anatomy that makes pleasure less mysterious.",
     "conceptIds": [
       "clitoral-structure",
@@ -101,7 +101,7 @@ export const pathways: Pathway[] = [
   },
   {
     "id": "sensation",
-    "name": "Notice What Feels Good",
+    "name": "Notice what feels good",
     "summary": "Build language for your own sensations, timing and rhythm.",
     "conceptIds": [
       "building",
@@ -114,7 +114,7 @@ export const pathways: Pathway[] = [
   },
   {
     "id": "desire",
-    "name": "Make Sense Of Wanting",
+    "name": "Make sense of wanting",
     "summary": "Why desire shows up when it does, and what quietly holds it back.",
     "conceptIds": [
       "spontaneous-desire",
@@ -125,7 +125,7 @@ export const pathways: Pathway[] = [
   },
   {
     "id": "presence",
-    "name": "Return To Presence",
+    "name": "Return to presence",
     "summary": "Name the loops that pull attention away, then practise coming back.",
     "conceptIds": [
       "spectatoring",
@@ -136,7 +136,7 @@ export const pathways: Pathway[] = [
   },
   {
     "id": "partner",
-    "name": "Find Words For A Partner",
+    "name": "Find words for a partner",
     "summary": "Turn what you have noticed into clear, kind requests.",
     "conceptIds": [
       "the-gap",
@@ -233,14 +233,14 @@ export const concepts: Concept[] = [
     "isNew": false,
     "definition": "The clitoris is more than the visible glans — a connected organ with internal parts that can be reached in different ways.",
     "notice": "Ever noticed pleasure show up deeper or wider than the little tip you can see — like the whole area is involved?",
-    "understand": "The visible glans is only one part of a larger organ, which helps explain why pressure around the front wall can feel connected to clitoral pleasure. Dissection and MRI show a body, two bulbs and two legs joined as one organ, with the glans its only visible part (O'Connell et al., 1998, 2005). About nine centimetres from end to end is the figure usually quoted, and sizes vary; the map is useful, but your own felt access still varies.",
-    "tryIt": "Understanding this internal structure changes the picture. External stimulation matters because that's where the clitoris is most accessible—but the whole organ can be engaged from multiple angles.",
+    "understand": "The visible glans is only one part of a larger organ, which helps explain why pressure around the front wall can feel connected to clitoral pleasure. Dissection and MRI show a body, two bulbs and two legs joined as one organ, with the glans its only visible part (O'Connell et al., 1998, 2005). The size and shape vary from person to person.",
+    "tryIt": "Trace the shape again. Notice how far the two legs reach beyond the part you can see.",
     "reflect": "When internal pressure or wider contact felt good, where did it land — and does that change what you reach for next?",
     "source": "O'Connell et al., 1998; O'Connell et al., 2005",
     "stat": {
-      "value": "≈ 9 cm",
-      "label": "long in all is the figure usually quoted; only the glans, a few millimetres across, can be seen",
-      "source": "Commonly quoted, after O'Connell et al., 1998; sizes vary",
+      "value": "",
+      "label": "",
+      "source": "",
       "percent": 0
     },
     "related": [
@@ -290,13 +290,13 @@ export const concepts: Concept[] = [
     "isNew": false,
     "definition": "How densely packed with nerve endings the clitoral glans is — intense sensitivity in a small area.",
     "notice": "Noticed how a tiny shift in pressure there can tip from perfect to too much in a second?",
-    "understand": "A small change in pressure can feel enormous when touch lands on a densely sensitive area. The first human count found about 10,000 nerve fibres in the two nerves that supply the glans (Uloko et al., 2023; a small study), which helps explain why lighter, indirect, or well-timed touch can work better than force.",
-    "tryIt": "Direct, intense touch on the glans can feel like too much, while the right touch produces intense pleasure. Sensitivity varies individually and changes with arousal level. Your nerve endings are communicating—listen to them.",
+    "understand": "A small change in pressure can feel enormous when touch lands on a densely sensitive area. Researchers estimated about 10,000 myelinated fibres across both dorsal nerves from five samples (Uloko et al., 2023). The dots illustrate sensitivity. They do not count real nerve endings. Lighter or indirect touch may work better than force.",
+    "tryIt": "Notice how a change in pressure feels. If direct touch feels too intense, try a lighter touch nearby or stop.",
     "reflect": "When touch landed just right — or suddenly too sharp — what changed: pressure, angle, rhythm, or how aroused you already were?",
     "source": "Uloko et al., 2023, Journal of Sexual Medicine; O'Connell et al., 2005",
     "stat": {
       "value": "10,000+",
-      "label": "nerve fibres reach the glans of the clitoris",
+      "label": "estimated myelinated fibres across the two dorsal nerves",
       "source": "Uloko et al., 2023 (five samples)",
       "percent": 0
     },
@@ -342,7 +342,7 @@ export const concepts: Concept[] = [
     "id": "clitourethrovaginal",
     "name": "The Front Wall",
     "chapter": "map",
-    "tagline": "Three tissues, one neighbourhood",
+    "tagline": "Where three tissues meet",
     "hint": "Tap each tissue to light it",
     "isNew": false,
     "definition": "The linked cluster of clitoris, urethra, and front vaginal wall — the anatomy behind many “G-spot” feelings.",
@@ -968,7 +968,7 @@ export const concepts: Concept[] = [
     "isNew": false,
     "definition": "When physical arousal signs (lubrication, erection) and how turned on you feel don't match — either way.",
     "notice": "Felt very into it while nothing showed — or noticed wetness when you weren't actually interested?",
-    "understand": "A meta-analysis of 132 lab studies found genital response and felt arousal only weakly linked in women (r = .26) and more strongly in men (r = .66) (Chivers et al., 2010). Genital response can happen without desire, including during contact that is not wanted, where it is a reflex and never consent; desire can exist without obvious signs. Wanting is communicated — not inferred from wetness or erection.",
+    "understand": "A meta-analysis of 132 lab studies found genital response and felt arousal only weakly linked in women (r = .26) and more strongly in men (r = .66) (Chivers et al., 2010). Genital response can happen without desire, including during contact that is not wanted, where it is a reflex and never consent; desire can exist without obvious signs. Ask what the person wants.",
     "tryIt": "Physical response doesn't equal wanting. Lack of visible response doesn't mean absence of interest. You get to trust your own experience of arousal rather than judging by physical signs alone.",
     "reflect": "When body signs and wanting split, which one did you listen to — and which do you want to go by next time?",
     "source": "Chivers et al., 2010, Archives of Sexual Behavior",
@@ -1314,7 +1314,7 @@ export const concepts: Concept[] = [
     "source": "Hensel et al., 2021, PLOS ONE (a survey funded by the makers of OMGYES)",
     "stat": {
       "value": "87.5%",
-      "label": "of women have made penetration more pleasurable by tilting or shifting the pelvis",
+      "label": "of US women surveyed have made penetration more pleasurable by tilting or shifting the pelvis",
       "source": "Hensel et al., 2021",
       "percent": 87.5
     },
@@ -1370,7 +1370,7 @@ export const concepts: Concept[] = [
     "source": "Hensel et al., 2021, PLOS ONE (a survey funded by the makers of OMGYES)",
     "stat": {
       "value": "76.4%",
-      "label": "of women have made penetration more pleasurable by rocking, so the clitoris stays in contact",
+      "label": "of US women surveyed have made penetration more pleasurable by rocking, so the clitoris stays in contact",
       "source": "Hensel et al., 2021",
       "percent": 76.4
     },
@@ -1426,7 +1426,7 @@ export const concepts: Concept[] = [
     "source": "Hensel et al., 2021, PLOS ONE (a survey funded by the makers of OMGYES)",
     "stat": {
       "value": "83.8%",
-      "label": "of women have found touch just inside the entrance pleasurable",
+      "label": "of US women surveyed have found touch just inside the entrance pleasurable",
       "source": "Hensel et al., 2021",
       "percent": 83.8
     },
@@ -1481,7 +1481,7 @@ export const concepts: Concept[] = [
     "source": "Hensel et al., 2021, PLOS ONE (a survey funded by the makers of OMGYES); Frederick et al., 2018; Herbenick et al., 2018",
     "stat": {
       "value": "69.7%",
-      "label": "of women have added clitoral touch during penetration to make it better or orgasm likelier",
+      "label": "of US women surveyed have added clitoral touch during penetration to make it better or orgasm likelier",
       "source": "Hensel et al., 2021",
       "percent": 69.7
     },
@@ -1539,7 +1539,7 @@ export const concepts: Concept[] = [
     "source": "Richters et al., 2006, Journal of Sex Research; Frederick et al., 2018, Archives of Sexual Behavior",
     "stat": {
       "value": "86%",
-      "label": "of women reached orgasm at their last encounter when it included hands and mouth as well as intercourse (50% with intercourse alone)",
+      "label": "of women in an Australian survey reported orgasm at their last heterosexual encounter when it included hands and mouth as well as intercourse (50% with intercourse alone)",
       "source": "Richters et al., 2006",
       "percent": 86
     },
@@ -1596,7 +1596,7 @@ export const concepts: Concept[] = [
     "source": "Frederick et al., 2018, Archives of Sexual Behavior; Herbenick et al., 2018",
     "stat": {
       "value": "65%",
-      "label": "of heterosexual women usually orgasm with a partner; 95% of heterosexual men do",
+      "label": "of heterosexual women in a US survey reported usually or always reaching orgasm during sex, compared with 95% of heterosexual men",
       "source": "Frederick et al., 2018",
       "percent": 65
     },
@@ -1647,13 +1647,13 @@ export const concepts: Concept[] = [
     "isNew": true,
     "definition": "Saying what you want in a way a partner can act on: something warm, something specific, and an invitation rather than a verdict.",
     "notice": "There's often a moment when you know what would feel better, and decide not to say it.",
-    "understand": "In a US national sample, 55% of women said they had wanted to tell a partner something about sex and decided not to, most often to avoid hurting the partner's feelings (Herbenick et al., 2019). Yet across 93 studies, sexual communication is one of the most reliable correlates of sexual satisfaction (Mallory, 2022). The usual advice, more practice than proof, is to make a request specific and positively framed.",
+    "understand": "In a US national sample, 55% of women said they had wanted to tell a partner something about sex and decided not to, most often to avoid hurting the partner's feelings (Herbenick et al., 2019). Across 93 studies, people who could talk about sex tended to report more sexual satisfaction (Mallory, 2022). One way to start is to name a small change you would like.",
     "tryIt": "Start with one small, positive, specific request: something you like, plus one adjustment. “I love this. A little slower?” is a complete sentence.",
     "reflect": "What is one thing you've wanted to ask for and haven't? What's the gentlest true way to say it?",
     "source": "Herbenick et al., 2019; Mallory, 2022",
     "stat": {
       "value": "55%",
-      "label": "of women have wanted to tell a partner something about sex, and decided not to",
+      "label": "of US women surveyed have wanted to tell a partner something about sex, and decided not to",
       "source": "Herbenick et al., 2019",
       "percent": 55
     },

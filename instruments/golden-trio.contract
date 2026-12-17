@@ -9,7 +9,7 @@ fn gtTone(i: number): string = i < 50 ? "url(#gt-a)" : i < 71 ? "url(#gt-b)" : "
 fn gtX(i: number): number = 14 + (i % 20) * 16 + (floor(i / 20) % 2) * 8 + (rnd(i + 3) - 0.5) * 1.4
 fn gtY(i: number): number = 200 + floor(i / 20) * 14.6 + (rnd(i + 41) - 0.5) * 1.4
 fn gtFar(x: number, y: number, cx: number, cy: number): number = (x - cx) * (x - cx) + (y - cy) * (y - cy)
-fn gtLine(step: number): string = step >= 3 ? "With hands and mouth as well, 86 in 100. It is a pattern across many people, not a checklist." : step == 2 ? "When touch by hand was part of it too, 71 in 100 did." : "In a national Australian survey, 50 in 100 women reached orgasm the last time they had sex, when it was intercourse alone."
+fn gtLine(step: number): string = step >= 3 ? "With hands and mouth as well, 86 in 100. It is a pattern across many people, not a checklist." : step == 2 ? "When women also received touch by hand, 71 in 100 did." : "In a national Australian survey, 50 in 100 women reached orgasm the last time they had sex, when it was intercourse alone."
 fn gtLabel(step: number): string = step >= 3 ? "86 in 100 women reached orgasm with intercourse, hands and mouth together" : step == 2 ? "71 in 100 women reached orgasm with intercourse and hands" : "50 in 100 women reached orgasm with intercourse alone"
 
 keyframes gt-pop

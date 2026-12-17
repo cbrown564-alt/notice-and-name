@@ -4,7 +4,7 @@
 use clamp01, span, Caption, Chip from "./kit.contract"
 use Organ from "./organ.contract"
 
-fn depthLine(r: number): string = r < 0.1 ? "From outside, the clitoris is a small bead under a hood. That bead is the glans: only the tip." : r < 0.36 ? "Just under the skin, the body runs up and back from the glans, then turns." : r < 0.66 ? "Two bulbs of erectile tissue sit either side of the vaginal opening. They swell with arousal." : "Two legs, the crura, reach back along the pelvic bone. All of this is the clitoris: about nine centimetres, mostly unseen."
+fn depthLine(r: number): string = r < 0.1 ? "From outside, the clitoris is a small bead under a hood. That bead is the glans: only the tip." : r < 0.36 ? "Just under the skin, the body runs up and back from the glans, then turns." : r < 0.66 ? "Two bulbs of erectile tissue sit either side of the vaginal opening. They swell with arousal." : "Two legs, the crura, reach back along the pelvic bone. Most of the clitoris is hidden from view."
 
 component ClitoralStructure
   inject
