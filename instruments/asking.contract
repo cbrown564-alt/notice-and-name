@@ -4,7 +4,7 @@
 // alternative: kind, and it does not reach (Herbenick et al., 2019).
 // A row folds down to its chosen phrase so the stage stays in view; tap the
 // phrase again to open the row and choose another.
-use Caption, Chip, Eyebrow from "./kit.contract"
+use Caption, Chip, Label from "./kit.contract"
 
 fn askOpen(i: number): string = i == 0 ? "I love when you" : i == 1 ? "It feels so good when you" : "I've been thinking about when you"
 fn askSpec(i: number): string = i == 0 ? "slow right down" : i == 1 ? "stay exactly there" : i == 2 ? "use a lighter touch" : "kiss my neck first"
@@ -99,7 +99,7 @@ component Asking
         // All three laid: the joins close and the bridge is one piece.
         path d="M78 132A99.3 99.3 0 0 1 262 132" fill="none" stroke="honey" stroke-width=5 stroke-linecap="round" opacity=(whole ? 1 : 0)
           transition=(still ? "none" : `opacity ${whole ? 500 : 200}ms ease ${whole ? 450 : 0}ms`)
-        g font-size=10.5
+        g font-size="min(-exact-caption2, 12px)"
           text "warm" text-anchor="end" x=92 y=92 fill=(open >= 0 and not vague ? "ink" : "ink.soft") opacity=(vague ? 0.4 : 1)
           text "specific" text-anchor="middle" x=170 y=56 fill=(specific >= 0 and not vague ? "ink" : "ink.soft") opacity=(vague ? 0.4 : 1)
           text "invitation" x=248 y=92 fill=(invite >= 0 and not vague ? "ink" : "ink.soft") opacity=(vague ? 0.4 : 1)
@@ -107,14 +107,14 @@ component Asking
         if vague
           g animation=(still ? "none" : "ask-fade 600ms ease both")
             path d="M78 132C92 100 124 86 150 96C164 102 172 112 175 126" fill="none" stroke="ink.soft" stroke-width=2.6 stroke-linecap="round" stroke-dasharray="2 7"
-            text "?" x=181 y=122 font-size=14 fill="ink.soft"
+            text "?" x=181 y=122 font-size="min(-exact-footnote, 16px)" fill="ink.soft"
         // The two of them.
         g
           circle cx=54 cy=150 r=42 fill="url(#ask-you-halo)" animation=(still ? "none" : "ask-breathe 5s ease-in-out infinite")
           circle cx=54 cy=150 r=24 fill="rose.deep"
           circle cx=54 cy=150 r=24 fill="url(#ask-shine-you)"
           circle cx=54 cy=150 r=24 fill="none" stroke="ink" stroke-width=1.2 opacity=0.35
-          text "You" text-anchor="middle" x=54 y=198 font-size=10.5 fill="ink.soft"
+          text "You" text-anchor="middle" x=54 y=198 font-size="min(-exact-caption2, 12px)" fill="ink.soft"
         g
           circle cx=286 cy=150 r=42 fill="url(#ask-them-halo)" animation=(still ? "none" : "ask-breathe 5s ease-in-out -2.5s infinite")
           for k in [sends].filter(x => whole) key=k
@@ -123,25 +123,25 @@ component Asking
           circle cx=286 cy=150 r=24 fill="sage"
           circle cx=286 cy=150 r=24 fill="url(#ask-shine-them)"
           circle cx=286 cy=150 r=24 fill="none" stroke="ink" stroke-width=1.2 opacity=0.35
-          text "Partner" text-anchor="middle" x=286 y=198 font-size=10.5 fill="ink.soft"
-        text askRead(open, specific, invite, vague) testId="ask-read" text-anchor="middle" x=170 y=154 font-size=11 fill=(whole ? "ink" : "ink.soft") font-weight=(whole ? 600 : 400)
+          text "Partner" text-anchor="middle" x=286 y=198 font-size="min(-exact-caption2, 12px)" fill="ink.soft"
+        text askRead(open, specific, invite, vague) testId="ask-read" text-anchor="middle" x=170 y=154 font-size="min(-exact-caption2, 13px)" fill=(whole ? "ink" : "ink.soft") font-weight=(whole ? 600 : 400)
         // Whole: the sentence crosses, once.
         for k in [sends].filter(x => whole) key=k
           circle cx=262 cy=132 r=11 fill="url(#ask-pulse)" opacity=0 pointer-events="none"
             animation=(still ? "none" : "ask-cross 1300ms linear 600ms both")
       Caption(line=askLine(open, specific, invite, vague))
       column gap=8 align-items="center"
-        text "Start warm" class=Eyebrow
+        text "Start warm" class=Label
         row gap=8 justify-content="center" flex-wrap="wrap"
           for i in range(3).filter(x => open < 0 or open == x) key=i
             Chip(label=`${askOpen(i)}…`, on=(open == i), tone="ember", press=setOpen(i), tid=`ask-open-${i}`)
       column gap=8 align-items="center"
-        text "Be specific" class=Eyebrow
+        text "Be specific" class=Label
         row gap=8 justify-content="center" flex-wrap="wrap"
           for i in range(4).filter(x => specific < 0 or specific == x) key=i
             Chip(label=`…${askSpec(i)}`, on=(specific == i), tone="ember", press=setSpecific(i), tid=`ask-spec-${i}`)
       column gap=8 align-items="center"
-        text "Invite" class=Eyebrow
+        text "Invite" class=Label
         row gap=8 justify-content="center" flex-wrap="wrap"
           for i in range(3).filter(x => invite < 0 or invite == x) key=i
             Chip(label=askInvite(i), on=(invite == i), tone="ember", press=setInvite(i), tid=`ask-invite-${i}`)

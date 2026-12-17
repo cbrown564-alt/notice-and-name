@@ -58,8 +58,8 @@ component WarmupWindow
         g
           line x1=40 y1=300 x2=300 y2=300 stroke="paper.sunk" stroke-width=8 stroke-linecap="round"
           line x1=40 y1=300 x2=(40 + 260 * t) y2=300 stroke="ember" stroke-width=8 stroke-linecap="round" opacity=0.55
-          text "Start" x=54 y=328 text-anchor="middle" font-size=10.5 fill="ink.soft"
-          text "Later" x=286 y=328 text-anchor="middle" font-size=10.5 fill="ink.soft"
+          text "Start" x=54 y=328 text-anchor="middle" font-size="min(-exact-caption2, 12px)" fill="ink.soft"
+          text "Later" x=286 y=328 text-anchor="middle" font-size="min(-exact-caption2, 12px)" fill="ink.soft"
           circle cx=(40 + 260 * t) cy=300 r=12 fill="paper" stroke="ember" stroke-width=3
             transition=(down ? "none" : "cx 600ms ease")
       Caption(line=wwLine(t))

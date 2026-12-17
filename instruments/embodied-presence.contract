@@ -106,7 +106,7 @@ component EmbodiedPresence
             g
               line x1=epLabelX(k) y1=114 x2=epAnchorX(k) y2=(epAnchorY(k) + 12) stroke=(turn > 0 and (turn - 1) % 4 == k ? "ember" : "ink.faint") stroke-width=1
                 opacity=(turn > 0 and (turn - 1) % 4 == k ? 0.9 : 0.8) transition=(still ? "none" : "stroke 500ms ease")
-              text epAnchorName(k) testId=(turn > 0 and (turn - 1) % 4 == k ? "ep-here" : `ep-anchor-${k}`) x=epLabelX(k) y=128 text-anchor="middle" font-size=11 fill=(turn > 0 and (turn - 1) % 4 == k ? "ember.deep" : "ink.soft")
+              text epAnchorName(k) testId=(turn > 0 and (turn - 1) % 4 == k ? "ep-here" : `ep-anchor-${k}`) x=epLabelX(k) y=128 text-anchor="middle" font-size="min(-exact-caption2, 13px)" fill=(turn > 0 and (turn - 1) % 4 == k ? "ember.deep" : "ink.soft")
                 font-weight=(turn > 0 and (turn - 1) % 4 == k ? 600 : 400) transition=(still ? "none" : "fill 500ms ease")
         // The thoughts. Each drifts up past the body; a tap lets it go.
         for i in range(5) key=i
@@ -120,7 +120,7 @@ component EmbodiedPresence
                   rect x=(0 - epThoughtW(i) / 2) y=-12 width=epThoughtW(i) height=24 rx=12 fill="dusk.soft" stroke="dusk" stroke-width=0.8 stroke-opacity=0.55
                   circle cx=(0 - epThoughtW(i) / 2 + 12) cy=17 r=2.6 fill="dusk.soft" stroke="dusk" stroke-width=0.8 stroke-opacity=0.55
                   circle cx=(0 - epThoughtW(i) / 2 + 6) cy=23 r=1.5 fill="dusk.soft" stroke="dusk" stroke-width=0.8 stroke-opacity=0.55
-                  text epThought(i) x=0 y=4 text-anchor="middle" font-size=11 fill="dusk.deep"
+                  text epThought(i) x=0 y=4 text-anchor="middle" font-size="min(-exact-caption2, 13px)" fill="dusk.deep"
                 // What a finger lands on: there only while the thought is.
                 if not released.includes(i)
                   rect testId=`ep-thought-${i}` press=tapPass(i) x=(0 - epThoughtW(i) / 2 - 4) y=-16 width=(epThoughtW(i) + 8) height=34 rx=14 fill="dusk.soft" opacity=0

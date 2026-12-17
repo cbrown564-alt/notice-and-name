@@ -123,13 +123,13 @@ component Pulsing
             stroke=(locked ? "honey" : "rose.deep") stroke-width=5 stroke-linecap="round" opacity=(locked ? 1 : 0.7)
             transition=(still ? "none" : "stroke 500ms ease, opacity 500ms ease")
           line x1=170 y1=256 x2=170 y2=272 stroke="ember" stroke-width=2.4 stroke-linecap="round"
-          text "0.8 s" x=170 y=249 text-anchor="middle" font-size=11 fill="ink.soft"
-          text "slower" x=80 y=298 text-anchor="end" font-size=10.5 fill="ink.soft"
-          text "quicker" x=260 y=298 font-size=10.5 fill="ink.soft"
+          text "0.8 s" x=170 y=249 text-anchor="middle" font-size="min(-exact-caption2, 13px)" fill="ink.soft"
+          text "slower" x=80 y=298 text-anchor="end" font-size="min(-exact-caption2, 12px)" fill="ink.soft"
+          text "quicker" x=260 y=298 font-size="min(-exact-caption2, 12px)" fill="ink.soft"
           circle cx=puDialX(puPos(gap)) cy=puDialY(puPos(gap)) r=7.5 fill="honey" stroke="paper.raised" stroke-width=2.5
             opacity=(gaps.length >= 1 ? 1 : 0)
             transition=(still ? "none" : "cx 500ms ease, cy 500ms ease, opacity 300ms ease")
-          text puWord(gaps.length, gap, locked) testId="pu-tempo" x=170 y=292 text-anchor="middle" font-size=11.5
+          text puWord(gaps.length, gap, locked) testId="pu-tempo" x=170 y=292 text-anchor="middle" font-size="min(-exact-caption1, 13px)"
             fill=(locked ? "ember.deep" : "ink.soft") font-weight=(locked ? 600 : 400)
       Caption(line=puLine(gaps.length, gap, locked))
       row gap=8 justify-content="center" flex-wrap="wrap"

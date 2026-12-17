@@ -100,15 +100,15 @@ component Spreading
         // Where the touch is, named as an atlas would.
         g pointer-events="none"
           line x1=clamp(ox, 44, 296) y1=31 x2=ox y2=(spTop() + oy - 9) stroke="ink.faint" stroke-width=1
-          text figRegion(ox, oy) testId="sp-where" x=clamp(ox, 44, 296) y=26 text-anchor="middle" font-size=11.5 fill="ink.soft"
+          text figRegion(ox, oy) testId="sp-where" x=clamp(ox, 44, 296) y=26 text-anchor="middle" font-size="min(-exact-caption1, 13px)" fill="ink.soft"
         // The attention rail.
         g
-          text "Attention" x=170 y=(spRailY() - 16) text-anchor="middle" font-size=11 fill="ink.soft" letter-spacing=0.6
+          text "Attention" x=170 y=(spRailY() - 16) text-anchor="middle" font-size="min(-exact-caption2, 13px)" fill="ink.soft" letter-spacing=0.6
           line x1=spRailA() y1=spRailY() x2=spRailB() y2=spRailY() stroke="ink.faint" stroke-width=3 stroke-linecap="round"
           line x1=spRailA() y1=spRailY() x2=lerp(spRailA(), spRailB(), wide) y2=spRailY() stroke="ember" stroke-width=3 stroke-linecap="round"
           circle cx=lerp(spRailA(), spRailB(), wide) cy=spRailY() r=9 fill="paper" stroke="ember" stroke-width=3
-          text "Narrow" testId=(wide < 0.34 ? "sp-now" : "sp-narrow") x=(spRailA() - 16) y=(spRailY() + 4) text-anchor="end" font-size=11 fill=(wide < 0.34 ? "ink" : "ink.soft")
-          text "Wide" testId=(wide >= 0.72 ? "sp-now" : "sp-wide") x=(spRailB() + 16) y=(spRailY() + 4) font-size=11 fill=(wide >= 0.72 ? "ink" : "ink.soft")
+          text "Narrow" testId=(wide < 0.34 ? "sp-now" : "sp-narrow") x=(spRailA() - 16) y=(spRailY() + 4) text-anchor="end" font-size="min(-exact-caption2, 13px)" fill=(wide < 0.34 ? "ink" : "ink.soft")
+          text "Wide" testId=(wide >= 0.72 ? "sp-now" : "sp-wide") x=(spRailB() + 16) y=(spRailY() + 4) font-size="min(-exact-caption2, 13px)" fill=(wide >= 0.72 ? "ink" : "ink.soft")
       Caption(line=spLine(wide, figRegion(ox, oy)))
       row gap=8 justify-content="center" flex-wrap="wrap"
         Chip(label="One spot", on=(wide < 0.34), tone="ember", press=go(0.08), tid="sp-one")

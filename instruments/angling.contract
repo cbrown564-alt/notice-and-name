@@ -87,7 +87,7 @@ component Angling
             transition=(not down and not still ? "d 700ms ease" : "none")
           path d=`M${anArcX(56, 0)} ${anArcY(56, 0)}A56 56 0 0 ${tilt < 0 ? 0 : 1} ${anArcX(56, tilt)} ${anArcY(56, tilt)}` fill="none" stroke=(anLit(tilt) > 0.35 ? "ember" : "ink.soft") stroke-width=1.8 stroke-linecap="round"
             transition=(not down and not still ? "d 700ms ease, stroke 300ms ease" : "none")
-          text `${round(mag(tilt))}°` x=anArcX(78, tilt / 2) y=(anArcY(78, tilt / 2) + 4) text-anchor="middle" font-size=12 font-weight=600 fill=(anLit(tilt) > 0.35 ? "ember.deep" : "ink.soft") testId="an-angle"
+          text `${round(mag(tilt))}°` x=anArcX(78, tilt / 2) y=(anArcY(78, tilt / 2) + 4) text-anchor="middle" font-size="min(-exact-caption1, 14px)" font-weight=600 fill=(anLit(tilt) > 0.35 ? "ember.deep" : "ink.soft") testId="an-angle"
         // The pressure: a soft form on a fixed line. It does not turn; the body does.
         g pointer-events="none"
           g animation=(still ? "none" : "an-drift 3.4s ease-in-out infinite")

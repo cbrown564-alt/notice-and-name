@@ -79,7 +79,7 @@ component Pairing
           g opacity=(outside ? 0.7 : 0) transition=(still ? "none" : "opacity 400ms ease")
             path d="M36 324L118 324C158 324 162 313 200 313L300 313" fill="none" stroke="ember.light" stroke-width=1.2 stroke-linecap="round" stroke-dasharray="2 22" stroke-dashoffset=12
               animation=(outside and not still ? "pa-flow 1.6s linear -800ms infinite" : "none")
-          g font-size=10.5 fill="ink.soft"
+          g font-size="min(-exact-caption2, 12px)" fill="ink.soft"
             text "Inside" x=36 y=295
             text "Outside" x=36 y=338
             text "Together" x=305 y=297 text-anchor="end" opacity=(inside and outside ? 1 : 0) transition=(still ? "none" : "opacity 500ms ease")

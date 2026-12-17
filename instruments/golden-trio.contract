@@ -99,7 +99,7 @@ component GoldenTrio
           // Where all three overlap, a warm heart once they are all here.
           circle cx=96 cy=100 r=22 fill="url(#gt-heart)" opacity=(step >= 3 ? 1 : 0) pointer-events="none"
             transition=(still ? "none" : "opacity 900ms ease 300ms")
-          g font-size=11.5 pointer-events="none"
+          g font-size="min(-exact-caption1, 13px)" pointer-events="none"
             text "Intercourse" x=96 y=19 text-anchor="middle" fill="ink.soft"
             text "Hands" x=40 y=170 text-anchor="middle" fill="ink.soft" opacity=(step >= 2 ? 1 : 0.55) transition=(still ? "none" : "opacity 400ms ease")
             text "Mouth" x=152 y=170 text-anchor="middle" fill="ink.soft" opacity=(step >= 3 ? 1 : 0.55) transition=(still ? "none" : "opacity 400ms ease")
@@ -107,10 +107,10 @@ component GoldenTrio
         g pointer-events="none"
           for n in [gtCount(step)] key=n
             g animation=(still ? "none" : "gt-rise 520ms ease-out both")
-              text `${n}` testId="gt-number" x=250 y=102 text-anchor="middle" class=Serif font-size=76 font-weight=600
+              text `${n}` testId="gt-number" x=250 y=96 text-anchor="middle" class=Serif font-size="min(-exact-large-title, 52px)" font-weight=600
                 fill=(step >= 3 ? "honey" : step == 2 ? "ember" : "rose.deep")
-          text "in 100 women" x=250 y=128 text-anchor="middle" font-size=12 fill="ink.soft"
-          text "reached orgasm" x=250 y=144 text-anchor="middle" font-size=12 fill="ink.soft"
+          text "in 100 women" x=250 y=128 text-anchor="middle" font-size="min(-exact-caption1, 14px)" fill="ink.soft"
+          text "reached orgasm" x=250 y=144 text-anchor="middle" font-size="min(-exact-caption1, 14px)" fill="ink.soft"
         // A hundred women: one dot each.
         g pointer-events="none"
           for i in range(100) key=i

@@ -92,7 +92,7 @@ component Shallowing
             transition=(not down and not still ? "x 500ms ease, y 500ms ease, height 500ms ease" : "none")
           circle cx=shCx(depth) cy=shCy(depth) r=4.4 fill="paper" stroke="ember" stroke-width=2.4
             transition=(not down and not still ? "cx 500ms ease, cy 500ms ease" : "none")
-          g font-size=10.5 fill="ink.soft"
+          g font-size="min(-exact-caption2, 12px)" fill="ink.soft"
             text "Entrance" x=64 y=338
             text "Deep" x=290 y=338 text-anchor="end"
             text "Sensitivity to touch" x=290 y=302 text-anchor="end"

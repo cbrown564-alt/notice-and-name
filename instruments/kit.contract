@@ -16,11 +16,9 @@ fn span(t: number, a: number, b: number): number = clamp01((t - a) / (b - a))
 style Serif
   font-family="ui-serif, 'New York', 'Iowan Old Style', Georgia, serif"
 
-style Eyebrow
-  font-size="min(-exact-caption1, 22px)"
+style Label
+  font-size="min(-exact-subheadline, 26px)"
   font-weight=600
-  letter-spacing="0.08em"
-  text-transform="uppercase"
   color="ink.soft"
 
 keyframes kit-breathe
@@ -49,7 +47,7 @@ component Chip
     press: action
     tid: string
   view
-    button press=press testId=tid appearance="none" aria-pressed=on padding="9px 15px" border-radius=999
+    button press=press testId=tid appearance="none" aria-pressed=on min-height=44 box-sizing="border-box" padding="10px 15px" border-radius=999
       background-color=(on ? chipFill(tone) : "paper.sunk") color=(on ? "ink.on-chip" : "ink")
       font-size="min(-exact-subheadline, 26px)" font-weight=500
       text label
@@ -67,3 +65,9 @@ component Crowd
           fill=(i < round(percent) ? tone : "ink.faint") opacity=(i < round(percent) ? 1 : 0.55)
           transform-box="fill-box" transform-origin="center"
           animation=(still ? "none" : `kit-pop 360ms ease-out ${i * 9}ms both`)
+
+// The native disclosure indicator isn't drawn on custom web links.
+component Chevron
+  view
+    svg width=16 height=20 viewBox="0 0 16 20" flex-shrink=0 aria-hidden=true
+      path d="M5 4L11 10L5 16" stroke="ink.soft" fill="none" stroke-width=1.8 stroke-linecap="round" stroke-linejoin="round"

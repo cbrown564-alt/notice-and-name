@@ -3,7 +3,7 @@
 // concept.contract; every instrument is a file under instruments/.
 use Concept, Chapter, Pathway, Prompt, Library, Note, Reply, Time, Media from "./shapes.contract"
 use ConceptPage from "./concept.contract"
-use Serif, Eyebrow from "./instruments/kit.contract"
+use Serif, Label from "./instruments/kit.contract"
 use Glyph from "./instruments/glyphs.contract"
 use Emblem from "./instruments/emblem.contract"
 
@@ -161,7 +161,7 @@ component App
                               text "Look around first"
                       for p in lib.prompts.slice(promptAt, promptAt + 1) key=p.id
                         column gap=12
-                          text day class=Eyebrow
+                          text day class=Label
                           text p.text role="heading" aria-level=2 class=Serif font-size="min(-exact-title1, 40px)" line-height=1.3 testId="prompt"
                           link href=`/today/${p.conceptId}` testId="prompt-concept" display="flex" align-items="center" gap=14 class=Card padding=12 text-decoration="none" color="ink"
                             Glyph(id=p.conceptId, chapter=chapterOf(lib, p.conceptId))
@@ -202,14 +202,14 @@ component App
                       for group in ["resonates", "curious", "passed"] key=group
                         if (group == "resonates" ? resonates : group == "curious" ? curious : passed).length > 0
                           column gap=10
-                            text (group == "resonates" ? "Resonates" : group == "curious" ? "Curious about" : "Not for me") class=Eyebrow
+                            text (group == "resonates" ? "Resonates" : group == "curious" ? "Curious about" : "Not for me") class=Label
                             row gap=8 flex-wrap="wrap" testId=`words-${group}`
                               for id in (group == "resonates" ? resonates : group == "curious" ? curious : passed) key=id
                                 link href=`/yours/${id}` testId=`word-${id}` text-decoration="none" padding="9px 15px" border-radius=999
                                   background-color=(group == "resonates" ? "ember.glow" : group == "curious" ? "honey.soft" : "paper.sunk") color="ink" font-weight=500 font-size="0.9375rem"
                                   text nameOf(lib, id)
                       column gap=10
-                        text "Kept phrases" class=Eyebrow
+                        text "Kept phrases" class=Label
                         if keptPhrases.length == 0
                           text "Sentences you keep from any idea's “Say it” collect here, ready when you want them." font-size="0.9375rem" line-height=1.45 color="ink.soft" testId="phrases-empty"
                         for p in keptPhrases key=p.id
@@ -220,7 +220,7 @@ component App
                               button press=toggleKeep(p.id) aria-label="Remove from kept phrases" testId=`unkeep-${p.id}`
                                 image "symbol:bookmark-fill"
                       column gap=10
-                        text "Field notes" class=Eyebrow
+                        text "Field notes" class=Label
                         if notes.length == 0
                           text "Private notes you write under any idea's “Reflect” appear here." font-size="0.9375rem" line-height=1.45 color="ink.soft" testId="notes-empty"
                         for n in notes key=n.id

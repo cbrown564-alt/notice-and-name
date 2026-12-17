@@ -9,7 +9,7 @@ component Glyph
     chapter: string
   view
     svg viewBox="0 0 48 48" width=48 height=48 flex-shrink=0 aria-hidden=true color=glyphTone(chapter)
-      rect width=48 height=48 rx=14 fill="paper.sunk"
+      rect width=48 height=48 rx=14 fill=(chapter == "touch" ? "sage.soft" : chapter == "saying" ? "ember.glow" : chapter == "attention" ? "dusk.soft" : chapter == "wanting" ? "honey.soft" : "paper.sunk")
       g fill="none" stroke="currentcolor" stroke-width=2.2 stroke-linecap="round" stroke-linejoin="round"
         if id == "clitoral-structure"
           path d="M12 37C15 24 20 15 24 14C28 15 33 24 36 37"

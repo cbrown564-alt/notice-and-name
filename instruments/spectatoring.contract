@@ -98,7 +98,7 @@ component Spectatoring
           g opacity=span(away, 0.2 + 0.24 * i, 0.44 + 0.24 * i) transition=(down or still ? "none" : "opacity 500ms ease")
             g animation=(still ? "none" : `spc-hover ${4600 + i * 700}ms ease-in-out ${0 - i * 900}ms infinite`)
               rect x=(spcTagX(i) - spcTagW(i) / 2) y=(spcTagY(i) - 11) width=spcTagW(i) height=22 rx=11 fill="dusk.soft" stroke="dusk" stroke-width=0.8 stroke-opacity=0.5
-              text spcTag(i) x=spcTagX(i) y=(spcTagY(i) + 3.8) text-anchor="middle" font-size=11 fill="dusk.deep"
+              text spcTag(i) x=spcTagX(i) y=(spcTagY(i) + 3.8) text-anchor="middle" font-size="min(-exact-caption2, 13px)" fill="dusk.deep"
         // The path attention travels, and attention itself.
         line x1=spcAX() y1=spcAY() x2=spcBX() y2=spcBY() stroke="ink.faint" stroke-width=1.4 stroke-linecap="round" stroke-dasharray="1 6"
         g translate=`${(spcBX() - spcAX()) * away}px ${(spcBY() - spcAY()) * away}px`
@@ -112,7 +112,7 @@ component Spectatoring
             circle cx=spcAX() cy=spcAY() r=9 fill="url(#spc-out)"
           circle cx=spcAX() cy=spcAY() r=9 fill="none" stroke="paper.raised" stroke-width=1.4
         // Sensation: full and slow in the body, a flat line from outside.
-        text (away < 0.34 ? "Sensation: full" : away < 0.67 ? "Sensation: fainter" : "Sensation: faint") testId="spc-sensation" x=20 y=268 font-size=11 fill="ink.soft"
+        text (away < 0.34 ? "Sensation: full" : away < 0.67 ? "Sensation: fainter" : "Sensation: faint") testId="spc-sensation" x=20 y=268 font-size="min(-exact-caption2, 13px)" fill="ink.soft"
         g clip-path="url(#spc-strip)"
           line x1=18 y1=292 x2=322 y2=292 stroke="ink.faint" stroke-width=1
           g animation=(still ? "none" : "spc-roll 6400ms linear infinite")

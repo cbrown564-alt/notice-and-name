@@ -2,7 +2,7 @@
 // The brake outweighs the accelerator, so when arousal is not happening,
 // easing a brake usually does more than adding stimulation (the dual control
 // model: Bancroft & Janssen, 2000; Nagoski, 2015).
-use clamp01, Caption, Chip, Eyebrow from "./kit.contract"
+use clamp01, Caption, Chip, Label from "./kit.contract"
 
 // What the accelerator is asking for, and what gets past the brake.
 fn baAsk(accel: number): number = clamp01(0.08 + 0.18 * accel)
@@ -52,7 +52,7 @@ component BrakesAccelerators
         line x1=22 y1=198 x2=318 y2=198 stroke="ink.faint" stroke-width=1.2 stroke-linecap="round"
         // The dial.
         g
-          text "Arousal" text-anchor="middle" x=170 y=52 font-size=10.5 fill="ink.soft" letter-spacing="0.06em"
+          text "Arousal" text-anchor="middle" x=170 y=52 font-size="min(-exact-caption2, 12px)" fill="ink.soft" letter-spacing="0.06em"
           for k in range(11) key=k
             line x1=(170 - 74 * cos(k * 0.31416)) y1=(142 - 74 * sin(k * 0.31416)) x2=(170 - (k % 5 == 0 ? 80 : 77.5) * cos(k * 0.31416)) y2=(142 - (k % 5 == 0 ? 80 : 77.5) * sin(k * 0.31416))
               stroke="ink.faint" stroke-width=1.2 stroke-linecap="round"
@@ -68,12 +68,12 @@ component BrakesAccelerators
             g transform-origin="0px 0px" rotate=(180 * baArousal(b, a) - 90) transition=(still ? "none" : "rotate -exact-spring(110, 13, 1)")
               path d="M-2.6 0L0 -52L2.6 0Z" fill="ink" stroke="ink" stroke-width=1 stroke-linejoin="round"
             circle r=6.5 fill="paper.raised" stroke="ink" stroke-width=1.6
-          text "low" text-anchor="middle" x=108 y=160 font-size=9.5 fill="ink.soft"
-          text "high" text-anchor="middle" x=232 y=160 font-size=9.5 fill="ink.soft"
-          text baWord(b, a) testId="ba-read" text-anchor="middle" x=170 y=176 font-size=12 font-weight=600 fill=(baWord(b, a) == "held back" ? "dusk.deep" : baWord(b, a) == "quiet" ? "ink.soft" : "ember.deep")
+          text "low" text-anchor="middle" x=108 y=160 font-size="min(-exact-caption2, 12px)" fill="ink.soft"
+          text "high" text-anchor="middle" x=232 y=160 font-size="min(-exact-caption2, 12px)" fill="ink.soft"
+          text baWord(b, a) testId="ba-read" text-anchor="middle" x=170 y=176 font-size="min(-exact-caption1, 14px)" font-weight=600 fill=(baWord(b, a) == "held back" ? "dusk.deep" : baWord(b, a) == "quiet" ? "ink.soft" : "ember.deep")
         // The brake.
         g
-          text "Brake" text-anchor="middle" x=50 y=52 font-size=11 fill="ink"
+          text "Brake" text-anchor="middle" x=50 y=52 font-size="min(-exact-caption2, 13px)" fill="ink"
           path d=baSpring(50, 128 + b * 5.4) fill="none" stroke="ink.soft" stroke-width=1.4 stroke-linecap="round" stroke-linejoin="round" opacity=0.7
             transition=(still ? "none" : "d 520ms cubic-bezier(0.3, 1.5, 0.5, 1)")
           line x1=34 y1=198 x2=66 y2=198 stroke="ink.soft" stroke-width=3 stroke-linecap="round" opacity=0.7
@@ -85,7 +85,7 @@ component BrakesAccelerators
               line x1=33 x2=67 y1=(88 + k * 7.5) y2=(88 + k * 7.5) stroke=(k < b ? "dusk.deep" : "ink.faint") stroke-width=2.4 stroke-linecap="round" transition=(still ? "none" : "stroke 300ms ease")
         // The accelerator.
         g
-          text "Accelerator" text-anchor="middle" x=290 y=52 font-size=11 fill="ink"
+          text "Accelerator" text-anchor="middle" x=290 y=52 font-size="min(-exact-caption2, 13px)" fill="ink"
           path d=baSpring(290, 128 + a * 5.4) fill="none" stroke="ink.soft" stroke-width=1.4 stroke-linecap="round" stroke-linejoin="round" opacity=0.7
             transition=(still ? "none" : "d 520ms cubic-bezier(0.3, 1.5, 0.5, 1)")
           line x1=274 y1=198 x2=306 y2=198 stroke="ink.soft" stroke-width=3 stroke-linecap="round" opacity=0.7
@@ -97,7 +97,7 @@ component BrakesAccelerators
               line x1=280 x2=300 y1=(75 + k * 10) y2=(75 + k * 10) stroke=(k < a ? "ember.deep" : "ink.faint") stroke-width=2.4 stroke-linecap="round" transition=(still ? "none" : "stroke 300ms ease")
       Caption(line=baLine(b, a, last))
       column gap=8 align-items="center"
-        text "Brakes" class=Eyebrow color="dusk.deep"
+        text "Brakes" class=Label color="dusk.deep"
         row gap=8 justify-content="center" flex-wrap="wrap"
           Chip(label="Stressed", on=brakes.includes("stressed"), tone="dusk", press=brake("stressed"), tid="ba-stressed")
           Chip(label="Rushed", on=brakes.includes("rushed"), tone="dusk", press=brake("rushed"), tid="ba-rushed")
@@ -105,7 +105,7 @@ component BrakesAccelerators
           Chip(label="In my head", on=brakes.includes("head"), tone="dusk", press=brake("head"), tid="ba-head")
           Chip(label="Tired", on=brakes.includes("tired"), tone="dusk", press=brake("tired"), tid="ba-tired")
       column gap=8 align-items="center"
-        text "Accelerators" class=Eyebrow color="ember.deep"
+        text "Accelerators" class=Label color="ember.deep"
         row gap=8 justify-content="center" flex-wrap="wrap"
           Chip(label="Feeling close", on=accels.includes("close"), tone="ember", press=accel("close"), tid="ba-close")
           Chip(label="Unhurried", on=accels.includes("unhurried"), tone="ember", press=accel("unhurried"), tid="ba-unhurried")

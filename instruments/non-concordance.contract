@@ -106,8 +106,8 @@ component NonConcordance
           rect x=84 y=30 width=40 height=100 rx=20 fill="none" stroke="ink" stroke-width=1.2 opacity=0.45
           path d="M92 52V104" fill="none" stroke="ember.light" stroke-width=2 stroke-linecap="round" opacity=0.55
           circle cx=84 cy=(130 - 100 * body) r=5.5 fill="paper.raised" stroke="ember" stroke-width=2.4 transition=(down or still ? "none" : "cy 900ms cubic-bezier(0.3, 0.9, 0.3, 1)")
-          text "Body" text-anchor="middle" x=104 y=149 font-size=12 font-weight=600 fill="ink"
-          text "genital response" text-anchor="middle" x=104 y=162 font-size=9.5 fill="ink.soft"
+          text "Body" text-anchor="middle" x=104 y=149 font-size="min(-exact-caption1, 14px)" font-weight=600 fill="ink"
+          text "genital response" text-anchor="middle" x=104 y=162 font-size="min(-exact-caption2, 12px)" fill="ink.soft"
         // Mind: how turned on the person feels.
         g
           rect x=216 y=30 width=40 height=100 rx=20 fill="paper.sunk"
@@ -117,17 +117,17 @@ component NonConcordance
           rect x=216 y=30 width=40 height=100 rx=20 fill="none" stroke="ink" stroke-width=1.2 opacity=0.45
           path d="M224 52V104" fill="none" stroke="ember.light" stroke-width=2 stroke-linecap="round" opacity=0.55
           circle cx=256 cy=(130 - 100 * mind) r=5.5 fill="paper.raised" stroke="honey" stroke-width=2.4 transition=(down or still ? "none" : "cy 1300ms cubic-bezier(0.4, 0.7, 0.2, 1) 120ms")
-          text "Mind" text-anchor="middle" x=236 y=149 font-size=12 font-weight=600 fill="ink"
-          text "feeling turned on" text-anchor="middle" x=236 y=162 font-size=9.5 fill="ink.soft"
-        text (ncScene(body, mind) == "both" or ncScene(body, mind) == "neither" ? "=" : "≠") testId="nc-sign" text-anchor="middle" x=170 y=90 font-size=30 class=Serif fill="ink.soft"
+          text "Mind" text-anchor="middle" x=236 y=149 font-size="min(-exact-caption1, 14px)" font-weight=600 fill="ink"
+          text "feeling turned on" text-anchor="middle" x=236 y=162 font-size="min(-exact-caption2, 12px)" fill="ink.soft"
+        text (ncScene(body, mind) == "both" or ncScene(body, mind) == "neither" ? "=" : "≠") testId="nc-sign" text-anchor="middle" x=170 y=90 font-size="min(-exact-title1, 34px)" class=Serif fill="ink.soft"
         // What a weak link looks like.
         line x1=24 y1=176 x2=316 y2=176 stroke="ink.faint" stroke-width=1 stroke-dasharray="1 5" stroke-linecap="round"
         g
           path d="M66 196V316H190" fill="none" stroke="ink.faint" stroke-width=1.2 stroke-linecap="round" stroke-linejoin="round"
           line x1=66 y1=316 x2=186 y2=196 stroke="ink.faint" stroke-width=1 stroke-dasharray="2 4" stroke-linecap="round"
-          text "Mind" text-anchor="end" x=60 y=203 font-size=9.5 fill="ink.soft"
-          text "Body" text-anchor="end" x=190 y=329 font-size=9.5 fill="ink.soft"
-          text "60 imagined people" x=66 y=329 font-size=9 fill="ink.soft" opacity=0.8
+          text "Mind" text-anchor="end" x=60 y=203 font-size="min(-exact-caption2, 12px)" fill="ink.soft"
+          text "Body" text-anchor="end" x=190 y=329 font-size="min(-exact-caption2, 12px)" fill="ink.soft"
+          text "Illustration" x=66 y=329 font-size="min(-exact-caption2, 12px)" fill="ink.soft" opacity=0.8
           for i in range(60) key=i
             circle cx=(66 + 120 * ncBody(i)) cy=(316 - 120 * ncMind(i, group)) r=2.7 fill=(group == "men" ? "ink.soft" : "ember") opacity=0.72
               transition=(still ? "none" : `cy ${700 + rnd(i + 40) * 500}ms cubic-bezier(0.3, 0.8, 0.3, 1), fill 600ms ease`)
@@ -137,11 +137,12 @@ component NonConcordance
             animation=(still ? "none" : "nc-breathe 3.8s ease-in-out infinite")
           circle cx=(66 + 120 * body) cy=(316 - 120 * mind) r=5 fill="none" stroke="ink" stroke-width=1.6 transition=(down or still ? "none" : "cx 900ms ease, cy 1300ms ease")
         g
-          text (group == "men" ? "r = .66" : "r = .26") testId="nc-r" x=214 y=246 font-size=24 font-weight=600 class=Serif fill="ink"
-          text (group == "men" ? "Men" : "Women") x=214 y=264 font-size=11.5 fill=(group == "men" ? "ink.soft" : "ember.deep") font-weight=600
-          text "how closely the two" x=214 y=284 font-size=9.5 fill="ink.soft"
-          text "signals move together" x=214 y=296 font-size=9.5 fill="ink.soft"
-          text "Chivers et al., 2010" x=214 y=316 font-size=9 fill="ink.soft" opacity=0.8
+          text (group == "men" ? "r = .66" : "r = .26") testId="nc-r" x=204 y=246 font-size="min(-exact-title2, 28px)" font-weight=600 class=Serif fill="ink"
+          text (group == "men" ? "Men" : "Women") x=204 y=264 font-size="min(-exact-caption1, 13px)" fill=(group == "men" ? "ink.soft" : "ember.deep") font-weight=600
+          text "how closely the" x=204 y=282 font-size="min(-exact-caption2, 12px)" fill="ink.soft"
+          text "signals agree" x=204 y=298 font-size="min(-exact-caption2, 12px)" fill="ink.soft"
+          text "Chivers et al., 2010" x=204 y=317 font-size="min(-exact-caption2, 12px)" fill="ink.soft" opacity=0.8
+      text "Each dot is an imagined pairing of body response and felt arousal. The numbers come from published studies." text-align="center" font-size="0.9375rem" color="ink.soft"
       Caption(line=ncLine(scene, said, group))
       row gap=8 justify-content="center" flex-wrap="wrap"
         Chip(label="Body yes, mind no", on=(scene == "body"), tone="ember", press=set(0.84, 0.14), tid="nc-body")

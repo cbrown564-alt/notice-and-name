@@ -1,7 +1,7 @@
 // The Language of Touch: four words, pressure, pace, pattern and place, and
 // the stage draws the touch they describe. The caption is the sentence you
 // could say out loud.
-use Eyebrow, Caption, Chip from "./kit.contract"
+use Label, Caption, Chip from "./kit.contract"
 
 fn tlStep(p: string): number = p == "feather" ? 0 : p == "light" ? 1 : p == "firm" ? 2 : 3
 fn tlSize(p: string, place: string): number = place == "broad" ? 34 + tlStep(p) * 3 : 8 + tlStep(p) * 3.4
@@ -165,8 +165,8 @@ component TouchLanguage
         circle cx=170 cy=120 r=6.5 fill="url(#tl-bead)"
         circle cx=170 cy=120 r=6.5 fill="none" stroke="ink" stroke-width=0.9 opacity=0.35
         // The four words, as chosen.
-        text `${tlWord(pressure)} · ${tlWord(pace)} · ${tlWord(pattern)} · ${tlWord(place)}` testId="tl-words" x=170 y=12 text-anchor="middle" font-size=10.5 fill="ink.soft"
-        g font-size=10.5 fill="ink.soft"
+        text `${tlWord(pressure)} · ${tlWord(pace)} · ${tlWord(pattern)} · ${tlWord(place)}` testId="tl-words" x=170 y=12 text-anchor="middle" font-size="min(-exact-caption2, 12px)" fill="ink.soft"
+        g font-size="min(-exact-caption2, 12px)" fill="ink.soft"
           circle cx=22 cy=225 r=3.6 fill="url(#tl-bead)"
           text "the spot" x=31 y=228.5
           circle cx=273 cy=225 r=4.2 fill="sage"
@@ -218,28 +218,28 @@ component TouchLanguage
       Caption(line=tlLine(pressure, pace, pattern, place))
       column gap=12 align-items="center"
         column gap=6 align-items="center" role="group" aria-label="Pressure"
-          text "Pressure" class=Eyebrow
+          text "Pressure" class=Label
           row gap=8 justify-content="center" flex-wrap="wrap"
             Chip(label="Feather", on=(pressure == "feather"), tone="sage", press=setPressure("feather"), tid="tl-pressure-feather")
             Chip(label="Light", on=(pressure == "light"), tone="sage", press=setPressure("light"), tid="tl-pressure-light")
             Chip(label="Firm", on=(pressure == "firm"), tone="sage", press=setPressure("firm"), tid="tl-pressure-firm")
             Chip(label="Deep", on=(pressure == "deep"), tone="sage", press=setPressure("deep"), tid="tl-pressure-deep")
         column gap=6 align-items="center" role="group" aria-label="Pace"
-          text "Pace" class=Eyebrow
+          text "Pace" class=Label
           row gap=8 justify-content="center" flex-wrap="wrap"
             Chip(label="Still", on=(pace == "still"), tone="sage", press=setPace("still"), tid="tl-pace-still")
             Chip(label="Slow", on=(pace == "slow"), tone="sage", press=setPace("slow"), tid="tl-pace-slow")
             Chip(label="Steady", on=(pace == "steady"), tone="sage", press=setPace("steady"), tid="tl-pace-steady")
             Chip(label="Quick", on=(pace == "quick"), tone="sage", press=setPace("quick"), tid="tl-pace-quick")
         column gap=6 align-items="center" role="group" aria-label="Pattern"
-          text "Pattern" class=Eyebrow
+          text "Pattern" class=Label
           row gap=8 justify-content="center" flex-wrap="wrap" max-width="17.5rem"
             Chip(label="Circles", on=(pattern == "circles"), tone="sage", press=setPattern("circles"), tid="tl-pattern-circles")
             Chip(label="Up and down", on=(pattern == "updown"), tone="sage", press=setPattern("updown"), tid="tl-pattern-updown")
             Chip(label="Side to side", on=(pattern == "side"), tone="sage", press=setPattern("side"), tid="tl-pattern-side")
             Chip(label="Tapping", on=(pattern == "tap"), tone="sage", press=setPattern("tap"), tid="tl-pattern-tap")
         column gap=6 align-items="center" role="group" aria-label="Place"
-          text "Place" class=Eyebrow
+          text "Place" class=Label
           row gap=8 justify-content="center" flex-wrap="wrap" max-width="17.5rem"
             Chip(label="Directly on", on=(place == "on"), tone="sage", press=setPlace("on"), tid="tl-place-on")
             Chip(label="Beside", on=(place == "beside"), tone="sage", press=setPlace("beside"), tid="tl-place-beside")

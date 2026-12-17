@@ -118,7 +118,7 @@ component SpontaneousDesire
             g transform="translate(279.5 192)" opacity=(sent and sdPart(at) == 3 ? 1 : 0.62)
               path d="M2 -8A8 8 0 1 0 8 4A6.6 6.6 0 0 1 2 -8Z"
               path d="M-8 -7V-4M-9.5 -5.5H-6.5"
-          g font-size=10.5
+          g font-size="min(-exact-caption2, 12px)"
             text "Morning" text-anchor="middle" x=60.5 y=216 fill=(sent and sdPart(at) == 0 ? "ink" : "ink.soft")
             text "Commute" text-anchor="middle" x=133.5 y=216 fill=(sent and sdPart(at) == 1 ? "ink" : "ink.soft")
             text "Washing up" text-anchor="middle" x=206.5 y=216 fill=(sent and sdPart(at) == 2 ? "ink" : "ink.soft")
@@ -137,7 +137,7 @@ component SpontaneousDesire
               animation=(still ? "none" : "sd-fade 900ms ease 900ms both")
             path d="M62 122C92 122 100 50 142 44C192 37 240 42 286 36" fill="none" stroke="honey" stroke-width=2.6 stroke-linecap="round"
               pathLength=1 stroke-dasharray="1 2" animation=(still ? "none" : "sd-draw 1000ms ease-out 550ms both")
-            text "Desire" testId="sd-desire" x=292 y=40 font-size=11 fill="ink"
+            text "Desire" testId="sd-desire" x=292 y=40 font-size="min(-exact-caption2, 13px)" fill="ink"
               animation=(still ? "none" : "sd-fade 500ms ease 1400ms both")
             // Arousal: only after.
             path d="M126 122C158 122 166 76 206 70C238 65 262 66 286 62V122Z" fill="url(#sd-fill-arousal)" mask="url(#sd-soft)"
@@ -146,7 +146,7 @@ component SpontaneousDesire
               animation=(still ? "none" : "sd-fade 400ms ease 1600ms both")
             path d="M126 122C158 122 166 76 206 70C238 65 262 66 286 62" fill="none" stroke="ember" stroke-width=2.6 stroke-linecap="round"
               pathLength=1 stroke-dasharray="1 2" animation=(still ? "none" : "sd-draw 1000ms ease-out 1650ms both")
-            text "Arousal" testId="sd-arousal" x=292 y=66 font-size=11 fill="ink"
+            text "Arousal" testId="sd-arousal" x=292 y=66 font-size="min(-exact-caption2, 13px)" fill="ink"
               animation=(still ? "none" : "sd-fade 500ms ease 2500ms both")
             // The spark itself.
             circle cx=sdX(at) cy=168 r=24 fill="url(#sd-halo)" animation=(still ? "none" : "sd-breathe 3.6s ease-in-out infinite")
@@ -157,7 +157,7 @@ component SpontaneousDesire
               circle cx=sdX(at) cy=168 r=4.6 fill="honey"
               circle cx=(sdX(at) - 1.2) cy=166.8 r=1.5 fill="ember.light" opacity=0.9
         // The order, fixed.
-        g font-size=10.5 fill="ink.soft"
+        g font-size="min(-exact-caption2, 12px)" fill="ink.soft"
           line x1=92 y1=238 x2=106 y2=238 stroke="honey" stroke-width=2.6 stroke-linecap="round"
           text "Desire" x=112 y=241.6
           text "→" x=151 y=241.6
