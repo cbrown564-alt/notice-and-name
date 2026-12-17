@@ -1,0 +1,21 @@
+{
+  "kind": "interface",
+  "name": "@notice/privacy",
+  "version": "1.0.0",
+  "grants": ["device.local-auth"],
+  "substitute": "implementation",
+  "shapes": {
+    "PrivacyStatus": { "ready": "bool", "ios": "bool", "enabled": "bool", "excluded": "bool", "protectedFiles": "bool" },
+    "LockResult": { "message": "string" }
+  },
+  "names": [
+    {
+      "source": "privacyStatus", "live": true, "answers": "PrivacyStatus",
+      "substitute": { "default": { "ready": true, "ios": false, "enabled": false, "excluded": false, "protectedFiles": false } }
+    },
+    {
+      "send": "changeLock", "origin": "person", "request": true, "foreground": true,
+      "options": { "enabled": "bool" }, "answers": "LockResult"
+    }
+  ]
+}

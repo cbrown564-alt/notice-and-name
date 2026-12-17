@@ -1,0 +1,19 @@
+{
+  "lockfileVersion": 2,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "notice-and-name",
+      "dependencies": {
+        "@notice/privacy": "workspace:*",
+      },
+    },
+    "privacy": {
+      "name": "@notice/privacy",
+      "version": "1.0.0",
+    },
+  },
+  "packages": {
+    "@notice/privacy": ["@notice/privacy@workspace:privacy"],
+  }
+}

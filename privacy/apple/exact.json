@@ -1,0 +1,8 @@
+{
+  "kind": "implementation",
+  "implements": "@notice/privacy@^1.0",
+  "platform": "apple", "targets": ["ios", "macos"],
+  "shapes": {}, "options": {}, "names": [], "views": [], "hatches": [],
+  "sources": { "swift": ["Privacy.swift"] },
+  "artifacts": [], "class": "PrivacyModule"
+}

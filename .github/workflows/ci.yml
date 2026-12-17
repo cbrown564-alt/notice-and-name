@@ -10,6 +10,8 @@ env:
   # The Exact commit this app is developed against. Exact is pre-1.0 and has no
   # compatibility promise: move this pin deliberately, with `bun exact.mjs update`.
   EXACT_REF: 4465ccd98c1b686ed4c93bbb5bfc113c11379720
+  # Expo moved this revision's pinned Hermes releases to ibex2.
+  HERMES_LEAN_SYS_MIRROR: https://github.com/expo/ibex2/releases/download
   EXACT_FEEDBACK: '0'
 
 jobs:
@@ -38,6 +40,9 @@ jobs:
       - name: Set up Exact
         working-directory: expo/exact
         run: bun scripts/exact.mjs setup
+      - name: Link the local privacy package
+        working-directory: notice-and-name
+        run: bun install --frozen-lockfile
       - name: Compile
         working-directory: notice-and-name
         run: bun exact.mjs contract build app.contract --json --errors-only

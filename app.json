@@ -11,12 +11,20 @@
   },
   "host": {
     "web": {},
-    "linux": {}
+    "linux": {},
+    "ios": {
+      "minimumOS": "17.0",
+      "deviceFamily": [
+        "iphone",
+        "ipad"
+      ]
+    }
   },
   "deploy": {
     "store": {
       "web": "0",
-      "linux": "0"
+      "linux": "0",
+      "ios": "0"
     }
   }
 }

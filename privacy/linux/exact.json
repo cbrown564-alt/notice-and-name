@@ -1,0 +1,8 @@
+{
+  "kind": "implementation",
+  "implements": "@notice/privacy@^1.0",
+  "platform": "linux", "targets": ["linux"],
+  "names": [], "views": [], "hatches": [],
+  "sources": { "rust": ["lib.rs"] },
+  "artifacts": [], "class": "Privacy"
+}
