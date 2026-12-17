@@ -4,6 +4,7 @@
 // alternative: kind, and it does not reach (Herbenick et al., 2019).
 // A row folds down to its chosen phrase so the stage stays in view; tap the
 // phrase again to open the row and choose another.
+use Writer from "../writing.contract"
 use Caption, Chip, Label from "./kit.contract"
 
 fn askOpen(i: number): string = i == 0 ? "I love when you" : i == 1 ? "It feels so good when you" : "I've been thinking about when you"
@@ -130,6 +131,8 @@ component Asking
           circle cx=262 cy=132 r=11 fill="url(#ask-pulse)" opacity=0 pointer-events="none"
             animation=(still ? "none" : "ask-cross 1300ms linear 600ms both")
       Caption(line=askLine(open, specific, invite, vague))
+      if whole
+        Writer(slot=`phrase-${uid}`, initial=askLine(open, specific, invite, false), conceptId="asking", phrase=true)
       column gap=8 align-items="center"
         text "Start warm" class=Label
         row gap=8 justify-content="center" flex-wrap="wrap"

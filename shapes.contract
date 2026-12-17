@@ -52,14 +52,22 @@ shape Library
   pathways: Pathway[]
   prompts: Prompt[]
 
+shape Draft
+  slot: string
+  text: string
+
 shape Note
+  kind: string
   id: string
   conceptId: string
   text: string
   day: string
+  topic: string
+  intent: string
 
 shape Reply
   ok: bool
+  error: string
 
 shape Time
   epochAtZero: number

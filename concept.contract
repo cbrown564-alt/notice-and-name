@@ -1,6 +1,7 @@
 // A concept's page: its instrument first, then the words around it.
+use Writer from "./writing.contract"
 use Concept, Library, Note from "./shapes.contract"
-use Serif, Label, Crowd, Chip from "./instruments/kit.contract"
+use Chevron, Serif, Label, Crowd, Chip from "./instruments/kit.contract"
 use Glyph from "./instruments/glyphs.contract"
 use ClitoralStructure from "./instruments/clitoral-structure.contract"
 use ArousalCurve from "./instruments/arousal.contract"
@@ -29,7 +30,6 @@ use TouchLanguage from "./instruments/touch-language.contract"
 
 fn conceptName(lib: Library, id: string): string = match first(lib.concepts.filter(c => c.id == id)) { case some(c) => c.name, case none => "" }
 fn conceptChapter(lib: Library, id: string): string = match first(lib.concepts.filter(c => c.id == id)) { case some(c) => c.chapter, case none => "" }
-fn chapterName(lib: Library, id: string): string = match first(lib.chapters.filter(c => c.id == id)) { case some(c) => c.name, case none => "" }
 // The concept after this one in the atlas's order, or "" at the end.
 fn nextId(lib: Library, id: string): string = match lib.concepts.at(lib.concepts.map(c => c.id).indexOf(id) + 1) { case some(c) => c.id, case none => "" }
 // A chapter's tone, dark enough to set text in.
@@ -49,86 +49,100 @@ component ConceptPage
   inject
     still: bool
     wide: bool
+    busy: bool
   props
     c: Concept
     lib: Library
     tab: string
+    way: string
     uid: string
     status: string
     kept: string[]
     notes: Note[]
     setStatus: action
     toggleKeep: action
-    addNote: action
     removeNote: action
-  state draft = ""
-  action edit(v: string)
-    draft = v
+  // On iOS a rightward drag inside the drawing can navigate back. Claim
+  // that gesture on the card, leaving the SVG to track the pointer and
+  // the screen edge available for Back. Keep the card itself stationary.
+  action keepDrag()
+    preventDefault()
   action send(body: string)
     share(text=body)
-  action save
-    if draft.trim() != ""
-      addNote(c.id, draft.trim())
-      draft = ""
   view
     // Stacked on a phone; on a wide window the instrument stays beside the words.
     row flex-wrap="wrap" align-items="flex-start" gap=28 padding="8px 20px 48px" max-width="68rem" width="100%" margin="0 auto" box-sizing="border-box"
       column gap=10 flex="1 1 340px" min-width=0 max-width="30rem" margin="0 auto" position=(wide ? "sticky" : "static") top=8
+        for w in lib.pathways.filter(x => x.id == way) key=w.id
+          link href=`/paths/${way}` testId="path-overview" min-height=44 box-sizing="border-box" padding="13px 0" color="ember.deep" text-align="center" font-size="0.9375rem"
+            text `See path · ${w.name}`
         text c.hint class=Label text-align="center" testId="hint"
-        column class=Card padding=14 testId="stage"
-          if c.id == "clitoral-structure"
-            ClitoralStructure(uid=uid)
-          else if c.id == "building" or c.id == "plateauing" or c.id == "edging"
-            ArousalCurve(uid=uid, mode=c.id)
-          else if c.id == "warmup-window"
-            WarmupWindow(uid=uid)
-          else if c.id == "angling"
-            Angling(uid=uid)
-          else if c.id == "shallowing"
-            Shallowing(uid=uid)
-          else if c.id == "internal-stimulation"
-            InternalStimulation(uid=uid)
-          else if c.id == "clitourethrovaginal"
-            Clitourethrovaginal(uid=uid)
-          else if c.id == "pairing"
-            Pairing(uid=uid)
-          else if c.id == "spontaneous-desire"
-            SpontaneousDesire(uid=uid)
-          else if c.id == "responsive-desire"
-            ResponsiveDesire(uid=uid)
-          else if c.id == "brakes-accelerators"
-            BrakesAccelerators(uid=uid)
-          else if c.id == "non-concordance"
-            NonConcordance(uid=uid)
-          else if c.id == "the-gap"
-            TheGap(uid=uid)
-          else if c.id == "asking"
-            Asking(uid=uid)
-          else if c.id == "spreading"
-            Spreading(uid=uid)
-          else if c.id == "spectatoring"
-            Spectatoring(uid=uid)
-          else if c.id == "embodied-presence"
-            EmbodiedPresence(uid=uid)
-          else if c.id == "body-appreciation"
-            BodyAppreciation(uid=uid)
-          else if c.id == "sexual-self-esteem"
-            SexualSelfEsteem(uid=uid)
-          else if c.id == "nerve-density"
-            NerveDensity(uid=uid)
-          else if c.id == "pulsing"
-            Pulsing(uid=uid)
-          else if c.id == "rocking"
-            Rocking(uid=uid)
-          else if c.id == "golden-trio"
-            GoldenTrio(uid=uid)
-          else if c.id == "touch-language"
-            TouchLanguage(uid=uid)
-          else
-            text `instrument: ${c.id}` color="ink.soft" text-align="center" padding=40
+        column swiperight=keepDrag touch-action="auto"
+          // A press inside a swipe region keeps the web host from sliding
+          // the card. The drawing and its controls own focus and activation.
+          column class=Card padding=14 testId="stage" press=keepDrag role="presentation" tabindex=-1
+            if c.id == "clitoral-structure"
+              ClitoralStructure(uid=uid)
+            else if c.id == "building" or c.id == "plateauing" or c.id == "edging"
+              ArousalCurve(uid=uid, mode=c.id)
+            else if c.id == "warmup-window"
+              WarmupWindow(uid=uid)
+            else if c.id == "angling"
+              Angling(uid=uid)
+            else if c.id == "shallowing"
+              Shallowing(uid=uid)
+            else if c.id == "internal-stimulation"
+              InternalStimulation(uid=uid)
+            else if c.id == "clitourethrovaginal"
+              Clitourethrovaginal(uid=uid)
+            else if c.id == "pairing"
+              Pairing(uid=uid)
+            else if c.id == "spontaneous-desire"
+              SpontaneousDesire(uid=uid)
+            else if c.id == "responsive-desire"
+              ResponsiveDesire(uid=uid)
+            else if c.id == "brakes-accelerators"
+              BrakesAccelerators(uid=uid)
+            else if c.id == "non-concordance"
+              NonConcordance(uid=uid)
+            else if c.id == "the-gap"
+              TheGap(uid=uid)
+            else if c.id == "asking"
+              Asking(uid=uid)
+            else if c.id == "spreading"
+              Spreading(uid=uid)
+            else if c.id == "spectatoring"
+              Spectatoring(uid=uid)
+            else if c.id == "embodied-presence"
+              EmbodiedPresence(uid=uid)
+            else if c.id == "body-appreciation"
+              BodyAppreciation(uid=uid)
+            else if c.id == "sexual-self-esteem"
+              SexualSelfEsteem(uid=uid)
+            else if c.id == "nerve-density"
+              NerveDensity(uid=uid)
+            else if c.id == "pulsing"
+              Pulsing(uid=uid)
+            else if c.id == "rocking"
+              Rocking(uid=uid)
+            else if c.id == "golden-trio"
+              GoldenTrio(uid=uid)
+            else if c.id == "touch-language"
+              TouchLanguage(uid=uid)
+            else
+              text `instrument: ${c.id}` color="ink.soft" text-align="center" padding=40
+        for w in lib.pathways.filter(x => x.id == way) key=w.id
+          column gap=10 padding="10px 4px"
+            if w.conceptIds.indexOf(c.id) == w.conceptIds.length - 1
+              link href="/" testId="path-end" color="ember.deep"
+                text "Return to Today"
+            else
+              for id in w.conceptIds.slice(w.conceptIds.indexOf(c.id) + 1, w.conceptIds.indexOf(c.id) + 2) key=id
+                link href=`/paths/${way}/${id}` testId="path-next" display="flex" align-items="center" gap=8 text-decoration="none" color="ember.deep"
+                  text `Next · ${conceptName(lib, id)}` flex=1 min-width=0 font-weight=600
+                  image "symbol:forward-chevron"
       column gap=28 flex="1 1 340px" min-width=0 max-width="42rem" margin="0 auto"
         column gap=8
-          text chapterName(lib, c.chapter) class=Label color=toneOf(c.chapter)
           text c.name role="heading" aria-level=1 class=Serif font-size="min(-exact-large-title, 46px)" font-weight=600 line-height=1.15 testId="concept-name"
           text c.definition class=Body color="ink.soft"
         column gap=8
@@ -139,21 +153,22 @@ component ConceptPage
           text c.understand class=Body
           if c.stat.value != ""
             column class=Card gap=10 margin-top=8
-              row align-items="baseline" gap=12
+              row align-items="baseline" gap=12 flex-wrap="wrap"
                 text c.stat.value class=Serif font-size="min(-exact-large-title, 46px)" font-weight=600 color=toneOf(c.chapter) flex-shrink=0
-                text c.stat.label font-size="0.9375rem" line-height=1.4 color="ink" flex=1 min-width=0
+                text c.stat.label font-size="0.9375rem" line-height=1.4 color="ink" flex="1 1 11rem" min-width=0
               if c.stat.percent > 0
                 Crowd(percent=c.stat.percent, tone=toneOf(c.chapter), still=still)
-              text c.stat.source font-size="0.8125rem" color="ink.soft"
-          text c.source font-size="0.8125rem" color="ink.soft"
+              text c.stat.source font-size="0.9375rem" color="ink.soft"
+          text c.source font-size="0.9375rem" color="ink.soft"
         column gap=8
           text "Try" class=Label
           text c.tryIt class=Body
         column gap=10
           text "Say it" class=Label
+          text "Examples to borrow. Share opens your device’s sharing options for that example." color="ink.soft" font-size="0.9375rem"
           for p in c.phrases key=p.id
             column class=Card gap=8
-              text p.label font-size="0.8125rem" font-weight=600 color="ink.soft"
+              text p.label font-size="0.9375rem" font-weight=600 color="ink.soft"
               text p.body class=Serif font-size="min(-exact-body, 30px)" line-height=1.4 testId=`phrase-${p.id}`
               row gap=8 justify-content="flex-end"
                 button press=send(p.body) aria-label="Share this phrase" testId=`share-${p.id}`
@@ -164,17 +179,13 @@ component ConceptPage
         column gap=10
           text "Reflect" class=Label
           text c.reflect class=Serif font-size="min(-exact-title3, 34px)" line-height=1.4
-          textarea value=draft input=edit placeholder="A private note. It stays on this device." aria-label="Private note"
-            testId="note-draft" min-height=96
-          row
-            button press=save disabled=(draft.trim() == "") buttonStyle="filled" testId="note-save"
-              text "Keep note"
+          Writer(slot=`note-${uid}`, conceptId=c.id, initial="", phrase=false)
           for n in notes key=n.id
             column class=Card gap=6
-              text n.day font-size="0.8125rem" color="ink.soft"
-              text n.text class=Body white-space="pre-wrap" testId=`note-${n.id}`
+              text n.day font-size="0.9375rem" color="ink.soft"
+              text n.text class=Body white-space="pre-wrap" overflow-wrap="break-word" hyphens="none" testId=`note-${n.id}`
               row
-                button press=removeNote(n.id) testId=`note-remove-${n.id}`
+                button press=removeNote(n.id) disabled=busy testId=`note-remove-${n.id}`
                   text "Delete"
         column gap=10
           text "How does this land?" class=Label
@@ -189,10 +200,10 @@ component ConceptPage
               link href=`/${tab}/${r}` testId=`related-${r}` display="flex" align-items="center" gap=14 class=Card padding=12 text-decoration="none" color="ink"
                 Glyph(id=r, chapter=conceptChapter(lib, r))
                 text conceptName(lib, r) class=Serif font-size="min(-exact-body, 30px)" font-weight=600 flex=1 min-width=0
-                image "symbol:forward-chevron" color="ink.soft"
-        if nextId(lib, c.id) != ""
+                Chevron()
+        if way == "" and nextId(lib, c.id) != ""
           link href=`/${tab}/${nextId(lib, c.id)}` testId="next-concept" display="flex" align-items="center" gap=14 padding="14px 4px" text-decoration="none" color="ink"
             column flex=1 min-width=0 gap=2
               text "Next in the atlas" class=Label
               text conceptName(lib, nextId(lib, c.id)) class=Serif font-size="min(-exact-title3, 34px)" font-weight=600
-            image "symbol:forward-chevron" color="ink.soft"
+            Chevron()

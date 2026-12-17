@@ -1,0 +1,338 @@
+// Spatial navigation is also available as plain topic buttons in the journal
+// and phrase list. Only the caller's explicit saves supply the lit points.
+use Library, Note from "./shapes.contract"
+use Serif, Chip, Label from "./instruments/kit.contract"
+
+fn topicName(id: string): string = id == "map" ? "Body" : id == "curve" ? "Time" : id == "wanting" ? "Desire" : id == "attention" ? "Attention" : id == "touch" ? "Touch" : id == "saying" ? "Words" : "All topics"
+fn firstDrawing(id: string): string = id == "map" ? "clitoral-structure" : id == "curve" ? "warmup-window" : id == "wanting" ? "brakes-accelerators" : id == "attention" ? "embodied-presence" : id == "touch" ? "touch-language" : "asking"
+fn sourceName(lib: Library, n: Note): string = match first(lib.concepts.filter(c => c.id == n.conceptId)) { case some(c) => c.name, case none => `Explore ${topicName(n.topic)}` }
+fn sourceId(n: Note): string = n.conceptId != "" ? n.conceptId : firstDrawing(n.topic)
+fn intentName(id: string): string = id == "ask" ? "Ask" : id == "boundary" ? "Boundary" : id == "reassure" ? "Reassure" : "All"
+fn tint(id: string): string = id == "map" or id == "touch" ? "cover.mint" : id == "curve" or id == "saying" ? "cover.peach" : id == "attention" ? "cover.lilac" : "cover.gold"
+
+style Title
+  font-family="ui-serif, 'New York', 'Iowan Old Style', Georgia, serif"
+  font-size="min(-exact-title2, 34px)"
+  font-weight=600
+  letter-spacing="-0.025em"
+
+style Body
+  font-size="1.0625rem"
+  line-height=1.48
+
+style Inline
+  min-height=44
+  appearance="none"
+  font-size="min(-exact-subheadline, 26px)"
+  font-weight=600
+  color="ember.deep"
+  padding="8px 0"
+
+component Point
+  inject
+    savedTopics: string[]
+    topic: string
+    focusTopic: action
+  props
+    id: string
+    x: number
+    y: number
+  derive chosen = topic == id
+  derive lit = id == "" or savedTopics.includes(id)
+  derive name = id == "" ? "All" : topicName(id)
+  view
+    button appearance="none" testId=(id == "" ? "map-all" : `map-${id}`) press=focusTopic(id) aria-pressed=chosen
+      aria-label=(id == "" ? "All topics" : lit ? `${name}, with saved items` : `${name}, nothing saved yet`)
+      position="absolute" left=`${x - 16}%` top=`calc(${y}% - 17px)` width="32%" padding=0
+      display="flex" flex-direction="column" gap=2 align-items="center" color=(chosen ? "cover.gold" : "cover.white")
+      svg width=34 height=34 viewBox="0 0 34 34" aria-hidden=true
+        if chosen
+          circle cx=17 cy=17 r=17 fill="cover.white" opacity=0.23
+        circle cx=17 cy=17 r=12 fill=(chosen ? tint(id) : "cover.night") stroke=tint(id) stroke-width=1.5
+        if lit or chosen
+          circle cx=17 cy=17 r=(chosen ? 4 : 6) fill=(chosen ? "cover.night" : tint(id))
+      text name font-size="min(-exact-footnote, 15px)" font-weight=600 background-color="cover.night" padding="2px 6px" border-radius=7
+
+component PersonalMap
+  view
+    column position="relative" width="100%" max-width="30rem" margin="0 auto" background-color="cover.night" border-radius=24
+      svg viewBox="0 0 360 286" width="100%" display="block" aria-hidden=true
+        defs
+          clipPath id="map-edge"
+            rect width=360 height=286 rx=24
+        g clip-path="url(#map-edge)"
+          rect width=360 height=286 fill="cover.night"
+          for i in range(6) key=i
+            g transform=`translate(${i == 0 ? 87 : i == 1 ? 255 : i == 2 ? 62 : i == 3 ? 298 : i == 4 ? 101 : 248} ${i < 2 ? 47 : i < 4 ? 128 : 215}) rotate(${i % 2 == 0 ? -22 : 18})`
+              for j in range(8) key=j
+                path d="M-46 -10C-34 -55 -14 -26 15 -38S78 -7 44 13C19 30 14 44 -19 32S-64 17 -46 -10Z"
+                  transform=`scale(${0.34 + j * 0.2})` fill=(i == 1 or i == 4 ? "cover.mint" : i == 3 ? "cover.lilac" : i == 2 ? "cover.gold" : "cover.coral")
+                  fill-opacity=0.055 stroke=(i == 1 or i == 4 ? "cover.mint" : i == 3 ? "cover.lilac" : i == 2 ? "cover.gold" : "cover.peach")
+                  stroke-opacity=(0.46 - j * 0.043) stroke-width=(0.85 / (0.34 + j * 0.2))
+          path d="M87 47Q170 3 255 47Q325 60 298 128Q306 205 248 215Q170 251 101 215Q36 194 62 128Q44 79 87 47ZM87 47Q102 114 180 124Q202 70 255 47M62 128Q122 112 180 124Q244 98 298 128M101 215Q158 208 180 124Q203 201 248 215" stroke="cover.white" stroke-width=1.4 opacity=0.85 stroke-linecap="round" stroke-dasharray="1 6" fill="none"
+          path d="M169 40l2 8 8 2-8 2-2 8-2-8-8-2 8-2ZM184 201l2 7 7 2-7 2-2 7-2-7-7-2 7-2Z" fill="cover.gold"
+      Point(id="curve", x=24, y=16)
+      Point(id="map", x=71, y=16)
+      Point(id="wanting", x=17, y=45)
+      Point(id="", x=50, y=43)
+      Point(id="attention", x=83, y=45)
+      Point(id="touch", x=28, y=75)
+      Point(id="saying", x=69, y=75)
+
+component TopicPicker
+  props
+    selected: string
+    choose: action
+    all: bool
+  view
+    row gap=6 flex-wrap="wrap"
+      if all
+        Chip(label="All topics", on=(selected == ""), tone="ink", press=choose(""), tid="topic-all")
+      for id in ["map", "curve", "wanting", "attention", "touch", "saying"] key=id
+        Chip(label=topicName(id), on=(selected == id), tone="ink", press=choose(id), tid=`topic-${id}`)
+
+component IntentPicker
+  props
+    selected: string
+    choose: action
+    all: bool
+  view
+    row gap=6 flex-wrap="wrap"
+      if all
+        Chip(label="All", on=(selected == ""), tone="sage", press=choose(""), tid="intent-all")
+      for id in ["ask", "boundary", "reassure"] key=id
+        Chip(label=intentName(id), on=(selected == id), tone="sage", press=choose(id), tid=`intent-${id}`)
+
+component EntryEditor
+  props
+    lib: Library
+  inject
+    editingId: string
+    editingTopic: string
+    editingIntent: string
+    editingPhrase: bool
+    replacement: string
+    busy: bool
+    unavailable: bool
+    writeError: string
+    saving: string
+    fileUnder: action
+    tagIntent: action
+    revise: action
+    submitEntry: action
+    cancelEntry: action
+  derive title = (editingId == "new" ? (editingPhrase ? "New phrase" : "New reflection") : (editingPhrase ? "Edit phrase" : "Edit reflection"))
+  view
+    column gap=14 role="group" aria-label=title testId="entry-editor"
+      text title class=Title
+      if not editingPhrase and editingId == "new"
+        for c in lib.concepts.filter(c => c.id == firstDrawing(editingTopic)) key=c.id
+          text c.reflect class=Body color="ink.soft" testId="journal-prompt"
+      textarea value=replacement input=revise disabled=busy aria-label=(editingPhrase ? "Your phrase" : "Your reflection") placeholder=(editingPhrase ? "What would you like to say?" : "What did you notice?") testId=(editingPhrase ? "phrase-draft" : "reflection-draft") min-height=124
+      text "Topic" class=Label
+      TopicPicker(selected=editingTopic, choose=fileUnder, all=false)
+      if editingPhrase
+        text "Intent (optional)" class=Label
+        IntentPicker(selected=editingIntent, choose=tagIntent, all=false)
+      text "Saved on this device only." class=Label
+      if saving == "revision" and writeError != ""
+        text writeError role="alert" testId="revision-error"
+      row gap=12 flex-wrap="wrap"
+        button press=submitEntry disabled=(busy or unavailable or replacement.trim() == "") buttonStyle="filled" testId=(editingPhrase ? "phrase-save" : "reflection-save")
+          text (editingId == "new" ? "Keep in Yours" : "Save changes")
+        button press=cancelEntry disabled=busy testId=(editingPhrase ? "phrase-cancel" : "reflection-cancel")
+          text "Cancel"
+
+component EntryActions
+  inject
+    busy: bool
+    unavailable: bool
+    removing: string
+    editEntry: action
+    confirmRemoval: action
+    removeNote: action
+  props
+    n: Note
+  derive phrase = n.kind == "phrase"
+  view
+    row gap=16 flex-wrap="wrap"
+      if removing == n.id
+        text (phrase ? "Remove this phrase?" : "Delete this note?") class=Label
+        button press=removeNote(n.id) disabled=(busy or unavailable) destructive=true testId=`confirm-${n.id}`
+          text "Remove"
+        button press=confirmRemoval("") disabled=busy testId="keep-entry"
+          text "Cancel"
+      else
+        button press=editEntry(n) disabled=(busy or unavailable) class=Inline testId=(phrase ? `edit-${n.id}` : `edit-note-${n.id}`)
+          text (phrase ? "Edit phrase" : "Edit note")
+        button press=confirmRemoval(n.id) disabled=(busy or unavailable) class=Inline color="ink.soft" testId=(phrase ? `remove-${n.id}` : `yours-note-remove-${n.id}`)
+          text (phrase ? "Remove phrase" : "Delete note")
+
+component PhraseCard
+  inject
+    practice: action
+    practicing: string
+    finishPractice: action
+    hideWords: action
+    concealed: bool
+  props
+    n: Note
+    lib: Library
+  derive active = practicing == n.id
+  action rehearse
+    if active
+      hideWords()
+    else
+      practice(n.id)
+  view
+    column gap=4
+      column background-color="cover.forest" border-radius=22 padding=20 gap=15 color="cover.white"
+        row align-items="center" gap=10
+          svg width=28 height=24 viewBox="0 0 28 24" aria-hidden=true
+            path d="M12 2C4 3 1 9 1 15V22H11V12H5Q5 7 12 5ZM27 2C19 3 16 9 16 15V22H26V12H20Q20 7 27 5Z" fill="cover.gold"
+          text (active ? "Rehearsing" : n.intent == "" ? topicName(n.topic) : `${topicName(n.topic)} · ${intentName(n.intent)}`) color="cover.white" font-size="min(-exact-subheadline, 24px)" font-weight=600 flex=1
+          svg viewBox="0 0 74 36" width=74 height=36 aria-hidden=true
+            for i in range(6) key=i
+              path d=`M1 ${13 + i * 4} Q16 ${27 + i * 3} 35 ${14 + i * 3} T73 ${7 + i * 4}` opacity=0.65 fill="none" stroke="cover.mint" stroke-width=1
+            circle cx=50 cy=14 r=5 fill="cover.gold"
+        if active and concealed
+          text "How would you say it?" class=Serif font-size="min(-exact-title1, 38px)" line-height=1.27 testId="words-hidden"
+        else
+          text n.text class=Serif font-size="min(-exact-title1, 38px)" line-height=1.27 white-space="pre-wrap" overflow-wrap="break-word" hyphens="none" testId=`mine-${n.id}`
+        if active
+          text "Try it out loud or in your head. No recording or sending." color="cover.mint" line-height=1.45
+        row gap=16 flex-wrap="wrap"
+          button press=rehearse appearance="none" background-color="cover.white" color="cover.forest" border-radius=28 padding="11px 18px" min-height=44 box-sizing="border-box" font-weight=600 testId=(active ? "hide-words" : `rehearse-${n.id}`)
+            text (active ? (concealed ? "Show words" : "Hide words") : "Rehearse")
+          if active
+            button press=finishPractice class=Inline color="cover.white" testId="finish-practice"
+              text "Done"
+      if not active
+        row align-items="center" flex-wrap="wrap" column-gap=16
+          link href=`/yours/${sourceId(n)}` text-decoration="none" color="sage.deep" font-weight=600 testId=`source-${n.id}` min-height=44 padding="12px 0" box-sizing="border-box"
+            text sourceName(lib, n)
+          EntryActions(n=n)
+
+component JournalRow
+  props
+    preview: bool
+    n: Note
+    lib: Library
+  view
+    row gap=12
+      column align-items="center" gap=7 padding-top=5 aria-hidden=true
+        box width=10 height=10 border-radius=5 background-color="sage"
+        box width=1 flex=1 background-color="ink.faint"
+      column gap=7 flex=1 min-width=0
+        text (n.day == "" ? topicName(n.topic) : `${n.day} · ${topicName(n.topic)}`) class=Label
+        link href=`/yours/${sourceId(n)}` color="ember.deep" font-weight=600 text-decoration="none" min-height=44 box-sizing="border-box" padding="10px 0" testId=`note-source-${n.id}`
+          text sourceName(lib, n)
+        if preview
+          text n.text class=Body white-space="pre-wrap" overflow-wrap="break-word" hyphens="none" testId=`yours-note-${n.id}` line-clamp=5
+        else
+          text n.text class=Body white-space="pre-wrap" overflow-wrap="break-word" hyphens="none" testId=`yours-note-${n.id}`
+        EntryActions(n=n)
+
+component JournalArt
+  view
+    svg viewBox="0 0 360 102" width="100%" display="block" aria-hidden=true
+      defs
+        clipPath id="sun-edge"
+          rect width=360 height=102 rx=19
+      g clip-path="url(#sun-edge)"
+        rect width=360 height=102 fill="cover.peach"
+        circle cx=232 cy=42 r=32 fill="cover.gold"
+        path d="M0 17C89 5 152 101 253 53S380 36 380 36V108H0Z" fill="cover.coral"
+        path d="M0 31C70 77 127 94 231 65S316 30 360 50V104H0Z" fill="cover.wine"
+        for i in range(10) key=i
+          path d=`M-2 ${21 + i * 6}Q80 ${70 + i * 6} 160 ${32 + i * 6}T366 ${49 + i * 6}` fill="none" stroke="cover.gold" opacity=0.6 stroke-width=0.9
+        path d="M0 75Q101 41 204 90T376 67V110H0Z" fill="cover.coral"
+        path d="M0 87Q84 57 179 93T376 83V110H0Z" fill="cover.wine"
+
+component Collection
+  inject
+    section: string
+    topic: string
+    intent: string
+    editingId: string
+    visiblePhrases: Note[]
+    visibleFields: Note[]
+    savedTopics: string[]
+    showSection: action
+    focusTopic: action
+    filterIntent: action
+    compose: action
+    busy: bool
+    unavailable: bool
+    retry: action
+  props
+    lib: Library
+    loading: bool
+  derive map = section == "map"
+  derive journal = section == "journal"
+  derive empty = savedTopics.length == 0 and not loading and not unavailable
+  view
+    column gap=14
+      if unavailable
+        text "Couldn’t load your phrases and notes." role="alert" testId="read-error"
+        button press=retry testId="read-retry"
+          text "Try again"
+      row role="tablist" aria-label="Views in Yours" gap=2 border-radius=15 background-color="paper.raised" padding=3 flex-wrap="wrap"
+        for mode in ["map", "language", "journal"] key=mode
+          button role="tab" aria-controls="yours-pane" disabled=(editingId != "") press=showSection(mode) aria-selected=(section == mode) testId=`view-${mode}` appearance="none" flex=(mode == "language" ? "1.55 1 auto" : "1 1 auto") min-height=44 box-sizing="border-box" padding="8px 7px" border-radius=12
+            background-color=(section == mode ? "paper" : "paper.raised") color=(section == mode ? "ink" : "ink.soft") font-size="min(-exact-subheadline, 25px)" font-weight=600
+            text (mode == "map" ? "Map" : mode == "language" ? "My language" : "Journal")
+      column role="tabpanel" id="yours-pane" aria-label=(map ? "Map" : journal ? "Journal" : "My language") gap=14
+        if editingId != ""
+          EntryEditor(lib=lib)
+        else
+          if map
+            PersonalMap()
+            if topic != ""
+              row align-items="center" gap=12 flex-wrap="wrap"
+                text topicName(topic) role="heading" aria-level=2 class=Title flex=1 testId="active-topic"
+                link href=`/yours/${firstDrawing(topic)}` min-height=44 padding="12px 0" box-sizing="border-box" text-decoration="none" color="sage.deep" font-weight=600 testId="topic-atlas"
+                  text "Explore in Atlas"
+            else if empty
+              text "Pick a topic to start. It lights up when you save something there." class=Body color="ink.soft" testId="map-empty"
+          else
+            if journal
+              JournalArt()
+            TopicPicker(selected=topic, choose=focusTopic, all=true)
+          if loading
+            text "Loading your entries…" aria-live="polite"
+          if not journal
+            column gap=10
+              row align-items="center" gap=12 flex-wrap="wrap"
+                text "My language" role="heading" aria-level=(map and topic != "" ? 3 : 2) class=Title
+                box flex=1
+                button press=compose(true) class=Inline disabled=(busy or unavailable) testId="new-phrase"
+                  text "Add phrase"
+              if not map
+                IntentPicker(selected=intent, choose=filterIntent, all=true)
+              if visiblePhrases.length == 0 and not loading and not unavailable
+                text (intent != "" ? "No phrases with this intent yet." : "Save a request, a boundary or a few words of reassurance.") class=Body color="ink.soft"
+                if intent == "" and (topic == "" or topic == "saying")
+                  link href="/yours/asking" color="sage.deep" font-weight=600 testId="yours-ask" min-height=44 box-sizing="border-box" padding="11px 0"
+                    text "Find words to ask"
+              for n in visiblePhrases.slice(0, map ? 1 : visiblePhrases.length) key=n.id
+                PhraseCard(n=n, lib=lib)
+              if map and visiblePhrases.length > 1
+                row
+                  button press=showSection("language") class=Inline testId="more-phrases"
+                    text `See all ${visiblePhrases.length} phrases`
+          if map or journal
+            column gap=10
+              row align-items="center" gap=12 flex-wrap="wrap"
+                text "Journal" role="heading" aria-level=(map and topic != "" ? 3 : 2) class=Title
+                box flex=1
+                button press=compose(false) class=Inline disabled=(busy or unavailable) testId="new-reflection"
+                  text "Add note"
+              if visibleFields.length == 0 and not loading and not unavailable
+                text "What did you notice? Add a note here or keep one in Reflect." class=Body color="ink.soft" testId="notes-empty"
+              for n in visibleFields.slice(0, map ? 1 : visibleFields.length) key=n.id
+                JournalRow(n=n, lib=lib, preview=map)
+              if map and visibleFields.length > 0
+                row
+                  button press=showSection("journal") class=Inline testId="open-journal"
+                    text (topic == "" ? "Open journal" : `Follow ${topicName(topic)} over time`)

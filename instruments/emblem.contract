@@ -1,28 +1,46 @@
-keyframes emblem-drift
-  50% translate="0px -5px"
-
-keyframes emblem-breathe
-  50% opacity=0.55
-
-// The mark on the welcome: the organ's wishbone as a quiet landscape, an ember rising in it.
+// Two listening faces. The open space between them holds the ember.
 component Emblem
-  props
-    still: bool
   view
-    svg viewBox="0 0 340 150" width="100%" display="block" aria-hidden=true
+    svg viewBox="0 0 640 232" width="100%" display="block" aria-hidden=true
       defs
-        radialGradient id="em-sun"
-          stop offset=0 stop-color="ember.light"
-          stop offset=0.5 stop-color="ember"
-          stop offset=1 stop-color="ember" stop-opacity=0
-        linearGradient id="em-arc" x1=0 y1=0 x2=0 y2=1
-          stop offset=0 stop-color="ember"
-          stop offset=1 stop-color="rose.deep" stop-opacity=0.25
-      for i in range(4) key=i
-        circle cx=170 cy=66 r=(26 + i * 20) fill="none" stroke="ember" stroke-width=1 opacity=(0.34 - i * 0.07)
-          animation=(still ? "none" : `emblem-breathe 4.8s ease-in-out ${i * 0.5}s infinite`)
-      path d="M40 150C70 74 132 22 170 20C208 22 270 74 300 150L282 150C254 92 212 52 170 48C128 52 86 92 58 150Z" fill="url(#em-arc)" opacity=0.85
-      path d="M124 150C122 112 142 84 164 74C168 98 166 128 160 150ZM216 150C218 112 198 84 176 74C172 98 174 128 180 150Z" fill="rose.deep" opacity=0.45
-      g animation=(still ? "none" : "emblem-drift 6s ease-in-out infinite")
-        circle cx=170 cy=66 r=30 fill="url(#em-sun)"
-        circle cx=170 cy=66 r=8 fill="ember"
+        clipPath id="em-frame"
+          rect width=640 height=232 rx=32
+        linearGradient id="em-west" x1=0 y1=1 x2=1 y2=0
+          stop offset=0 stop-color="cover.coral"
+          stop offset=1 stop-color="cover.peach"
+        linearGradient id="em-east" x1=0 y1=1 x2=1 y2=0
+          stop offset=0 stop-color="cover.mint"
+          stop offset=1 stop-color="cover.pine"
+        radialGradient id="em-glow"
+          stop offset=0 stop-color="cover.gold" stop-opacity=0.55
+          stop offset=1 stop-color="cover.coral" stop-opacity=0
+      g clip-path="url(#em-frame)"
+        rect width=640 height=232 fill="cover.night"
+        circle cx=320 cy=115 r=112 fill="url(#em-glow)"
+        for i in range(5) key=i
+          circle cx=320 cy=115 r=(36 + 18 * i) fill="none" stroke="cover.gold" stroke-width=1 opacity=(0.56 - i * 0.09)
+        circle cx=320 cy=115 r=20 fill="cover.gold"
+        path d="M320 30L322 40L330 42L322 44L320 54L318 44L310 42L318 40Z" fill="cover.gold"
+        circle cx=320 cy=187 r=3 fill="cover.gold"
+        // Left profile, loose hair and a closed eye.
+        path d="M-10 232V-8H156C199 -3 239 12 242 55Q243 66 239 74Q236 82 242 91L263 116Q267 123 259 125L245 129Q242 130 245 139L250 146Q247 150 236 150Q247 151 246 155Q244 159 238 161Q235 164 237 174C242 201 218 193 191 190Q170 186 164 236Z" fill="url(#em-west)"
+        path d="M-4 234V-8H179C125 12 173 85 132 126S47 173 53 234Z" fill="cover.wine"
+        path d="M-5 223C31 115 116 186 151 6Q149 128 94 168T32 233Z" fill="cover.coral" opacity=0.62
+        g fill="none" stroke="cover.peach" stroke-width=1.4 opacity=0.7
+          for i in range(8) key=i
+            path d=`M${-44 + i * 8} 194C${-26 + i * 8} 110 ${93 + i * 7} 137 ${69 + i * 10} -10`
+        circle cx=177 cy=122 r=31 fill="cover.coral" opacity=0.52
+        path d="M180 64Q204 46 229 69Q202 57 180 64ZM184 86Q205 100 226 84Q214 106 184 86Z" fill="cover.wine"
+        path d="M137 148Q148 177 191 190Q163 185 153 196Z" fill="cover.wine" opacity=0.42
+        // Right profile. The two contours deliberately differ.
+        path d="M650 236V-8H468C428 -5 405 13 396 53Q393 67 399 75Q401 81 391 96L377 117Q374 126 395 128L391 143Q394 148 405 148Q392 150 394 156L401 161L399 178C397 199 422 198 455 190Q473 188 483 236Z" fill="url(#em-east)"
+        path d="M443 -5C462 35 507 24 509 86C511 145 549 172 637 156L648 153V-8Z" fill="cover.pine"
+        path d="M449 -6C470 32 523 5 539 72C555 149 596 111 651 131V-8Z" fill="cover.night" opacity=0.74
+        g fill="none" stroke="cover.mint" stroke-width=1.3 opacity=0.55
+          for i in range(7) key=i
+            path d=`M${470 + i * 14} -6C${596 + i * 14} 16 ${491 + i * 15} 130 656 ${119 - i * 11}`
+        path d="M409 67Q428 46 467 59Q441 59 409 67ZM411 85Q432 98 456 83Q433 105 411 85Z" fill="cover.night"
+        circle cx=471 cy=121 r=30 fill="cover.pine" opacity=0.36
+        path d="M455 190Q492 181 506 153L486 206Q476 187 455 190Z" fill="cover.pine" opacity=0.75
+        path d="M478 237Q546 217 585 183T655 161V238Z" fill="cover.pine"
+        path d="M-12 237Q89 176 163 237Z" fill="cover.night"

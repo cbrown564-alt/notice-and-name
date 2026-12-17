@@ -1,21 +1,26 @@
 // Notice & Name: a private atlas of pleasure, taught by drawings you can touch.
 // This file is the shell: three tabs, each its own stack. A concept's page is
 // concept.contract; every instrument is a file under instruments/.
-use Concept, Chapter, Pathway, Prompt, Library, Note, Reply, Time, Media from "./shapes.contract"
+use Concept, Chapter, Pathway, Prompt, Library, Draft, Note, Reply, Time, Media from "./shapes.contract"
 use ConceptPage from "./concept.contract"
-use Serif, Label from "./instruments/kit.contract"
+use Chevron, Label, Serif from "./instruments/kit.contract"
 use Glyph from "./instruments/glyphs.contract"
+use Collection from "./yours.contract"
 use Emblem from "./instruments/emblem.contract"
+
+use privacyStatus, PrivacyStatus, changeLock, LockResult from "@notice/privacy"
 
 routes nav
   tab today "/"
     todayConcept "/today/:id"
+    pathway "/paths/:way"
+      lesson "/paths/:way/:id"
   tab atlas "/atlas"
     concept "/atlas/:id"
   tab yours "/yours"
     yoursConcept "/yours/:id"
 
-fn isConcept(name: string): bool = name == "concept" or name == "todayConcept" or name == "yoursConcept"
+fn isConcept(name: string): bool = name == "concept" or name == "todayConcept" or name == "yoursConcept" or name == "lesson"
 fn nameOf(lib: Library, id: string): string = match first(lib.concepts.filter(c => c.id == id)) { case some(c) => c.name, case none => "" }
 fn chapterOf(lib: Library, id: string): string = match first(lib.concepts.filter(c => c.id == id)) { case some(c) => c.chapter, case none => "" }
 fn statusOf(id: string, resonates: string[], curious: string[], passed: string[]): string = resonates.includes(id) ? "resonates" : curious.includes(id) ? "curious" : passed.includes(id) ? "passed" : ""
@@ -38,16 +43,40 @@ style Lead
   line-height=1.5
 
 component App
+  // Never render from yesterday's lock status or keep a second copy of
+  // private entries in Exact's launch cache.
+  resource privacy = privacyStatus() as shape PrivacyStatus else empty() transient
+  mutation lockUpdate as shape LockResult
+  action retryPrivacy
+    refresh privacy
+  action toggleLock
+    if not pending(lockUpdate)
+      send lockUpdate = changeLock(enabled=not privacy.enabled)
   resource lib = library() as shape Library else empty()
-  resource notes = loadNotes() as shape Note[] else empty()
+  resource notes = loadNotes() as shape Note[] else empty() transient
   resource time = exactTime() as shape Time
   resource media = exactViewport() as shape Media
-  mutation noted as shape Reply queue refreshes notes
+  mutation noted as shape Reply refreshes notes then afterWrite
+  mutation erased as shape Reply refreshes notes then afterErase
+  state drafts: Draft[] = []
+  state saving = ""
+  state saved = ""
+  state submitted = ""
+  state justErased = false
+  derive busy = pending(noted) or pending(erased) or pending(notes)
+  derive unavailable = failed(notes)
+  derive writeError = pending(noted) ? "" : failed(noted) ? "Couldn’t save the change. Please try again." : match noted { case some(r) => r.error, case none => "" }
+  derive fields = notes.filter(n => n.kind == "note")
+  derive personal = notes.filter(n => n.kind == "phrase")
   state resonates: string[] = [] persist
   state curious: string[] = [] persist
   state passed: string[] = [] persist
   state kept: string[] = [] persist
+  // Overwrite pre-companion visit history in existing installations.
+  // Never append to this legacy persisted key.
   state opened: string[] = [] persist
+  state remembered = "" persist
+  state position = "" persist
   state welcomed = false persist
   derive still = media.prefersReducedMotion
   // Room for the instrument beside the words (the sidebar takes 240 of it).
@@ -56,11 +85,49 @@ component App
   derive day = formatDate(time.epochAtZero + performanceNow(), time.utcOffset, "medium")
   // One prompt a day, in order, by the local calendar day.
   derive promptAt = lib.prompts.length == 0 ? 0 : floor((time.epochAtZero + time.utcOffset * 60000) / 86400000) % lib.prompts.length
-  derive keptPhrases = lib.concepts.map(c => c.phrases.filter(p => kept.includes(p.id))).flat()
-  mutation erased as shape Reply refreshes notes
+  members "./collection.contract"
   task visit key=top(nav).id
-    change(markOpened)
+    change(updatePlace)
   provide
+    section
+    topic
+    intent
+    practicing
+    concealed
+    editingId
+    editingPhrase
+    editingTopic
+    editingIntent
+    replacement
+    removing
+    visibleFields
+    visiblePhrases
+    savedTopics
+    confirmRemoval
+    showSection
+    focusTopic
+    filterIntent
+    fileUnder
+    tagIntent
+    compose
+    editEntry
+    cancelEntry
+    submitEntry
+    practice
+    hideWords
+    finishPractice
+    revise
+    removeNote
+    drafts
+    busy
+    saving
+    saved
+    writeError
+    editDraft
+    discard
+    commitDraft
+    unavailable
+    retry
     still
     wide
     aMode
@@ -75,8 +142,10 @@ component App
     aEnd
     aReset
   action pick(name: string)
+    justErased = false
     nav = select(nav, name)
   action follow(url: string)
+    justErased = false
     nav = go(nav, url)
   action setStatus(id: string, s: string)
     let was = statusOf(id, resonates, curious, passed)
@@ -85,173 +154,277 @@ component App
     passed = s == "passed" and was != s ? passed.filter(x => x != id).concat([id]) : passed.filter(x => x != id)
   action toggleKeep(id: string)
     kept = kept.includes(id) ? kept.filter(k => k != id) : kept.concat([id])
-  action addNote(conceptId: string, body: string)
-    send noted = addNote(conceptId, body, day)
+  action retry
+    refresh notes
+  action editDraft(slot: string, body: string)
+    drafts = drafts.filter(d => d.slot != slot).concat([Draft(slot=slot, text=body)])
+    saved = ""
+  action discard(slot: string)
+    drafts = drafts.filter(d => d.slot != slot)
+  action commitDraft(slot: string, id: string, conceptId: string, body: string, phrase: bool)
+    if not busy and not unavailable and body.trim() != ""
+      saving = slot
+      submitted = body
+      send noted = writeEntry(id, phrase ? "phrase" : "note", conceptId, body.trim(), day, slot == "revision" ? editingTopic : "", slot == "revision" ? editingIntent : "")
+  action afterWrite
+    if match noted { case some(r) => r.ok, case none => false }
+      drafts = drafts.filter(d => d.slot != saving or d.text != submitted)
+      if saving == "revision"
+        entrySaved()
+      else if saving == "remove"
+        removing = ""
+      else if editingId == ""
+        topic = ""
+        selectSection("map")
+      saved = saving
+      saving = ""
+    submitted = ""
   action removeNote(id: string)
-    send noted = removeNote(id)
-  action markOpened
-    if isConcept(top(nav).name) and not opened.includes(top(nav).params.id)
-      opened = opened.concat([top(nav).params.id])
+    if not busy and not unavailable
+      saving = "remove"
+      submitted = ""
+      send noted = removeNote(id)
+  action updatePlace
+    if opened.length > 0
+      opened = []
+    let ids = nav.tabs.map(t => t.stack.map(e => `${e.id}`)).flat()
+    drafts = drafts.filter(d => ids.includes(d.slot.slice(d.slot.indexOf("-") + 1)))
+    if top(nav).name == "lesson" and remembered != "" and top(nav).params.way == remembered
+      position = top(nav).params.id
+  action remember(way: string)
+    remembered = way == remembered ? "" : way
+    position = ""
+  action findWords
+    welcomed = true
+    nav = open(nav, "/paths/partner/asking")
   action begin
     welcomed = true
     nav = go(nav, "/today/clitoral-structure")
   action dismiss
     welcomed = true
   action erase
-    resonates = []
-    curious = []
-    passed = []
-    kept = []
-    opened = []
-    send erased = eraseNotes()
+    if not busy
+      send erased = eraseNotes()
+  action afterErase
+    if match erased { case some(r) => r.ok, case none => false }
+      resonates = []
+      curious = []
+      passed = []
+      kept = []
+      opened = []
+      remembered = ""
+      position = ""
+      nav = open(open(open(nav, "/atlas"), "/"), "/yours")
+      drafts = []
+      saving = ""
+      saved = ""
+      submitted = ""
+      welcomed = false
+      justErased = true
+      clearCollection()
+      aReset("")
   view
     main navigationKey=`${top(nav).id}` navigationBack="back" navigate=follow testId="app" width="100%" height="100%"
       display="flex" flex-direction="column" background-color="paper" color="ink"
-      column flex=1 min-height=0 position="relative"
-        for t in nav.tabs key=t.name
-          column role="tabpanel" id=`panel-${t.name}` position="absolute" inset=0
-            for e in t.stack key=e.id
-              column navigationKey=`${e.id}` navigationScroll=`content-${e.id}` position="absolute" inset=0
-                display="flex" flex-direction="column" background-color="paper"
-                header display="flex" align-items="center" gap=8 padding="8px 16px"
-                  text (e.name == "today" ? "Today" : e.name == "atlas" ? "Atlas" : e.name == "yours" ? "Yours" : nameOf(lib, e.params.id))
-                    role="heading" aria-level=(isConcept(e.name) ? 2 : 1) flex=1
-                scroll id=`content-${e.id}` flex=1 min-height=0
-                  if isConcept(e.name)
-                    for c in lib.concepts.filter(x => x.id == e.params.id) key=c.id
-                      ConceptPage(c=c, lib=lib, tab=t.name, uid=`${e.id}`, status=statusOf(c.id, resonates, curious, passed), kept=kept,
-                        notes=notes.filter(n => n.conceptId == c.id), setStatus=setStatus, toggleKeep=toggleKeep, addNote=addNote, removeNote=removeNote)
-                  else if e.name == "atlas"
-                    column class=Page max-width="60rem"
-                      for ch in lib.chapters key=ch.id
+      if not privacy.ready
+        column padding=24 gap=16 background-color="paper" color="ink"
+          if failed(privacy)
+            text "Couldn’t check app privacy." role="alert"
+            button press=retryPrivacy
+              text "Try again"
+          else
+            text "Checking privacy…"
+      else
+        column flex=1 min-height=0 position="relative"
+          for t in nav.tabs key=t.name
+            column role="tabpanel" id=`panel-${t.name}` position="absolute" inset=0
+              for e in t.stack key=e.id
+                column navigationKey=`${e.id}` navigationScroll=`content-${e.id}` position="absolute" inset=0
+                  display="flex" flex-direction="column" background-color="paper"
+                  header display="flex" align-items="center" gap=8 padding="8px 16px"
+                    text (e.name == "pathway" ? "Path" : e.name == "today" ? "Today" : e.name == "atlas" ? "Atlas" : e.name == "yours" ? "Yours" : nameOf(lib, e.params.id))
+                      role="heading" aria-level=(isConcept(e.name) ? 2 : 1) flex=1
+                  scroll id=`content-${e.id}` flex=1 min-height=0
+                    if isConcept(e.name)
+                      for c in lib.concepts.filter(x => x.id == e.params.id) key=c.id
+                        ConceptPage(c=c, lib=lib, tab=t.name, way=(e.name == "lesson" ? e.params.way : ""), uid=`${e.id}`, status=statusOf(c.id, resonates, curious, passed), kept=kept,
+                          notes=fields.filter(n => n.conceptId == c.id), setStatus=setStatus, toggleKeep=toggleKeep, removeNote=removeNote)
+                    else if e.name == "pathway"
+                      column class=Page
+                        for w in lib.pathways.filter(x => x.id == e.params.way) key=w.id
+                          column gap=16
+                            text w.name role="heading" aria-level=1 class=Serif font-weight=600 font-size="min(-exact-title1, 40px)"
+                            text w.summary class=Lead color="ink.soft"
+                            column gap=8
+                              row
+                                button press=remember(w.id) aria-pressed=(remembered == w.id) buttonStyle="bordered" testId="remember"
+                                  text (remembered == w.id ? "Forget this path" : "Remember this path")
+                              text (remembered == w.id ? "Today will show your last stop on this path." : remembered == "" ? "You can browse without saving your place." : "This will replace the path on Today.") color="ink.soft" font-size="0.9375rem"
+                            for id in w.conceptIds key=id
+                              box height=1 background-color="paper.sunk"
+                              link href=`/paths/${w.id}/${id}` testId=`step-${id}` display="flex" align-items="center" gap=14 padding="1px 0" text-decoration="none" color="ink"
+                                Glyph(id=id, chapter=chapterOf(lib, id))
+                                column gap=4 flex=1 min-width=0
+                                  text nameOf(lib, id) class=Serif font-size="min(-exact-title3, 32px)" font-weight=600
+                                  if remembered == w.id and position == id
+                                    text "Last opened" color="sage.deep"
+                                Chevron()
+                    else if e.name == "atlas"
+                      column class=Page max-width="60rem"
+                        for ch in lib.chapters key=ch.id
+                          column gap=12
+                            column gap=4
+                              text ch.name role="heading" aria-level=2 class=Serif font-size="min(-exact-title1, 40px)" font-weight=600
+                              text ch.blurb color="ink.soft" font-size="0.9375rem"
+                            row flex-wrap="wrap" gap=12
+                              for c in lib.concepts.filter(x => x.chapter == ch.id) key=c.id
+                                link href=path("concept", c.id) testId=`atlas-${c.id}` display="flex" align-items="center" gap=14 class=Card padding=12 text-decoration="none" color="ink"
+                                  flex="1 1 280px" min-width=0 box-sizing="border-box"
+                                  Glyph(id=c.id, chapter=c.chapter)
+                                  column flex=1 min-width=0 gap=2
+                                    text c.name class=Serif font-size="min(-exact-body, 30px)" font-weight=600
+                                    text c.tagline font-size="0.9375rem" color="ink.soft"
+                                  if statusOf(c.id, resonates, curious, passed) != ""
+                                    box width=9 height=9 border-radius=5 flex-shrink=0 role="img"
+                                      aria-label=(resonates.includes(c.id) ? "Resonates" : curious.includes(c.id) ? "Curious" : "Not for me")
+                                      background-color=(resonates.includes(c.id) ? "ember" : curious.includes(c.id) ? "honey" : "ink.faint")
+                                  Chevron()
+                    else if e.name == "today"
+                      column class=Page max-width="48rem" padding="18px 20px 56px" gap=32
+                        if not welcomed
+                          column gap=20 testId="welcome"
+                            Emblem()
+                            column gap=10 align-items="center"
+                              text "Notice & Name" role="heading" aria-level=2 class=Serif font-size="min(-exact-large-title, 48px)" font-weight=600 letter-spacing="-0.035em" text-align="center"
+                              text "A private place to explore pleasure and put what you like into words." class=Lead color="ink.soft" text-align="center" max-width="30rem" text-wrap="balance"
+                            row gap=12 flex-wrap="wrap"
+                              button press=findWords appearance="none" testId="welcome-words" display="flex" align-items="center" gap=14 background-color="ember.glow" border-radius=18 padding=16 flex="1 1 17rem" min-width=0 color="ink"
+                                Glyph(id="asking", chapter="saying")
+                                text "Find words for a partner" flex=1 text-align="left" class=Serif font-size="min(-exact-title3, 32px)" font-weight=600
+                                Chevron()
+                              button press=begin appearance="none" testId="welcome-begin" display="flex" align-items="center" gap=14 background-color="sage.soft" border-radius=18 padding=16 flex="1 1 17rem" min-width=0 color="ink"
+                                Glyph(id="clitoral-structure", chapter="touch")
+                                text "Explore my anatomy" flex=1 text-align="left" class=Serif font-size="min(-exact-title3, 32px)" font-weight=600
+                                Chevron()
+                            column align-items="center" gap=6
+                              button press=dismiss appearance="none" color="ember.deep" min-height=44 box-sizing="border-box" padding="12px 14px" font-weight=600 font-size="1rem" testId="welcome-dismiss"
+                                text "Look around first"
+                              text "For adults. No account needed." font-size="0.9375rem" color="ink.soft" text-align="center"
+                            box height=1 background-color="paper.sunk"
+                        for w in lib.pathways.filter(x => x.id == remembered) key=w.id
+                          column class=Card gap=8
+                            text w.name class=Serif font-size="min(-exact-title3, 32px)" font-weight=600
+                            if w.conceptIds.includes(position)
+                              link href=`/paths/${w.id}/${position}` testId="resume" color="ember.deep"
+                                text `Return to ${nameOf(lib, position)}`
+                            link href=`/paths/${w.id}` color="ember.deep"
+                              text "See all ideas in this path"
+                        for p in lib.prompts.slice(promptAt, promptAt + 1) key=p.id
+                          column gap=12
+                            text p.text role="heading" aria-level=2 class=Serif font-size="min(-exact-title1, 40px)" line-height=1.3 testId="prompt"
+                            text day font-size="0.9375rem" color="ink.soft"
+                            link href=`/today/${p.conceptId}` testId="prompt-concept" display="flex" align-items="center" gap=14 class=Card padding=12 text-decoration="none" color="ink"
+                              Glyph(id=p.conceptId, chapter=chapterOf(lib, p.conceptId))
+                              column flex=1 min-width=0 gap=2
+                                text "Today's idea" font-size="0.9375rem" font-weight=600 color="ink.soft"
+                                text nameOf(lib, p.conceptId) class=Serif font-size="min(-exact-body, 30px)" font-weight=600
+                              Chevron()
                         column gap=12
                           column gap=4
-                            text ch.name role="heading" aria-level=2 class=Serif font-size="min(-exact-title1, 40px)" font-weight=600
-                            text ch.blurb color="ink.soft" font-size="0.9375rem"
-                          row flex-wrap="wrap" gap=12
-                            for c in lib.concepts.filter(x => x.chapter == ch.id) key=c.id
-                              link href=path("concept", c.id) testId=`atlas-${c.id}` display="flex" align-items="center" gap=14 class=Card padding=12 text-decoration="none" color="ink"
-                                flex="1 1 280px" min-width=0 box-sizing="border-box"
-                                Glyph(id=c.id, chapter=c.chapter)
-                                column flex=1 min-width=0 gap=2
-                                  text c.name class=Serif font-size="min(-exact-body, 30px)" font-weight=600
-                                  text c.tagline font-size="0.9375rem" color="ink.soft"
-                                if statusOf(c.id, resonates, curious, passed) != ""
-                                  box width=9 height=9 border-radius=5 flex-shrink=0 role="img"
-                                    aria-label=(resonates.includes(c.id) ? "Resonates" : curious.includes(c.id) ? "Curious" : "Not for me")
-                                    background-color=(resonates.includes(c.id) ? "ember" : curious.includes(c.id) ? "honey" : "ink.faint")
-                                image "symbol:forward-chevron" color="ink.soft"
-                  else if e.name == "today"
-                    column class=Page
-                      if not welcomed
-                        column class=Card gap=16 padding=22 testId="welcome"
-                          Emblem(still=still)
-                          column gap=8
-                            text "Notice what you like. Name it." role="heading" aria-level=2 class=Serif font-size="min(-exact-title1, 42px)" font-weight=600 line-height=1.2
-                            text "An atlas of pleasure you learn with your hands: every idea here is a drawing you can touch, built on published research." class=Lead color="ink.soft"
-                          column gap=10
-                            for line in ["Private: no account, nothing leaves this device.", "Unhurried: nothing to finish, score or keep up.", "Yours: keep the words that fit, pass on the rest."] key=line
-                              row gap=10 align-items="baseline"
-                                box width=7 height=7 border-radius=4 background-color="ember" flex-shrink=0
-                                text line font-size="0.9375rem" line-height=1.4 flex=1 min-width=0
-                          row gap=10 flex-wrap="wrap"
-                            button press=begin buttonStyle="filled" testId="welcome-begin"
-                              text "Begin with the map"
-                            button press=dismiss testId="welcome-dismiss"
-                              text "Look around first"
-                      for p in lib.prompts.slice(promptAt, promptAt + 1) key=p.id
-                        column gap=12
-                          text day class=Label
-                          text p.text role="heading" aria-level=2 class=Serif font-size="min(-exact-title1, 40px)" line-height=1.3 testId="prompt"
-                          link href=`/today/${p.conceptId}` testId="prompt-concept" display="flex" align-items="center" gap=14 class=Card padding=12 text-decoration="none" color="ink"
-                            Glyph(id=p.conceptId, chapter=chapterOf(lib, p.conceptId))
-                            column flex=1 min-width=0 gap=2
-                              text "Today's idea" font-size="0.8125rem" font-weight=600 color="ink.soft"
-                              text nameOf(lib, p.conceptId) class=Serif font-size="min(-exact-body, 30px)" font-weight=600
-                            image "symbol:forward-chevron" color="ink.soft"
-                      column gap=12
-                        column gap=4
-                          text "Paths" role="heading" aria-level=2 class=Serif font-size="min(-exact-title1, 40px)" font-weight=600
-                          text "Five ways through the atlas. Take any of them, in any order." color="ink.soft" font-size="0.9375rem"
-                        for w in lib.pathways key=w.id
-                          column class=Card gap=10 testId=`path-${w.id}`
-                            column gap=3
-                              text w.name class=Serif font-size="min(-exact-title3, 32px)" font-weight=600
-                              text w.summary font-size="0.9375rem" line-height=1.4 color="ink.soft"
-                            row gap=6 align-items="center" role="img" aria-label=`${w.conceptIds.filter(id => opened.includes(id)).length} of ${w.conceptIds.length} opened`
-                              for id in w.conceptIds key=id
-                                box height=6 flex=1 border-radius=3 background-color=(opened.includes(id) ? "ember" : "paper.sunk") transition="background-color 400ms ease"
-                            for id in w.conceptIds.filter(x => not opened.includes(x)).slice(0, 1) key=id
-                              link href=`/today/${id}` testId=`path-next-${w.id}` display="flex" align-items="center" gap=8 text-decoration="none" color="ember.deep" font-weight=600 font-size="min(-exact-subheadline, 26px)"
-                                text `Next: ${nameOf(lib, id)}` flex=1 min-width=0
-                                image "symbol:forward-chevron"
-                            if w.conceptIds.filter(x => not opened.includes(x)).length == 0
-                              text "You have been through all of these. They are still here whenever you want them." font-size="0.9375rem" color="ink.soft"
-                  else
-                    column class=Page
-                      column gap=6
-                        text "Your vocabulary" role="heading" aria-level=2 class=Serif font-size="min(-exact-title1, 40px)" font-weight=600
-                        text "The words that fit you, the sentences worth keeping, and what you have noticed." color="ink.soft" font-size="0.9375rem"
-                      if resonates.length + curious.length + passed.length == 0
-                        column class=Card gap=10 testId="words-empty"
-                          text "No words yet" class=Serif font-size="min(-exact-title3, 32px)" font-weight=600
-                          text "Open any idea in the Atlas and say how it lands: resonates, curious, or not for me. Each one is useful to know." font-size="0.9375rem" line-height=1.45 color="ink.soft"
-                          row
-                            button press=pick("atlas") buttonStyle="bordered" testId="words-open-atlas"
-                              text "Open the Atlas"
-                      for group in ["resonates", "curious", "passed"] key=group
-                        if (group == "resonates" ? resonates : group == "curious" ? curious : passed).length > 0
-                          column gap=10
-                            text (group == "resonates" ? "Resonates" : group == "curious" ? "Curious about" : "Not for me") class=Label
-                            row gap=8 flex-wrap="wrap" testId=`words-${group}`
-                              for id in (group == "resonates" ? resonates : group == "curious" ? curious : passed) key=id
-                                link href=`/yours/${id}` testId=`word-${id}` text-decoration="none" padding="9px 15px" border-radius=999
-                                  background-color=(group == "resonates" ? "ember.glow" : group == "curious" ? "honey.soft" : "paper.sunk") color="ink" font-weight=500 font-size="0.9375rem"
-                                  text nameOf(lib, id)
-                      column gap=10
-                        text "Kept phrases" class=Label
-                        if keptPhrases.length == 0
-                          text "Sentences you keep from any idea's “Say it” collect here, ready when you want them." font-size="0.9375rem" line-height=1.45 color="ink.soft" testId="phrases-empty"
-                        for p in keptPhrases key=p.id
-                          column class=Card gap=8
-                            text p.label font-size="0.8125rem" font-weight=600 color="ink.soft"
-                            text p.body class=Serif font-size="min(-exact-body, 30px)" line-height=1.4 testId=`kept-${p.id}`
-                            row justify-content="flex-end"
-                              button press=toggleKeep(p.id) aria-label="Remove from kept phrases" testId=`unkeep-${p.id}`
-                                image "symbol:bookmark-fill"
-                      column gap=10
-                        text "Field notes" class=Label
-                        if notes.length == 0
-                          text "Private notes you write under any idea's “Reflect” appear here." font-size="0.9375rem" line-height=1.45 color="ink.soft" testId="notes-empty"
-                        for n in notes key=n.id
-                          column class=Card gap=6
-                            column gap=2
-                              link href=`/yours/${n.conceptId}` text-decoration="none" color="ember.deep" font-weight=600 font-size="min(-exact-subheadline, 26px)"
-                                text nameOf(lib, n.conceptId)
-                              text n.day font-size="0.8125rem" color="ink.soft"
-                            text n.text class=Lead white-space="pre-wrap" testId=`yours-note-${n.id}`
+                            text "Paths" role="heading" aria-level=2 class=Serif font-size="min(-exact-title1, 40px)" font-weight=600
+                          for w in lib.pathways key=w.id
+                            box height=1 background-color="paper.sunk"
+                            link href=`/paths/${w.id}` testId=`path-${w.id}` display="flex" align-items="center" gap=16 padding="8px 0" text-decoration="none" color="ink"
+                              for id in w.conceptIds.slice(0, 1) key=id
+                                Glyph(id=(w.id == "partner" ? "asking" : id), chapter=chapterOf(lib, id))
+                              column gap=4 flex=1 min-width=0
+                                text w.name class=Serif font-size="min(-exact-title3, 32px)" font-weight=600
+                                text w.summary font-size="0.9375rem" line-height=1.4 color="ink.soft"
+                              Chevron()
+                    else
+                      column class=Page id="collection-start"
+                        Collection(lib=lib, loading=pending(notes))
+                        if section == "map" and editingId == ""
+                          if topic == "" or marked.filter(x => visibleIds.includes(x)).length > 0
+                            column gap=12
+                              text "Your responses" role="heading" aria-level=2 class=Serif font-size="min(-exact-title2, 34px)" font-weight=600
+                              if marked.length == 0
+                                column gap=10 testId="words-empty"
+                                  text "Mark an idea in the Atlas to remember what fits, what interests you and what you’d pass on." font-size="0.9375rem" line-height=1.45 color="ink.soft"
+                                  row
+                                    button press=pick("atlas") buttonStyle="bordered" testId="words-open-atlas"
+                                      text "Open the Atlas"
+                            for group in ["resonates", "curious", "passed"] key=group
+                              if (group == "resonates" ? resonates : group == "curious" ? curious : passed).filter(x => visibleIds.includes(x)).length > 0
+                                column gap=10
+                                  text (group == "resonates" ? "Resonates" : group == "curious" ? "Curious about" : "Not for me") class=Label
+                                  row gap=8 flex-wrap="wrap" testId=`words-${group}`
+                                    for id in (group == "resonates" ? resonates : group == "curious" ? curious : passed).filter(x => visibleIds.includes(x)) key=id
+                                      link href=`/yours/${id}` testId=`word-${id}` text-decoration="none" min-height=44 box-sizing="border-box" padding="13px 15px" border-radius=999
+                                        background-color=(group == "resonates" ? "ember.glow" : group == "curious" ? "honey.soft" : "paper.sunk") color="ink" font-weight=500 font-size="0.9375rem"
+                                        text nameOf(lib, id)
+                          if topic == "" or examples.length > 0
+                            column gap=10
+                              text "Kept examples" role="heading" aria-level=2 class=Serif font-size="min(-exact-title2, 34px)" font-weight=600
+                              if examples.length == 0
+                                text "Bookmark a sentence in Say it to find it here." font-size="0.9375rem" line-height=1.45 color="ink.soft" testId="phrases-empty"
+                              for p in examples key=p.id
+                                column class=Card gap=8
+                                  text p.label font-size="0.9375rem" font-weight=600 color="ink.soft"
+                                  text p.body class=Serif font-size="min(-exact-body, 30px)" line-height=1.4 testId=`kept-${p.id}`
+                                  row justify-content="flex-end"
+                                    button press=toggleKeep(p.id) aria-label="Remove from kept phrases" testId=`unkeep-${p.id}`
+                                      image "symbol:bookmark-fill"
+                        column class=Card gap=10
+                          text "Privacy" role="heading" aria-level=2 class=Serif font-size="min(-exact-title3, 32px)" font-weight=600 testId="privacy"
+                          if privacy.ios
+                            text (privacy.enabled ? "App lock is on" : "App lock is off") font-weight=600 testId="lock-status"
+                            text "Require Face ID, Touch ID or your device passcode when you open the app or return from another app. Anyone with your passcode can unlock it." class=Lead color="ink.soft"
                             row
-                              button press=removeNote(n.id) testId=`yours-note-remove-${n.id}`
-                                text "Delete"
-                      column class=Card gap=10
-                        text "Private by design" class=Serif font-size="min(-exact-title3, 32px)" font-weight=600
-                        text "There is no account and no server. Your words, phrases and notes are stored only on this device, and you can erase them at any moment." font-size="0.9375rem" line-height=1.45 color="ink.soft"
-                        text "Notice & Name is education, not medical advice. Pain that persists, bleeding, or a sudden change is worth taking to a clinician." font-size="0.9375rem" line-height=1.45 color="ink.soft" testId="scope-note"
-                        row
-                          button commandfor="erase-all" command="show-modal" testId="erase-open"
-                            text "Erase everything"
-      dialog id="erase-all" role="alertdialog" aria-label="Erase your words, phrases and notes? This cannot be undone."
-        button press=erase destructive=true commandfor="erase-all" command="close" testId="erase-confirm"
-          text "Erase"
-        button commandfor="erase-all" command="close" testId="erase-cancel"
-          text "Cancel"
-      row role="tablist" testId="tabs"
-        button role="tab" aria-controls="panel-today" aria-selected=(nav.tab == "today") press=pick("today") testId="tab-today" flex=1
-          image "symbol:sparkles"
-          text "Today"
-        button role="tab" aria-controls="panel-atlas" aria-selected=(nav.tab == "atlas") press=pick("atlas") testId="tab-atlas" flex=1
-          image "symbol:layers"
-          text "Atlas"
-        button role="tab" aria-controls="panel-yours" aria-selected=(nav.tab == "yours") press=pick("yours") testId="tab-yours" flex=1
-          image "symbol:bookmark"
-          text "Yours"
+                              button press=toggleLock disabled=pending(lockUpdate) testId="toggle-lock" buttonStyle="bordered"
+                                text (privacy.enabled ? "Turn off app lock" : "Turn on app lock")
+                            if failed(lockUpdate)
+                              text "Couldn’t change app lock. Please try again." role="alert"
+                            else if not pending(lockUpdate)
+                              match lockUpdate
+                                case some(result)
+                                  if result.message != ""
+                                    text result.message role="alert" testId="lock-error"
+                                case none
+                                  box height=0
+                            text "The app switcher hides this screen even with app lock off. If you lose access, check your device passcode in Settings. There’s no account to reset." class=Lead color="ink.soft"
+                            text (privacy.excluded ? "The app asks iOS to leave your entries and choices out of backups. Deleting the app or losing this device can mean losing them." : "Couldn’t confirm backup exclusion. Device backups may include your entries and choices.") class=Lead color="ink.soft" testId="backup"
+                            if not privacy.protectedFiles
+                              text "Couldn’t confirm file protection while the device is locked." color="ink.soft"
+                            text "Erasing leaves app lock and any earlier backups alone." color="ink.soft"
+                          else
+                            text "Anyone who opens this app can read your local entries. App lock is available on iPhone and iPad. Clearing site data can delete entries. Erasing here leaves browser history, backups and shared copies alone." class=Lead color="ink.soft" testId="local-privacy"
+                          if remembered != ""
+                            row
+                              button press=remember(remembered) testId="forget"
+                                text "Forget my path"
+                          if failed(erased) and not pending(erased)
+                            text "Erasure failed. Try Erase everything again." role="alert" testId="erase-error"
+                          else if justErased and editingId == "" and not pending(erased) and notes.length == 0 and not unavailable and kept.length + curious.length + passed.length + resonates.length + drafts.length == 0
+                            text "Your entries were erased." aria-live="polite" testId="erased"
+                          row
+                            button disabled=busy commandfor="erase-all" command="show-modal" testId="erase-open"
+                              text "Erase everything"
+                          text "Notice & Name is education, not medical advice. Pain that persists, bleeding, or a sudden change is worth taking to a clinician." font-size="0.9375rem" line-height=1.45 color="ink.soft" testId="scope-note"
+        if saving == "remove" and writeError != ""
+          text writeError role="alert" padding=10
+        dialog id="erase-all" role="alertdialog" aria-label="Erase all saved entries, choices and open drafts? This cannot be undone."
+          button press=erase destructive=true commandfor="erase-all" command="close" testId="erase-confirm"
+            text "Erase"
+          button commandfor="erase-all" command="close" testId="erase-cancel"
+            text "Cancel"
+        row role="tablist" testId="tabs"
+          button role="tab" aria-controls="panel-today" aria-selected=(nav.tab == "today") press=pick("today") testId="tab-today" flex=1
+            image "symbol:sparkles"
+            text "Today"
+          button role="tab" aria-controls="panel-atlas" aria-selected=(nav.tab == "atlas") press=pick("atlas") testId="tab-atlas" flex=1
+            image "symbol:layers"
+            text "Atlas"
+          button role="tab" aria-controls="panel-yours" aria-selected=(nav.tab == "yours") press=pick("yours") testId="tab-yours" flex=1
+            image "symbol:bookmark"
+            text "Yours"

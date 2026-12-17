@@ -1,0 +1,51 @@
+// A draft belongs to one editor in one navigation entry. Only a successful
+// write discards it. Personal text never enters a URL or a share action.
+use Draft from "./shapes.contract"
+use Label from "./instruments/kit.contract"
+
+component Writer
+  inject
+    drafts: Draft[]
+    busy: bool
+    saving: string
+    writeError: string
+    saved: string
+    editDraft: action
+    discard: action
+    commitDraft: action
+    unavailable: bool
+    retry: action
+  props
+    slot: string
+    conceptId: string
+    initial: string
+    phrase: bool
+  derive active = drafts.map(d => d.slot).includes(slot)
+  derive body = match first(drafts.filter(d => d.slot == slot)) { case some(d) => d.text, case none => "" }
+  view
+    column gap=10
+      if phrase and not active
+        if saved == slot
+          text "Your last phrase was saved in Yours." aria-live="polite" color="sage.deep" testId="phrase-saved" text-align="center"
+        row justify-content="center"
+          button press=editDraft(slot, initial) buttonStyle="filled" testId="make-mine"
+            text "Make it mine"
+      else
+        if phrase
+          text "In your words" class=Label
+        textarea value=body input=editDraft(slot) placeholder=(phrase ? "How would you say it?" : "A private note")
+          aria-label=(phrase ? "Your phrase" : "Private note") testId=(phrase ? "phrase-draft" : "note-draft") min-height=116
+        if phrase
+          text "Only the words you keep go into Yours. Nothing is sent." font-size="0.9375rem" color="ink.soft"
+        if unavailable
+          text "Can’t read your saved entries." role="alert"
+          button press=retry
+            text "Try again"
+        else if saving == slot and writeError != ""
+          text writeError role="alert" testId="write-error"
+        row gap=8 flex-wrap="wrap"
+          button press=commitDraft(slot, "", conceptId, body, phrase) disabled=(body.trim() == "" or busy or unavailable) buttonStyle="filled" testId=(phrase ? "phrase-save" : "note-save")
+            text (not phrase ? "Keep note" : "Keep in Yours")
+          if phrase
+            button press=discard(slot) disabled=busy testId="phrase-cancel"
+              text "Cancel"

@@ -1,6 +1,7 @@
 // The Language of Touch: four words, pressure, pace, pattern and place, and
 // the stage draws the touch they describe. The caption is the sentence you
 // could say out loud.
+use Writer from "../writing.contract"
 use Label, Caption, Chip from "./kit.contract"
 
 fn tlStep(p: string): number = p == "feather" ? 0 : p == "light" ? 1 : p == "firm" ? 2 : 3
@@ -122,6 +123,7 @@ component TouchLanguage
     still: bool
   props
     uid: string
+  state explored = false
   state pressure = "light"
   state pace = "slow"
   state pattern = "circles"
@@ -132,12 +134,16 @@ component TouchLanguage
   derive dur = tlDur(pace, pattern)
   derive held = pace == "still"
   action setPressure(v: string)
+    explored = true
     pressure = v
   action setPace(v: string)
+    explored = true
     pace = v
   action setPattern(v: string)
+    explored = true
     pattern = v
   action setPlace(v: string)
+    explored = true
     place = v
   view
     column gap=14
@@ -216,6 +222,8 @@ component TouchLanguage
               g transform-box="fill-box" transform-origin="center" animation=(still ? "none" : `tl-tap ${dur}ms ease-in-out infinite`)
                 TlTip(x=0, y=0, r=size, alpha=alpha, core=core)
       Caption(line=tlLine(pressure, pace, pattern, place))
+      if explored
+        Writer(slot=`phrase-${uid}`, initial=tlSentence(pressure, pace, pattern, place), conceptId="touch-language", phrase=true)
       column gap=12 align-items="center"
         column gap=6 align-items="center" role="group" aria-label="Pressure"
           text "Pressure" class=Label

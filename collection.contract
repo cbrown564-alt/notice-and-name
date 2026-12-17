@@ -1,0 +1,101 @@
+// The filters, rehearsal and unsaved editor are deliberately in memory.
+use Note from "./shapes.contract"
+
+members App
+  state section = "map"
+  state topic = ""
+  state intent = ""
+  state practicing = ""
+  state concealed = false
+  state editingId = ""
+  state editingPhrase = false
+  state editingTopic = ""
+  state editingIntent = ""
+  state editingSource = ""
+  state replacement = ""
+  state removing = ""
+  derive topics = lib.chapters.filter(ch => topic == "" or ch.id == topic)
+  derive visibleIds = topics.map(ch => ch.conceptIds).flat()
+  derive visibleFields = fields.filter(n => topic == "" or n.topic == topic)
+  derive visiblePhrases = personal.filter(n => (topic == "" or n.topic == topic) and (intent == "" or intent == n.intent))
+  derive examples = lib.concepts.filter(c => visibleIds.includes(c.id)).map(c => c.phrases.filter(p => kept.includes(p.id))).flat()
+  derive marked = resonates.concat(curious).concat(passed)
+  derive savedTopics = notes.map(n => n.topic).concat(lib.concepts.filter(c => marked.includes(c.id) or c.phrases.filter(p => kept.includes(p.id)).length > 0).map(c => c.chapter))
+  action finishPractice
+    practicing = ""
+    concealed = false
+  action practice(id: string)
+    practicing = id
+    concealed = false
+    removing = ""
+  action hideWords
+    concealed = not concealed
+  action showSection(next: string)
+    scrollIntoView("collection-start", block="start", behavior="instant")
+    selectSection(next)
+  action selectSection(next: string)
+    section = next
+    intent = ""
+    removing = ""
+    finishPractice()
+  action focusTopic(id: string)
+    topic = id == topic ? "" : id
+    intent = ""
+    removing = ""
+    finishPractice()
+  action filterIntent(id: string)
+    intent = id
+    removing = ""
+    finishPractice()
+  action cancelEntry
+    if saving == "revision"
+      saving = ""
+    resetEditor()
+  action resetEditor
+    editingId = ""
+    editingTopic = ""
+    editingSource = ""
+    editingIntent = ""
+    editingPhrase = false
+    replacement = ""
+  action compose(phrase: bool)
+    scrollIntoView("collection-start", block="start", behavior="instant")
+    finishPractice()
+    removing = ""
+    editingId = "new"
+    editingPhrase = phrase
+    editingTopic = topic != "" ? topic : phrase ? "saying" : "attention"
+    editingSource = ""
+    editingIntent = phrase ? intent : ""
+    replacement = ""
+  action editEntry(n: Note)
+    scrollIntoView("collection-start", block="start", behavior="instant")
+    finishPractice()
+    removing = ""
+    editingId = n.id
+    editingPhrase = n.kind == "phrase"
+    editingSource = n.conceptId
+    editingTopic = n.topic
+    editingIntent = n.intent
+    replacement = n.text
+  action revise(body: string)
+    replacement = body
+  action fileUnder(id: string)
+    editingTopic = id
+  action tagIntent(id: string)
+    editingIntent = id == editingIntent ? "" : id
+  action submitEntry
+    commitDraft("revision", editingId == "new" ? "" : editingId, editingSource, replacement, editingPhrase)
+  action entrySaved
+    if topic != ""
+      topic = editingTopic
+    if intent != ""
+      intent = editingIntent
+    resetEditor()
+  action confirmRemoval(id: string)
+    removing = id
+    finishPractice()
+  action clearCollection
+    resetEditor()
+    topic = ""
+    selectSection("map")

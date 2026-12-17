@@ -31,3 +31,14 @@ theme
   chip.dusk = light-dark(#5A53B8, #BDB8F5)
   chip.ink = light-dark(#66575F, #BBADB4)
   ink.on-chip = light-dark(#FFFFFF, #1B1216)
+
+  cover.night = #312338 scheme=fixed
+  cover.wine = #863948 scheme=fixed
+  cover.coral = #EE674C scheme=fixed
+  cover.peach = #FFC997 scheme=fixed
+  cover.gold = #FFCF7E scheme=fixed
+  cover.mint = #B6DEC5 scheme=fixed
+  cover.pine = #37685C scheme=fixed
+  cover.lilac = #D4C9FF scheme=fixed
+  cover.white = #FFF9ED scheme=fixed
+  cover.forest = #175048 scheme=fixed

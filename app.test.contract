@@ -6,7 +6,7 @@ test "the welcome begins with the map and is not shown again"
   tap "welcome-begin"
   clock settle
   expect text "concept-name" == "The Whole Clitoris"
-  expect state opened.0 == "clitoral-structure"
+  expect state remembered == ""
   reload
   tap "tab-today"
   expect tree missing "welcome"
