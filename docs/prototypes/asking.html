@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang=en>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
+<title>Notice &amp; Name · Asking study</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:26px 14px 44px;max-width:940px;background:#312338;color:#2b1f2b;font:16px/1.45 system-ui}
+h1,h2,p{margin:0}h1,h2,blockquote,textarea{font:normal 2rem/1.13 Georgia,serif;letter-spacing:-.03em}
+header{color:#faf6f1;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:0 4px 22px}
+small,.hint{color:#66575f;font-size:.94rem}
+header small,aside button{color:#ffcf7e}main{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+article{min-width:0;background:#faf6f1;border-radius:28px;box-shadow:0 10px 28px #5437240c;padding:18px 22px 24px}
+nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+nav{border-bottom:1px solid #e3d7cc;padding-bottom:12px;margin-bottom:20px}
+b,label{font-size:.94rem;letter-spacing:0;color:#96351f;font-weight:650}
+button{font:inherit;color:#983920;border:1px solid transparent;background:transparent;border-radius:24px;padding:8px 13px;min-height:44px;cursor:pointer}
+button{transition:background-color 160ms ease-out,border-color 160ms ease-out}@media(prefers-reduced-motion:reduce){button{transition:none}}button:hover{border-color:currentColor}
+button:focus-visible,textarea:focus{outline:3px solid #6f68c9;outline-offset:2px}
+.primary{background:#ac4025;color:white;padding-inline:20px}
+.choice{color:inherit;background:#f1e8df;text-align:left}
+[aria-pressed=true]{background:#426349;color:white}
+svg{display:block;width:100%;max-height:165px;overflow:visible}
+blockquote,textarea{margin:12px 0;font-size:1.35rem;line-height:1.3;overflow-wrap:anywhere}
+textarea{resize:vertical;width:100%;border:1px solid #ab998b;border-radius:14px;padding:14px;background:#fffcf8;color:inherit}
+section{margin:16px 0}
+.options{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.edit{background:#f3ece3;border-radius:20px;padding:16px;margin:20px 0}
+.edit button{padding:2px 4px;border-radius:6px;border-bottom:1px dashed currentColor;font:inherit;text-align:left}
+.edit [aria-pressed=true]{background:#d7e4d8;color:#305438}
+footer{margin-top:20px;border-top:1px solid #dfd3c7;padding-top:14px}
+footer small{max-width:22ch}
+h2+p{margin-top:8px}
+aside{display:none}
+@media(max-width:740px){aside{display:flex;justify-content:center;gap:8px;margin:12px 0}main[data-show="0"] article:last-child,main[data-show="1"] article:first-child{display:none}main{grid-template-columns:100%}body{max-width:490px;padding:16px 8px}article{padding:16px}h1{font-size:1.7rem}}
+</style>
+<header><div><h1>Notice &amp; Name</h1><small>Asking · Two working sketches</small></div><small>Separate examples. Reload to clear both.</small></header>
+<aside aria-label="Choose a sketch"><button aria-pressed="true">Build</button><button aria-pressed="false">Revise</button></aside>
+<main data-show="0"><article aria-label="Build a request"></article><article aria-label="Revise an example"></article></main>
+<script>
+const switches=document.querySelectorAll('aside button')
+switches.forEach((button,i)=>button.onclick=()=>{
+ document.querySelector('main').dataset.show=i
+ switches.forEach((item,j)=>item.setAttribute('aria-pressed',i===j))
+})
+const parts=[
+ ["I love when you","It feels so good when you","I’ve been thinking about when you"],
+ ["slow right down","stay exactly there","use a lighter touch","kiss my neck first"],
+ ["Can we do more of that?","Would you try that tonight?","What would you like, too?"]
+]
+const labels=["Start warm","Be specific","Invite an answer"]
+const escapeText=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+document.querySelectorAll("article").forEach((panel,example)=>{
+ let choices=example?[0,0,0]:[-1,-1,-1], active=1, page="lesson", saved=[],draft="",origin=null
+ const btn=(id,label,cls="",pressed=null)=>`<button data-id="${id}" class="${cls}" ${pressed===null?"":'aria-pressed="'+pressed+'"'}>${label}</button>`
+ function render(focus){
+  const words=choices.map((n,i)=>parts[i][n])
+  const complete=words.every(Boolean)
+  const sentence=words[0]+" "+words[1]+". "+words[2]
+  const options=i=>`<section><b>${labels[i]}</b><div class="options">${parts[i].map((word,j)=>btn("pick-"+i+"-"+j,word,"choice",choices[i]===j)).join("")}</div></section>`
+  let html=`<nav><b>${example?"Start with words":"Build the bridge"}</b>${page==="lesson"?btn("saved","Yours ("+saved.length+")","choice"):btn("lesson","‹ Asking")}</nav>`
+  if(page==="saved"){
+   html+='<h2>Yours</h2><p class="hint" role="status">'+(saved.length?"Kept from Asking · Only in this preview":"No phrases kept yet.")+"</p>"
+   saved.forEach((s,i)=>html+=`<section class="edit"><blockquote>“${escapeText(s)}”</blockquote><div class="row">${btn('revise-'+i,'Edit')}${btn('remove-'+i,'Remove')}</div></section>`)
+  }else if(page==="review"){
+   html+=`<h2>How would you say it?</h2><p class="hint">Change any part before you keep it.</p><section><label for="draft${example}">Your words</label><textarea id="draft${example}" rows="4" autocomplete="off" spellcheck="false">${escapeText(draft)}</textarea><div role="alert"></div><div class="row">${btn(origin===null?"lesson":"saved","Cancel")}${btn("keep",origin===null?"Keep in Yours":"Save changes","primary")}</div></section>`
+  }else{
+   html+='<h2>'+(example?'What would you change?':'What would you like to ask?')+'</h2>'
+   if(example){
+    html+='<p class="hint">Try saying this aloud. Tap the part you’d change.</p><div class="edit"><b>One way to ask</b><blockquote>'+words.map((w,i)=>btn("part-"+i,w+(i===1?".":""),"",i===active)).join(" ")+'</blockquote></div>'+options(active)
+   }else{
+    html+='<p class="hint">Pick a line from each group. Try them together.</p>'
+    html+=`<svg viewBox="0 38 340 172" role="img" aria-label="Request with ${words.filter(Boolean).length} of three parts">
+    ${["M78 132A99.3 99.3 0 0 1 127.6 79.5","M133.9 76.8A99.3 99.3 0 0 1 206.1 76.8","M212.4 79.5A99.3 99.3 0 0 1 262 132"].map((d,i)=>`<path d="${d}" fill="none" stroke="${words[i]?'#cd8821':'#b8a99e'}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${words[i]?'none':'.1 8'}"/>`).join('')}
+    <g fill="#ce8172"><circle cx="54" cy="150" r="36" opacity=".14"/><circle cx="54" cy="150" r="24"/></g>
+    <g fill="#5e8468"><circle cx="286" cy="150" r="36" opacity=".14"/><circle cx="286" cy="150" r="24"/></g>
+    <g text-anchor="middle" font-size="13" fill="#66575f"><text x="54" y="202">You</text><text x="286" y="202">Partner</text><text x="61" y="86">Warm</text><text x="170" y="56">Specific</text><text x="282" y="86">Invitation</text></g></svg>`
+    html+='<blockquote aria-live="polite">'+(words.some(Boolean)?(words[0]||"…")+" "+(words[1]||"…")+(words[1]?".":"")+" "+(words[2]||""):"Start with a line that feels true.")+'</blockquote>'
+    for(let i=0;i<3;i++) html+=words[i]?`<section><b>${labels[i]}</b><div class="options">${btn("pick-"+i+"-"+choices[i],words[i]+" ↺","choice",true)}</div></section>`:options(i)
+   }
+   if(complete)html+='<footer><small>Nothing is sent or saved automatically.</small>'+btn("review","Make it mine","primary")+'</footer>'
+  }
+  panel.innerHTML=html
+  if(focus){
+   const target=panel.querySelector('[data-id="'+focus+'"]')||panel.querySelector(focus==="field"?"textarea":"h2")
+   if(target.tagName==='H2')target.tabIndex=-1
+   target.focus({preventScroll:true})
+   if(target.getBoundingClientRect().top<0||target.getBoundingClientRect().bottom>innerHeight)target.scrollIntoView({block:'center'})
+  }
+  panel.onclick=e=>{
+   const id=e.target.dataset.id
+   if(!id)return
+   const [act,i,j]=id.split("-")
+   let focus="title"
+   if(act==="pick"){
+    choices[i]=!example&&choices[i]===+j?-1:+j
+    focus=choices[i]===-1?"pick-"+i+"-0":id
+   }else if(act==="part"){active=+i;focus=id}
+   else if(act==="review"||act==="revise"){origin=act==="review"?null:+i;draft=origin===null?sentence:saved[i];page="review";focus="field"}
+   else if(act==="keep"){
+    const field=panel.querySelector("textarea"), value=field.value.trim()
+    if(!value||saved.some((s,k)=>s===value&&k!==origin)){
+     panel.querySelector('[role=alert]').textContent=value?"Already in Yours. Change the wording or cancel.":"Write a phrase to keep."
+     field.focus();return
+    }
+    if(origin===null)saved.unshift(value);else saved[origin]=value
+    page="saved"
+   }else if(act==="remove")saved.splice(i,1)
+   else page=act
+   render(focus)
+
+  }
+ }
+ render()
+})
+</script>
+</html>
