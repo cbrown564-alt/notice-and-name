@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notice &amp; Name · Type studies</title>
+<style>
+@font-face{font-family:Folio;src:url(Folio.ttf)}
+@font-face{font-family:Halo;src:url(Halo.ttf)}
+@font-face{font-family:Sway;src:url(Sway.ttf)}
+body{background:#312338;color:#fff9ed;margin:0 auto;max-width:1206px;padding:24px;font:16px/1.45 system-ui}
+main{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+section{min-width:0}
+img{display:block;width:100%;border-radius:18px;background:#faf6f1;padding:17px 0 7px}
+h2{font:600 16px system-ui;margin:0 0 15px 4px}
+span{color:#ffcf7e;margin-right:12px;font-weight:400}
+p{font:38px/1.15 var(--face);overflow-wrap:anywhere;margin:24px 6px}
+footer{border-top:1px solid #67566b;padding:18px 0;display:flex;align-items:center;flex-wrap:wrap;gap:16px}
+input,button{font:inherit;padding:10px 16px;border:1px solid #bbaaba;border-radius:12px;color:inherit;background:transparent}
+input{flex:1;min-width:0}
+button{cursor:pointer}
+small{color:#decddc}
+@media(max-width:850px){body{max-width:390px;padding:16px}main{display:block}footer{flex-direction:column;align-items:stretch}}
+</style>
+<main></main>
+<footer>
+<label for="sample">Try a line</label>
+<input id="sample" value="Notice what you like. Name it.">
+<button aria-pressed="false">Show current type</button>
+</footer>
+<small>Display sketches · Includes a–z, A E F N T Y, &amp; and full stop. Other characters use fallback type. Screens are static captures.</small>
+<script>
+const main=document.querySelector('main'),input=document.querySelector('input'),button=document.querySelector('button')
+for(const [i,name] of ['Folio','Halo','Sway'].entries()){
+ main.insertAdjacentHTML('beforeend','<section style="--face:'+name+'"><h2><span>0'+(i+1)+'</span>'+name+'</h2><img src="'+name+'.png" alt="Welcome screen in '+name+'"><p></p></section>')
+}
+input.oninput=()=>document.querySelectorAll('p').forEach(p=>p.textContent=input.value)
+input.oninput()
+button.onclick=()=>{
+ const current=button.getAttribute('aria-pressed')==='false'
+ button.setAttribute('aria-pressed',current)
+ button.textContent=current?'Restore sketches':'Show current type'
+ document.querySelectorAll('img').forEach(img=>{
+ const name=current?'Current':img.parentElement.style.getPropertyValue('--face')
+ img.src=name+'.png'
+ img.alt='Welcome screen in '+name
+ })
+}
+</script>
+</html>

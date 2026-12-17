@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sway · Notice &amp; Name</title>
+<style>
+@font-face{font-family:Sway;src:url(Sway.ttf)}
+@font-face{font-family:Quill;src:url(Quill.ttf)}
+@font-face{font-family:Brush;src:url(Brush.ttf)}
+@font-face{font-family:Thread;src:url(Thread.ttf)}
+*{box-sizing:border-box}
+body{margin:auto;max-width:1320px;background:#312338;color:#fff9ed;padding:22px;font:15px/1.45 system-ui}
+main{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+section{min-width:0}
+header,footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header{border-bottom:1px solid #65546a;padding-bottom:18px}
+header strong{font-size:19px;margin-right:auto}
+button,input{border:1px solid #bbaaba;color:inherit;background:transparent;font:inherit;padding:10px 14px;border-radius:12px}
+button{cursor:pointer}
+button[aria-pressed=true]{background:#ffcf7e;color:#312338}
+h2{font:600 16px system-ui;margin:18px 0 12px}
+span{color:#ffcf7e;margin-right:10px;font-weight:400}
+article{background:#faf6f1;border-radius:18px;color:#2b1f2b;container-type:inline-size}
+.cover,.icon,.arrow{background-image:url(Sway.png);background-size:100cqw auto;background-repeat:no-repeat}
+.cover{height:32.6cqw;background-position:center -.45cqw;border-radius:4.6cqw}
+.wrap{padding:5cqw}
+h3{font:normal 8.46cqw/1.23 var(--title);margin:5cqw 0 2.5cqw;text-align:center}
+aside{font:4.36cqw/1.5 system-ui;text-align:center;color:#66575f;text-wrap:balance;margin-bottom:5cqw}
+.row{display:flex;align-items:center;height:20.5cqw;border-radius:4.6cqw;background:#ffd5c6;padding:4.1cqw;gap:3.6cqw;font:4.87cqw/1.23 var(--labels)}
+.row+.row{background:#d7e4d8;margin-top:3cqw}
+.icon{width:12.3cqw;height:12.3cqw;background-position:-9.23cqw -73.3cqw}
+.arrow{margin-left:auto;width:4cqw;height:6cqw;background-position:-86.8cqw -76.5cqw}
+.row+.row .icon{background-position:-9.23cqw -96.9cqw}
+.row+.row .arrow{background-position:-86.8cqw -100cqw}
+p{font:clamp(30px,3.4vw,44px)/1.14 var(--title);overflow-wrap:anywhere;margin:20px 5px 26px;text-wrap:balance}
+footer{border-top:1px solid #65546a;padding:18px 0}
+input{flex:1;min-width:160px}
+small{color:#decddc}
+@media(max-width:950px){body{max-width:448px;padding:14px}main{display:block}header strong{width:100%}header{gap:8px}button{font-size:14px;padding:11px 9px}}
+</style>
+<header><strong>Sway <span> / &nbsp; Type studies II</span></strong>
+<button aria-pressed="false">Show original Sway</button>
+<button aria-pressed="false">Use Sway for actions</button></header>
+<main></main>
+<footer><label for="sample">Try a line</label><input id="sample" value="Notice what you like. Name it."></footer>
+<small>Welcome study using the original screen artwork. Live type includes a–z, A E F N T Y, &amp; and full stop. Other characters use fallback type.</small>
+<script>
+const main=document.querySelector('main'), input=document.querySelector('input')
+const [original,actions]=document.querySelectorAll('button')
+for(const [i,name] of ['Quill','Brush','Thread'].entries()){
+ main.insertAdjacentHTML('beforeend',`<section data-cut="${name}">
+ <h2><span>0${i+1}</span>${name}</h2>
+ <article><div class="wrap"><div class="cover"></div>
+ <h3>Notice &amp; Name</h3>
+ <aside>A private place to explore pleasure and put what you like into words.</aside>
+ <div class="row"><div class="icon"></div>Find words for a partner<div class="arrow"></div></div>
+ <div class="row"><div class="icon"></div>Explore my anatomy<div class="arrow"></div></div>
+ </div></article><p></p></section>`)
+}
+function update(){
+ for(const el of main.children){
+  const name=original.ariaPressed==='true'?'Sway':el.dataset.cut
+  el.style.setProperty('--title',name)
+  el.style.setProperty('--labels',actions.ariaPressed==='true'?'Sway':name)
+  el.querySelector('h2').lastChild.textContent=name
+  el.querySelector('p').textContent=input.value
+ }
+}
+for(const button of [original,actions]) button.onclick=()=>{
+ button.ariaPressed=String(button.ariaPressed!=='true')
+ update()
+}
+input.oninput=update
+update()
+</script>
+</html>

@@ -3,13 +3,15 @@
 // concept.contract; every instrument is a file under instruments/.
 use Concept, Chapter, Pathway, Prompt, Library, Draft, Note, Reply, Time, Media from "./shapes.contract"
 use ConceptPage from "./concept.contract"
-use Chevron, Label, Serif from "./instruments/kit.contract"
+use Chevron, Display, Label, Serif from "./instruments/kit.contract"
 use TabMark, ResponseMark, KeepMark, MarkButton from "./instruments/marks.contract"
 use Glyph, GlyphLink from "./instruments/glyphs.contract"
 use Collection from "./yours.contract"
 use Emblem from "./instruments/emblem.contract"
 
 use privacyStatus, PrivacyStatus, changeLock, LockResult from "@notice/privacy"
+
+font "Notice Quill" = "assets/NoticeQuill.ttf"
 
 routes nav
   tab today "/"
@@ -259,7 +261,7 @@ component App
                       column class=Page
                         for w in lib.pathways.filter(x => x.id == e.params.way) key=w.id
                           column gap=16
-                            text w.name role="heading" aria-level=1 class=Serif font-weight=600 font-size="min(-exact-title1, 40px)"
+                            text w.name role="heading" aria-level=1 class=Display font-size="min(-exact-title1, 40px)"
                             text w.summary class=Lead color="ink.soft"
                             column gap=8
                               row
@@ -280,7 +282,7 @@ component App
                         for ch in lib.chapters key=ch.id
                           column gap=12
                             column gap=4
-                              text ch.name role="heading" aria-level=2 class=Serif font-size="min(-exact-title1, 40px)" font-weight=600
+                              text ch.name role="heading" aria-level=2 class=Display font-size="min(-exact-title1, 40px)"
                               text ch.blurb color="ink.soft" font-size="0.9375rem"
                             row flex-wrap="wrap" gap=12
                               for c in lib.concepts.filter(x => x.chapter == ch.id) key=c.id
@@ -299,7 +301,7 @@ component App
                           column gap=20 testId="welcome"
                             Emblem()
                             column gap=10 align-items="center"
-                              text "Notice & Name" role="heading" aria-level=2 class=Serif font-size="min(-exact-large-title, 48px)" font-weight=600 letter-spacing="-0.035em" text-align="center"
+                              text "Notice & Name" role="heading" aria-level=2 class=Display font-size="min(-exact-large-title, 48px)" text-align="center"
                               text "A private place to explore pleasure and put what you like into words." class=Lead color="ink.soft" text-align="center" max-width="30rem" text-wrap="balance"
                             row gap=12 flex-wrap="wrap"
                               button -exact-press-scale=(still ? 1 : 0.98) press=findWords appearance="none" testId="welcome-words" display="flex" align-items="center" gap=14 background-color="ember.glow" border-radius=18 padding=16 flex="1 1 17rem" min-width=0 color="ink"
@@ -335,7 +337,7 @@ component App
                               Chevron()
                         column gap=12
                           column gap=4
-                            text "Paths" role="heading" aria-level=2 class=Serif font-size="min(-exact-title1, 40px)" font-weight=600
+                            text "Paths" role="heading" aria-level=2 class=Display font-size="min(-exact-title1, 40px)"
                           for w in lib.pathways key=w.id
                             box height=1 background-color="paper.sunk"
                             link href=`/paths/${w.id}` testId=`path-${w.id}` display="flex" align-items="center" gap=16 padding="8px 0" text-decoration="none" color="ink"
@@ -351,7 +353,7 @@ component App
                         if section == "map" and editingId == ""
                           if topic == "" or marked.filter(x => visibleIds.includes(x)).length > 0
                             column gap=12
-                              text "Your responses" role="heading" aria-level=2 class=Serif font-size="min(-exact-title2, 34px)" font-weight=600
+                              text "Your responses" role="heading" aria-level=2 class=Display font-size="min(-exact-title2, 34px)"
                               if marked.length == 0
                                 column gap=10 testId="words-empty"
                                   text "Mark an idea in the Atlas to remember what fits, what interests you and what you’d pass on." font-size="0.9375rem" line-height=1.45 color="ink.soft"
@@ -369,7 +371,7 @@ component App
                                         text nameOf(lib, id)
                           if topic == "" or examples.length > 0
                             column gap=10
-                              text "Kept examples" role="heading" aria-level=2 class=Serif font-size="min(-exact-title2, 34px)" font-weight=600
+                              text "Kept examples" role="heading" aria-level=2 class=Display font-size="min(-exact-title2, 34px)"
                               if examples.length == 0
                                 text "Bookmark a sentence in Say it to find it here." font-size="0.9375rem" line-height=1.45 color="ink.soft" testId="phrases-empty"
                               for p in examples key=p.id
@@ -380,7 +382,7 @@ component App
                                     button class=MarkButton press=toggleKeep(p.id) aria-label="Remove from kept phrases" testId=`unkeep-${p.id}`
                                       KeepMark(on=true)
                         column class=Card gap=10
-                          text "Privacy" role="heading" aria-level=2 class=Serif font-size="min(-exact-title3, 32px)" font-weight=600 testId="privacy"
+                          text "Privacy" role="heading" aria-level=2 class=Display font-size="min(-exact-title3, 32px)" testId="privacy"
                           if privacy.ios
                             text (privacy.enabled ? "App lock is on" : "App lock is off") font-weight=600 testId="lock-status"
                             text "Require Face ID, Touch ID or your device passcode when you open the app or return from another app. Anyone with your passcode can unlock it." class=Lead color="ink.soft"

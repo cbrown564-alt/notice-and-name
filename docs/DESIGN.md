@@ -56,6 +56,19 @@ both themes in `.exact/glyph-sheet-light.png` and `.exact/glyph-sheet-dark.png`.
 The custom bottom bar also appears on wide screens, where Exact would
 otherwise show a sidebar.
 
+## Display type
+
+Notice Quill combines [Tide’s N and Reed’s ampersand](prototypes/type/quill.html)
+with Quill’s lowercase. The curved N repeats in the name, and the shorter
+ampersand keeps the space between the words open at phone size.
+
+Use the shared `Display` style for the wordmark and headings. Keep actions
+and repeated links in the reading faces so people can scan lists quickly.
+Prompts, captions and personal writing also use the reading faces. The
+font covers English letters, a space, ampersand, hyphen and full stop.
+[The font builder](prototypes/type/display.py) produces `assets/NoticeQuill.ttf`
+from the original study fonts.
+
 ## The shape of the app
 
 - **Today**: a welcome the first time, then one prompt a day (something small

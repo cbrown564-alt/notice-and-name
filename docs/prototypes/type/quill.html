@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang=en>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>Quill · The N and ampersand</title>
+<style>
+@font-face{font-family:Quill;src:url(Quill.ttf)}
+@font-face{font-family:Reed;src:url(Reed.ttf)}
+@font-face{font-family:Tide;src:url(Tide.ttf)}
+@font-face{font-family:Loop;src:url(Loop.ttf)}
+*{box-sizing:border-box}
+body{margin:auto;max-width:1320px;background:#312338;color:#fff9ed;padding:24px;font:15px/1.45 system-ui}
+header,nav,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{border-bottom:1px solid #69566e;padding-bottom:18px}
+strong{font-size:19px;margin-right:auto}
+span{color:#ffcf7e;margin-right:10px;font-weight:400}
+button{font:inherit;background:none;color:inherit;border:1px solid #89758c;border-radius:12px;padding:10px 14px;cursor:pointer}
+button:hover{border-color:#ffcf7e}
+button[aria-pressed=true]{background:#ffcf7e;color:#312338}
+main{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+section{min-width:0;container-type:inline-size}
+h2{margin:17px 0 0;font:600 16px system-ui}
+figure{font:34cqw/1.28 var(--cut);text-align:center;margin:0 0 12px;padding-right:4cqw}
+article{border-radius:18px;padding:5cqw;background:#faf6f1;color:#2b1f2b;text-align:center}
+.cover{background:url(Sway.png) center -.45cqw/100cqw auto;height:32.6cqw;border-radius:4.6cqw}
+h3{font:8.46cqw/1.23 var(--cut);margin:5cqw 0 2.5cqw}
+aside{color:#66575f;font:4.36cqw/1.5 system-ui;text-wrap:balance}
+footer{margin-top:26px;padding-top:20px;border-top:1px solid #69566e;justify-content:space-between}
+nav+nav{margin-top:7px}
+nav{gap:6px}
+nav b{width:2em;font:26px Quill}
+output{display:block;text-align:center;flex:1;font:clamp(34px,5vw,72px)/1.3 Quill}
+i{font-style:normal}
+small{font:14px system-ui;color:#ffcf7e;display:block;margin-top:6px}
+@media(max-width:940px){body{max-width:460px;padding:14px}main{display:block}button{font-size:14px;padding:10px 8px}nav b{width:26px}nav{gap:4px}footer{flex-direction:column}output{order:-1}figure{font-size:27cqw}}
+</style>
+<header><strong>Quill <span> / &nbsp; The N and ampersand</span></strong><button aria-pressed="false">Show original Quill</button></header>
+<main></main>
+<footer><div><nav aria-label="Capital N"><b>N</b></nav><nav aria-label="Ampersand"><b>&amp;</b></nav></div>
+<output aria-live="polite"></output></footer>
+<script>
+const cuts=['Reed','Tide','Loop'], toggle=document.querySelector('header button')
+const main=document.querySelector('main'),output=document.querySelector('output')
+function display(){
+ const original=toggle.ariaPressed==='true'
+ main.innerHTML=cuts.map((cut,i)=>`<section style="--cut:${original?'Quill':cut}">
+ <h2><span>0${i+1}</span>${original?'Original':cut}</h2>
+ <figure>N &amp;</figure>
+ <article><div class="cover"></div><h3>Notice &amp; Name</h3>
+ <aside>A private place to explore pleasure and put what you like into words.</aside></article></section>`).join('')
+}
+toggle.onclick=()=>{toggle.ariaPressed=String(toggle.ariaPressed!=='true');display()}
+const choice=['Tide','Reed']
+function mix(){
+ const [n,a]=choice
+ output.innerHTML=`<i style="font-family:${n}">N</i>otice <i style="font-family:${a}">&amp;</i> <i style="font-family:${n}">N</i>ame<small>${n} N · ${a} ampersand</small>`
+ document.querySelectorAll('nav').forEach((nav,i)=>{
+  for(const button of nav.querySelectorAll('button'))button.ariaPressed=String(choice[i]===button.textContent)
+ })
+}
+document.querySelectorAll('nav').forEach((nav,i)=>{
+ for(const cut of ['Quill',...cuts]){
+  const button=document.createElement('button')
+  button.textContent=cut
+  button.onclick=()=>{choice[i]=cut;mix()}
+  nav.append(button)
+ }
+})
+display()
+mix()
+</script>
+</html>

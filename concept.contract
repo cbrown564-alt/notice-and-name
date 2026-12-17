@@ -1,7 +1,7 @@
 // A concept's page: its instrument first, then the words around it.
 use Writer from "./writing.contract"
 use Concept, Library, Note from "./shapes.contract"
-use Chevron, Serif, Label, Crowd, Chip from "./instruments/kit.contract"
+use Chevron, Display, Serif, Label, Crowd, Chip from "./instruments/kit.contract"
 use ShareMark, KeepMark, MarkButton from "./instruments/marks.contract"
 use Glyph, GlyphLink from "./instruments/glyphs.contract"
 use ClitoralStructure from "./instruments/clitoral-structure.contract"
@@ -144,7 +144,7 @@ component ConceptPage
                   Chevron()
       column gap=28 flex="1 1 340px" min-width=0 max-width="42rem" margin="0 auto"
         column gap=8
-          text c.name role="heading" aria-level=1 class=Serif font-size="min(-exact-large-title, 46px)" font-weight=600 line-height=1.15 testId="concept-name"
+          text c.name role="heading" aria-level=1 class=Display font-size="min(-exact-large-title, 46px)" line-height=1.15 testId="concept-name"
           text c.definition class=Body color="ink.soft"
         column gap=8
           text "Notice" class=Label
