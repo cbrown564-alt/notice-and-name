@@ -28,8 +28,33 @@ Personal wording stays free. Exploring a drawing never records a preference.
    talk. Every pattern shown is a normal one.
 5. **Private by construction.** No account, no network grant, no analytics.
    Save personal text only on request. Keep it local and make sharing a separate, deliberate action.
-6. **The platform's manners.** Exact draws the platform's own bars, tabs,
-   buttons and sheets; the brand lives in the content, not in fighting them.
+6. **The platform's manners.** Use the platform's navigation, buttons and
+   sheets by default. Draw the three tabs to carry the cover art into the
+   main navigation. Keep their labels, tab roles and separate stacks.
+
+## Glyphs and motion
+
+Today uses a sunrise drawn around the gold disc between the two faces.
+An open book stands for the Atlas. A heart leads to Yours, where people
+keep more than bookmarks. The bookmark with a check means a phrase is kept.
+
+[Concept drawings](../instruments/glyphs.contract) use a 48-point square.
+Each chapter has one background from the cover palette. Give each idea
+a recognisable silhouette at reading size. For example, the contours of
+Building climb to the edge while Plateauing levels off. Keep these still
+so people can scan a list without a sequence of animations.
+
+[Action marks](../instruments/marks.contract) respond to a choice. The
+sun lifts from the horizon, a bookmark fills before its check appears,
+and the selected point on the personal map gains a halo. With reduced
+motion, show the same end states immediately. A press can be cancelled
+by moving away. Selection feedback belongs to the completed tap.
+
+Run `bun tools/glyphs.mjs <local-web-url>` against `bun exact.mjs web` to
+exercise the tabs and phrase actions in a fresh Chrome profile and capture
+both themes in `.exact/glyph-sheet-light.png` and `.exact/glyph-sheet-dark.png`.
+The custom bottom bar also appears on wide screens, where Exact would
+otherwise show a sidebar.
 
 ## The shape of the app
 

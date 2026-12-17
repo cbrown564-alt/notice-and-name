@@ -1,0 +1,73 @@
+// Small action marks. Keep the outlines stationary while the interior changes.
+fn revealMark(still: bool, on: bool): string = still ? "none" : on ? "opacity 190ms ease-out, scale 320ms ease-out" : "opacity 130ms ease-in, scale 160ms ease-in"
+
+component TabMark
+  inject
+    still: bool
+  props
+    name: string
+    on: bool
+  view
+    svg width=28 height=28 viewBox="0 0 28 28" aria-hidden=true flex-shrink=0
+      g stroke="currentcolor" stroke-width=1.85 stroke-linecap="round" stroke-linejoin="round" fill="none"
+        if name == "today"
+          g transform-box="fill-box" transform-origin="50% 100%" scale=(on ? 1 : 0.8) transition=revealMark(still, on)
+            path d="M7 17A7 7 0 0 1 21 17"
+            path d="M7 17A7 7 0 0 1 21 17Z" fill="honey" stroke="none" opacity=(on ? 1 : 0) transition=revealMark(still, on)
+            path d="M14 3V6M4.1 7.1L6.3 9.3M23.9 7.1L21.7 9.3M2 12.8L3.6 13.4M26 12.8L24.4 13.4"
+          path d="M2.5 17H25.5M6.5 21H21.5M12 24.5H16"
+        else if name == "atlas"
+          path d="M14 7Q9 3.5 2.8 5V21Q9 19.5 14 23Q19 19.5 25.2 21V5Q19 3.5 14 7Z"
+          path d="M14 7Q9 3.5 2.8 5V21Q9 19.5 14 23Q19 19.5 25.2 21V5Q19 3.5 14 7Z" fill="currentcolor" stroke="none" opacity=(on ? 1 : 0) transition=revealMark(still, on)
+          path d="M14 7V22M6.5 10Q8.5 9.8 10.5 10.8M17.5 10.8Q19.5 9.8 21.5 10" stroke=(on ? "paper" : "currentcolor") stroke-width=1.5
+        else
+          path d="M14 25C12 23 3 17 3 10.7C3 4 10.4 2.5 14 8C17.6 2.5 25 4 25 10.7C25 17 16 23 14 25Z"
+          path d="M14 25C12 23 3 17 3 10.7C3 4 10.4 2.5 14 8C17.6 2.5 25 4 25 10.7C25 17 16 23 14 25Z" fill="currentcolor" stroke="none" transform-box="fill-box" transform-origin="center" scale=(on ? 1 : 0.55) opacity=(on ? 1 : 0) transition=revealMark(still, on)
+          path d="M8 11Q8 9 10 9" stroke="paper" opacity=(on ? 1 : 0) transition=revealMark(still, on)
+
+component KeepMark
+  inject
+    still: bool
+  props
+    on: bool
+  view
+    svg width=26 height=26 viewBox="0 0 28 28" aria-hidden=true
+      path d="M6.5 25V6Q6.5 3 9.5 3H18.5Q21.5 3 21.5 6V25L14 19.8Z" stroke="currentcolor" stroke-width=2 stroke-linejoin="round" fill="none"
+      path d="M6.5 25V6Q6.5 3 9.5 3H18.5Q21.5 3 21.5 6V25L14 19.8Z" fill="currentcolor" transform-box="fill-box" transform-origin="50% 0%" scale=(on ? 1 : 0.3) opacity=(on ? 1 : 0) transition=revealMark(still, on)
+      path d="M10 11.5L13 14.5L18.5 8.5" fill="none" stroke="paper" stroke-width=2 stroke-linecap="round" stroke-linejoin="round" opacity=(on ? 1 : 0) transition=(still ? "none" : on ? "opacity 160ms ease 120ms" : "none")
+
+component ShareMark
+  view
+    svg width=26 height=26 viewBox="0 0 28 28" aria-hidden=true
+      g fill="none" stroke="currentcolor" stroke-width=2 stroke-linecap="round" stroke-linejoin="round"
+        path d="M9 11H7Q4.5 11 4.5 14V21.5Q4.5 25 8 25H20Q23.5 25 23.5 21.5V14Q23.5 11 21 11H19"
+        path d="M14 16V2.5M8.8 7.7L14 2.5L19.2 7.7"
+
+style MarkButton
+  appearance="none"
+  display="flex"
+  align-items="center"
+  justify-content="center"
+  min-width=46
+  min-height=46
+  padding=0
+  border-radius=23
+  color="ember.deep"
+  :active
+    background-color="ember.glow"
+
+// An Atlas response must be legible without distinguishing chapter colours.
+component ResponseMark
+  props
+    status: string
+  view
+    svg width=20 height=20 viewBox="0 0 20 20" flex-shrink=0 role="img"
+      aria-label=(status == "resonates" ? "Resonates" : status == "curious" ? "Curious" : "Not for me")
+      if status == "resonates"
+        path d="M10 18C8 16 1.5 12 1.5 7C1.5 2 7 1 10 5C13 1 18.5 2 18.5 7C18.5 12 12 16 10 18Z" fill="ember.deep"
+      else if status == "curious"
+        path d="M5.5 6A4.5 4.5 0 1 1 12 10Q10 11 10 13" fill="none" stroke="honey.deep" stroke-width=2.4 stroke-linecap="round"
+        circle cx=10 cy=17 r=1.5 fill="honey.deep"
+      else
+        circle cx=10 cy=10 r=8 fill="none" stroke="ink.soft" stroke-width=1.8
+        path d="M6 10H14" stroke="ink.soft" stroke-width=2 stroke-linecap="round"

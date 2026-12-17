@@ -4,7 +4,8 @@
 use Concept, Chapter, Pathway, Prompt, Library, Draft, Note, Reply, Time, Media from "./shapes.contract"
 use ConceptPage from "./concept.contract"
 use Chevron, Label, Serif from "./instruments/kit.contract"
-use Glyph from "./instruments/glyphs.contract"
+use TabMark, ResponseMark, KeepMark, MarkButton from "./instruments/marks.contract"
+use Glyph, GlyphLink from "./instruments/glyphs.contract"
 use Collection from "./yours.contract"
 use Emblem from "./instruments/emblem.contract"
 
@@ -79,7 +80,7 @@ component App
   state position = "" persist
   state welcomed = false persist
   derive still = media.prefersReducedMotion
-  // Room for the instrument beside the words (the sidebar takes 240 of it).
+  // Room for the instrument beside the words.
   derive wide = media.width >= 1040
   members "./engine.contract"
   derive day = formatDate(time.epochAtZero + performanceNow(), time.utcOffset, "medium")
@@ -143,16 +144,20 @@ component App
     aReset
   action pick(name: string)
     justErased = false
+    if name != nav.tab
+      haptic("selection")
     nav = select(nav, name)
   action follow(url: string)
     justErased = false
     nav = go(nav, url)
   action setStatus(id: string, s: string)
+    haptic("selection")
     let was = statusOf(id, resonates, curious, passed)
     resonates = s == "resonates" and was != s ? resonates.filter(x => x != id).concat([id]) : resonates.filter(x => x != id)
     curious = s == "curious" and was != s ? curious.filter(x => x != id).concat([id]) : curious.filter(x => x != id)
     passed = s == "passed" and was != s ? passed.filter(x => x != id).concat([id]) : passed.filter(x => x != id)
   action toggleKeep(id: string)
+    haptic("selection")
     kept = kept.includes(id) ? kept.filter(k => k != id) : kept.concat([id])
   action retry
     refresh notes
@@ -224,8 +229,8 @@ component App
       clearCollection()
       aReset("")
   view
-    main navigationKey=`${top(nav).id}` navigationBack="back" navigate=follow testId="app" width="100%" height="100%"
-      display="flex" flex-direction="column" background-color="paper" color="ink"
+    main viewport-fit="cover" navigationKey=`${top(nav).id}` navigationBack="back" navigate=follow testId="app" width="100%" height="100%"
+      display="flex" flex-direction="column" position="relative" background-color="paper" color="ink"
       if not privacy.ready
         column padding=24 gap=16 background-color="paper" color="ink"
           if failed(privacy)
@@ -235,12 +240,13 @@ component App
           else
             text "Checking privacy…"
       else
-        column flex=1 min-height=0 position="relative"
+        column position="absolute" inset=0
           for t in nav.tabs key=t.name
             column role="tabpanel" id=`panel-${t.name}` position="absolute" inset=0
               for e in t.stack key=e.id
                 column navigationKey=`${e.id}` navigationScroll=`content-${e.id}` position="absolute" inset=0
                   display="flex" flex-direction="column" background-color="paper"
+                  box-sizing="border-box" padding-bottom="calc(64px + env(safe-area-inset-bottom))"
                   header display="flex" align-items="center" gap=8 padding="8px 16px"
                     text (e.name == "pathway" ? "Path" : e.name == "today" ? "Today" : e.name == "atlas" ? "Atlas" : e.name == "yours" ? "Yours" : nameOf(lib, e.params.id))
                       role="heading" aria-level=(isConcept(e.name) ? 2 : 1) flex=1
@@ -278,16 +284,14 @@ component App
                               text ch.blurb color="ink.soft" font-size="0.9375rem"
                             row flex-wrap="wrap" gap=12
                               for c in lib.concepts.filter(x => x.chapter == ch.id) key=c.id
-                                link href=path("concept", c.id) testId=`atlas-${c.id}` display="flex" align-items="center" gap=14 class=Card padding=12 text-decoration="none" color="ink"
+                                link href=path("concept", c.id) testId=`atlas-${c.id}` class=GlyphLink -exact-press-scale=(still ? 1 : 0.98)
                                   flex="1 1 280px" min-width=0 box-sizing="border-box"
                                   Glyph(id=c.id, chapter=c.chapter)
                                   column flex=1 min-width=0 gap=2
                                     text c.name class=Serif font-size="min(-exact-body, 30px)" font-weight=600
                                     text c.tagline font-size="0.9375rem" color="ink.soft"
                                   if statusOf(c.id, resonates, curious, passed) != ""
-                                    box width=9 height=9 border-radius=5 flex-shrink=0 role="img"
-                                      aria-label=(resonates.includes(c.id) ? "Resonates" : curious.includes(c.id) ? "Curious" : "Not for me")
-                                      background-color=(resonates.includes(c.id) ? "ember" : curious.includes(c.id) ? "honey" : "ink.faint")
+                                    ResponseMark(status=statusOf(c.id, resonates, curious, passed))
                                   Chevron()
                     else if e.name == "today"
                       column class=Page max-width="48rem" padding="18px 20px 56px" gap=32
@@ -298,11 +302,11 @@ component App
                               text "Notice & Name" role="heading" aria-level=2 class=Serif font-size="min(-exact-large-title, 48px)" font-weight=600 letter-spacing="-0.035em" text-align="center"
                               text "A private place to explore pleasure and put what you like into words." class=Lead color="ink.soft" text-align="center" max-width="30rem" text-wrap="balance"
                             row gap=12 flex-wrap="wrap"
-                              button press=findWords appearance="none" testId="welcome-words" display="flex" align-items="center" gap=14 background-color="ember.glow" border-radius=18 padding=16 flex="1 1 17rem" min-width=0 color="ink"
+                              button -exact-press-scale=(still ? 1 : 0.98) press=findWords appearance="none" testId="welcome-words" display="flex" align-items="center" gap=14 background-color="ember.glow" border-radius=18 padding=16 flex="1 1 17rem" min-width=0 color="ink"
                                 Glyph(id="asking", chapter="saying")
                                 text "Find words for a partner" flex=1 text-align="left" class=Serif font-size="min(-exact-title3, 32px)" font-weight=600
                                 Chevron()
-                              button press=begin appearance="none" testId="welcome-begin" display="flex" align-items="center" gap=14 background-color="sage.soft" border-radius=18 padding=16 flex="1 1 17rem" min-width=0 color="ink"
+                              button -exact-press-scale=(still ? 1 : 0.98) press=begin appearance="none" testId="welcome-begin" display="flex" align-items="center" gap=14 background-color="sage.soft" border-radius=18 padding=16 flex="1 1 17rem" min-width=0 color="ink"
                                 Glyph(id="clitoral-structure", chapter="touch")
                                 text "Explore my anatomy" flex=1 text-align="left" class=Serif font-size="min(-exact-title3, 32px)" font-weight=600
                                 Chevron()
@@ -323,7 +327,7 @@ component App
                           column gap=12
                             text p.text role="heading" aria-level=2 class=Serif font-size="min(-exact-title1, 40px)" line-height=1.3 testId="prompt"
                             text day font-size="0.9375rem" color="ink.soft"
-                            link href=`/today/${p.conceptId}` testId="prompt-concept" display="flex" align-items="center" gap=14 class=Card padding=12 text-decoration="none" color="ink"
+                            link href=`/today/${p.conceptId}` testId="prompt-concept" class=GlyphLink -exact-press-scale=(still ? 1 : 0.98)
                               Glyph(id=p.conceptId, chapter=chapterOf(lib, p.conceptId))
                               column flex=1 min-width=0 gap=2
                                 text "Today's idea" font-size="0.9375rem" font-weight=600 color="ink.soft"
@@ -373,8 +377,8 @@ component App
                                   text p.label font-size="0.9375rem" font-weight=600 color="ink.soft"
                                   text p.body class=Serif font-size="min(-exact-body, 30px)" line-height=1.4 testId=`kept-${p.id}`
                                   row justify-content="flex-end"
-                                    button press=toggleKeep(p.id) aria-label="Remove from kept phrases" testId=`unkeep-${p.id}`
-                                      image "symbol:bookmark-fill"
+                                    button class=MarkButton press=toggleKeep(p.id) aria-label="Remove from kept phrases" testId=`unkeep-${p.id}`
+                                      KeepMark(on=true)
                         column class=Card gap=10
                           text "Privacy" role="heading" aria-level=2 class=Serif font-size="min(-exact-title3, 32px)" font-weight=600 testId="privacy"
                           if privacy.ios
@@ -418,13 +422,16 @@ component App
             text "Erase"
           button commandfor="erase-all" command="close" testId="erase-cancel"
             text "Cancel"
-        row role="tablist" testId="tabs"
-          button role="tab" aria-controls="panel-today" aria-selected=(nav.tab == "today") press=pick("today") testId="tab-today" flex=1
-            image "symbol:sparkles"
-            text "Today"
-          button role="tab" aria-controls="panel-atlas" aria-selected=(nav.tab == "atlas") press=pick("atlas") testId="tab-atlas" flex=1
-            image "symbol:layers"
-            text "Atlas"
-          button role="tab" aria-controls="panel-yours" aria-selected=(nav.tab == "yours") press=pick("yours") testId="tab-yours" flex=1
-            image "symbol:bookmark"
-            text "Yours"
+        row role="tablist" testId="tabs" appearance="none" position="absolute" bottom=0 left=0 right=0
+          height="calc(64px + env(safe-area-inset-bottom))" padding-bottom="env(safe-area-inset-bottom)" box-sizing="border-box"
+          background-color="paper" border-top-width=1 border-top-style="solid" border-top-color="paper.sunk" justify-content="center"
+          for t in nav.tabs key=t.name
+            button role="tab" aria-controls=`panel-${t.name}` aria-selected=(nav.tab == t.name) press=pick(t.name) testId=`tab-${t.name}`
+              appearance="none" flex=1 max-width=200 min-width=0 min-height=44 padding=0
+              display="flex" flex-direction="column" gap=2 align-items="center" justify-content="center"
+              color=(nav.tab == t.name ? "ember.deep" : "ink.soft")
+              :active
+                opacity=0.65
+                -exact-press-scale=(still ? 1 : 0.95)
+              TabMark(name=t.name, on=nav.tab == t.name)
+              text (t.name == "today" ? "Today" : t.name == "atlas" ? "Atlas" : "Yours") font-size="min(-exact-caption1, 16px)" font-weight=600

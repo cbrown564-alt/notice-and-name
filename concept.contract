@@ -2,7 +2,8 @@
 use Writer from "./writing.contract"
 use Concept, Library, Note from "./shapes.contract"
 use Chevron, Serif, Label, Crowd, Chip from "./instruments/kit.contract"
-use Glyph from "./instruments/glyphs.contract"
+use ShareMark, KeepMark, MarkButton from "./instruments/marks.contract"
+use Glyph, GlyphLink from "./instruments/glyphs.contract"
 use ClitoralStructure from "./instruments/clitoral-structure.contract"
 use ArousalCurve from "./instruments/arousal.contract"
 use WarmupWindow from "./instruments/warmup-window.contract"
@@ -140,7 +141,7 @@ component ConceptPage
               for id in w.conceptIds.slice(w.conceptIds.indexOf(c.id) + 1, w.conceptIds.indexOf(c.id) + 2) key=id
                 link href=`/paths/${way}/${id}` testId="path-next" display="flex" align-items="center" gap=8 text-decoration="none" color="ember.deep"
                   text `Next · ${conceptName(lib, id)}` flex=1 min-width=0 font-weight=600
-                  image "symbol:forward-chevron"
+                  Chevron()
       column gap=28 flex="1 1 340px" min-width=0 max-width="42rem" margin="0 auto"
         column gap=8
           text c.name role="heading" aria-level=1 class=Serif font-size="min(-exact-large-title, 46px)" font-weight=600 line-height=1.15 testId="concept-name"
@@ -171,11 +172,11 @@ component ConceptPage
               text p.label font-size="0.9375rem" font-weight=600 color="ink.soft"
               text p.body class=Serif font-size="min(-exact-body, 30px)" line-height=1.4 testId=`phrase-${p.id}`
               row gap=8 justify-content="flex-end"
-                button press=send(p.body) aria-label="Share this phrase" testId=`share-${p.id}`
-                  image "symbol:share"
-                button press=toggleKeep(p.id) aria-label=(kept.includes(p.id) ? "Remove from kept phrases" : "Keep this phrase")
+                button class=MarkButton press=send(p.body) aria-label="Share this phrase" testId=`share-${p.id}`
+                  ShareMark()
+                button class=MarkButton press=toggleKeep(p.id) aria-label=(kept.includes(p.id) ? "Remove from kept phrases" : "Keep this phrase")
                   aria-pressed=kept.includes(p.id) testId=`keep-${p.id}`
-                  image (kept.includes(p.id) ? "symbol:bookmark-fill" : "symbol:bookmark")
+                  KeepMark(on=kept.includes(p.id))
         column gap=10
           text "Reflect" class=Label
           text c.reflect class=Serif font-size="min(-exact-title3, 34px)" line-height=1.4
@@ -197,7 +198,7 @@ component ConceptPage
           column gap=10
             text "Related" class=Label
             for r in c.related key=r
-              link href=`/${tab}/${r}` testId=`related-${r}` display="flex" align-items="center" gap=14 class=Card padding=12 text-decoration="none" color="ink"
+              link href=`/${tab}/${r}` testId=`related-${r}` class=GlyphLink -exact-press-scale=(still ? 1 : 0.98)
                 Glyph(id=r, chapter=conceptChapter(lib, r))
                 text conceptName(lib, r) class=Serif font-size="min(-exact-body, 30px)" font-weight=600 flex=1 min-width=0
                 Chevron()

@@ -1,5 +1,6 @@
 // Spatial navigation is also available as plain topic buttons in the journal
 // and phrase list. Only the caller's explicit saves supply the lit points.
+use revealMark from "./instruments/marks.contract"
 use Library, Note from "./shapes.contract"
 use Serif, Chip, Label from "./instruments/kit.contract"
 
@@ -30,6 +31,7 @@ style Inline
 
 component Point
   inject
+    still: bool
     savedTopics: string[]
     topic: string
     focusTopic: action
@@ -46,11 +48,11 @@ component Point
       position="absolute" left=`${x - 16}%` top=`calc(${y}% - 17px)` width="32%" padding=0
       display="flex" flex-direction="column" gap=2 align-items="center" color=(chosen ? "cover.gold" : "cover.white")
       svg width=34 height=34 viewBox="0 0 34 34" aria-hidden=true
-        if chosen
-          circle cx=17 cy=17 r=17 fill="cover.white" opacity=0.23
+        circle cx=17 cy=17 r=17 fill="cover.white" opacity=(chosen ? 0.23 : 0)
+          transform-box="fill-box" transform-origin="center" scale=(chosen ? 1 : 0.65) transition=revealMark(still, chosen)
         circle cx=17 cy=17 r=12 fill=(chosen ? tint(id) : "cover.night") stroke=tint(id) stroke-width=1.5
-        if lit or chosen
-          circle cx=17 cy=17 r=(chosen ? 4 : 6) fill=(chosen ? "cover.night" : tint(id))
+        circle cx=17 cy=17 r=(chosen ? 4 : lit ? 6 : 0) fill=(chosen ? "cover.night" : tint(id))
+          transition=(still ? "none" : "r 220ms ease-out")
       text name font-size="min(-exact-footnote, 15px)" font-weight=600 background-color="cover.night" padding="2px 6px" border-radius=7
 
 component PersonalMap
