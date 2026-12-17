@@ -1,0 +1,29 @@
+test "cancel keeps choices and an open draft, confirmed erasure clears both after reopening"
+  at "/atlas/angling"
+  tap "status-curious"
+  tap "keep-angling-partner-request"
+  type "note-draft" "A private draft"
+  tap "tab-yours"
+  expect tree has "privacy"
+  tap "erase-open"
+  clock settle
+  tap "erase-cancel"
+  clock settle
+  expect tree has "word-angling"
+  expect tree has "kept-angling-partner-request"
+  tap "tab-atlas"
+  expect text "note-draft" == "A private draft"
+  tap "tab-yours"
+  tap "erase-open"
+  clock settle
+  tap "erase-confirm"
+  clock data
+  expect state drafts == []
+  expect state kept == []
+  expect state curious == []
+  expect tree has "erased"
+  reload
+  tap "tab-yours"
+  expect tree missing "kept-angling-partner-request"
+  expect tree has "words-empty"
+  expect tree has "notes-empty"

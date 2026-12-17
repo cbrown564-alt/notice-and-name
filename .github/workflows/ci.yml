@@ -46,6 +46,9 @@ jobs:
       - name: Compile
         working-directory: notice-and-name
         run: bun exact.mjs contract build app.contract --json --errors-only
+      - name: Check local storage and atlas content
+        working-directory: notice-and-name
+        run: bun test tests
       - name: Test on the web host
         working-directory: notice-and-name
         run: bun exact.mjs test web

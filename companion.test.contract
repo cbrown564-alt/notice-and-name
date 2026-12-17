@@ -1,0 +1,140 @@
+test "erase also clears open drafts and choices, cancel leaves them alone"
+  at "/atlas/asking"
+  tap "ask-open-0"
+  tap "ask-spec-0"
+  tap "ask-invite-0"
+  tap "make-mine"
+  type "note-draft" "A draft"
+  tap "tab-yours"
+  clock settle
+  tap "erase-open"
+  clock settle
+  tap "erase-cancel"
+  tap "tab-atlas"
+  expect tree has "phrase-draft"
+  expect state drafts.1.text == "A draft"
+  tap "tab-yours"
+  clock settle
+  tap "erase-open"
+  clock settle
+  tap "erase-confirm"
+  clock data
+  expect state drafts == []
+  tap "tab-atlas"
+  expect tree missing "phrase-draft"
+  expect tree has "atlas-asking"
+  tap "atlas-asking"
+  clock settle
+  expect text "ask-read" == "unsaid"
+
+test "asking keeps only a confirmed draft and supports editing and removal"
+  at "/atlas/asking"
+  expect tree missing "make-mine"
+  tap "ask-open-0"
+  tap "ask-spec-0"
+  tap "ask-invite-0"
+  tap "make-mine"
+  expect state drafts.0.text == "I love when you slow right down. Can we do more of that?"
+  tap "phrase-cancel"
+  expect state drafts == []
+  tap "make-mine"
+  type "phrase-draft" "Could we slow down?"
+  tap "phrase-save"
+  clock data
+  expect tree has "phrase-saved"
+  tap "ask-spec-0"
+  tap "ask-spec-1"
+  tap "tab-yours"
+  expect text "mine-1" == "Could we slow down?"
+  tap "edit-1"
+  type "phrase-draft" "A little slower?"
+  tap "phrase-save"
+  clock data
+  reload
+  tap "tab-yours"
+  expect text "mine-1" == "A little slower?"
+  expect text "source-1" == "Asking"
+  tap "remove-1"
+  tap "confirm-1"
+  clock data
+  expect tree missing "mine-1"
+
+test "partner path has its own order, optional resume and a way back"
+  tap "welcome-words"
+  clock settle
+  expect text "concept-name" == "Asking"
+  expect tree missing "next-concept"
+  expect state remembered == ""
+  expect state opened == []
+  tap "path-overview"
+  clock settle
+  tap "remember"
+  tap "step-asking"
+  clock settle
+  tap "path-next"
+  clock settle
+  expect text "concept-name" == "The Language of Touch"
+  expect state position == "touch-language"
+  tap "tab-atlas"
+  tap "atlas-touch-language"
+  clock settle
+  expect tree has "next-concept"
+  tap "tab-today"
+  clock settle
+  expect tree has "path-next"
+  reload
+  tap "tab-today"
+  clock settle
+  tap "resume"
+  clock settle
+  expect text "concept-name" == "The Language of Touch"
+  tap "path-overview"
+  clock settle
+  tap "step-golden-trio"
+  clock settle
+  tap "path-end"
+  clock settle
+  expect tree has "resume"
+  tap "tab-yours"
+  tap "forget"
+  expect state remembered == ""
+  expect state position == ""
+
+test "a held touch keeps the description without a motion or a prompt"
+  at "/atlas/touch-language"
+  expect tree missing "make-mine"
+  tap "tl-pressure-firm"
+  tap "tl-pattern-updown"
+  tap "tl-place-around"
+  tap "tl-pace-still"
+  tap "make-mine"
+  tap "phrase-save"
+  clock data
+  tap "make-mine"
+  tap "phrase-save"
+  clock data
+  expect tree has "write-error"
+  expect tree has "phrase-draft"
+  tap "phrase-cancel"
+  tap "tab-yours"
+  expect text "mine-1" == "Firm pressure, held still around it, never quite on it."
+  tap "erase-open"
+  clock settle
+  tap "erase-confirm"
+  clock data
+  reload
+  tap "tab-yours"
+  expect tree missing "mine-1"
+  expect tree has "notes-empty"
+
+test "the first responsive desire caption leaves the decision with the reader"
+  at "/atlas/responsive-desire"
+  expect text "caption" == "It’s okay to feel no spark. Only continue if you want to. You can stop at any time."
+
+test "the last idea on one path can be in the middle of another"
+  at "/paths/sensation/touch-language"
+  expect tree has "path-end"
+  expect tree missing "path-next"
+  expect state remembered == ""
+  expect state position == ""
+  expect state opened == []

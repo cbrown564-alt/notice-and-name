@@ -1,0 +1,117 @@
+import { expect, test } from 'bun:test';
+import { answer } from '../app.ts';
+import { chapters, concepts, pathways, prompts } from '../content.ts';
+import type { Storage, Store } from '../app.contract.d.ts';
+
+function fixture(initial: string) {
+  const file = { raw: initial, blocked: false, full: false };
+  const fs = {
+    async readFile() {
+      if (file.blocked) throw new Error('unavailable');
+      return new TextEncoder().encode(file.raw).buffer;
+    },
+    async atomicWriteFile(_path: string, bytes: Uint8Array) {
+      if (file.blocked) throw new Error('unavailable');
+      if (file.full) throw new Error('No space');
+      file.raw = new TextDecoder().decode(bytes);
+    },
+  };
+  const storage = { fs } as unknown as Storage;
+  const store = {} as Store;
+  return {
+    file,
+    read: () => answer('loadNotes', [], store, storage),
+    write: (text: string, id = '', topic = '', intent = '') =>
+      answer('writeEntry', [id, 'phrase', 'asking', text, '', topic, intent], store, storage),
+    reflect: (text: string, id: string, topic: string, day: string) =>
+      answer('writeEntry', [id, 'note', 'angling', text, day, topic, ''], store, storage),
+    remove: (id: string) => answer('removeNote', [id], store, storage),
+    erase: () => answer('eraseNotes', [], store, storage),
+  };
+}
+
+const old = { id: '7', conceptId: 'angling', text: 'A small tilt', day: '12 December' };
+const mapped = { ...old, kind: 'note', topic: 'touch', intent: '' };
+
+test('legacy notes are preserved, deleted IDs stay retired and stale edits cannot restore them', async () => {
+  const f = fixture(JSON.stringify([old]));
+  expect(await f.read()).toEqual([mapped]);
+  expect(f.file.raw).toEqual(JSON.stringify([old]));
+  await f.write('A little slower?');
+  await f.remove('8');
+  await f.write('A pause?');
+  expect((await f.write('Stale', '8')).ok).toBe(false);
+  expect(await f.read()).toEqual([
+    { id: '9', kind: 'phrase', conceptId: 'asking', text: 'A pause?', day: '', topic: 'saying', intent: '' },
+    mapped,
+  ]);
+  await f.erase();
+  expect((await f.write('Stale', '9')).ok).toBe(false);
+  expect(await f.read()).toEqual([]);
+});
+
+test('unavailable storage does not become an empty list or a successful erase', async () => {
+  const f = fixture(JSON.stringify([old]));
+  f.file.full = true;
+  await expect(f.write('Draft')).rejects.toThrow('No space');
+  expect(f.file.raw).toBe(JSON.stringify([old]));
+  f.file.full = false;
+  f.file.blocked = true;
+  await expect(f.read()).rejects.toThrow();
+  await expect(f.write('Unsaved')).rejects.toThrow();
+  await expect(f.erase()).rejects.toThrow();
+  f.file.blocked = false;
+  expect(await f.read()).toEqual([mapped]);
+  await f.write('Try again');
+  expect((await f.read()).length).toBe(2);
+});
+
+test('existing phrases stay unlabelled and moving a thought keeps its origin, date and order', async () => {
+  const phrase = { ...old, id: '8', conceptId: 'asking', kind: 'phrase', text: 'Can we pause?' };
+  const initial = JSON.stringify({ next: 9, entries: [phrase, { ...old, kind: 'note' }] });
+  const f = fixture(initial);
+  expect(await f.read()).toEqual([{ ...phrase, topic: 'saying', intent: '' }, mapped]);
+  expect(f.file.raw).toBe(initial);
+  await f.write(phrase.text, '8', 'curve', 'boundary');
+  await f.reflect('Quiet helped.', '7', 'attention', '17 December');
+  expect(await fixture(f.file.raw).read()).toEqual([
+    { ...phrase, topic: 'curve', intent: 'boundary' },
+    { ...mapped, text: 'Quiet helped.', topic: 'attention' },
+  ]);
+  const unchanged = f.file.raw;
+  await expect(f.write('Test', '', 'unknown')).rejects.toThrow();
+  await expect(f.write('Test', '', 'touch', 'invalid')).rejects.toThrow();
+  expect(f.file.raw).toBe(unchanged);
+  await f.erase();
+  expect(JSON.parse(f.file.raw)).toEqual({ next: 1, entries: [] });
+});
+
+test('bad data refuses ordinary writes but allows deliberate erasure', async () => {
+  for (const initial of ['bad json', '[{}]', JSON.stringify([old, old])]) {
+    const f = fixture(initial);
+    await expect(f.write('Try again')).rejects.toThrow();
+    expect(f.file.raw).toBe(initial);
+    await f.erase();
+    expect(await f.read()).toEqual([]);
+  }
+});
+
+test('atlas order, IDs, sources and routes agree', () => {
+  const ids = concepts.map(c => c.id);
+  for (const list of [chapters, concepts, pathways, prompts, concepts.flatMap(c => c.phrases)]) {
+    expect(new Set(list.map(v => v.id)).size).toBe(list.length);
+  }
+  expect(chapters.flatMap(c => c.conceptIds)).toEqual(ids);
+  for (const ch of chapters) expect(concepts.filter(c => c.chapter === ch.id).map(c => c.id)).toEqual(ch.conceptIds);
+  for (const c of concepts) {
+    expect(c.source.trim()).not.toBe('');
+    if (c.stat.value) expect(c.stat.source.trim()).not.toBe('');
+    for (const id of c.related) expect(ids).toContain(id);
+  }
+  for (const p of prompts) expect(ids).toContain(p.conceptId);
+  for (const w of pathways) {
+    expect(w.conceptIds.length).toBeGreaterThan(0);
+    expect(new Set(w.conceptIds).size).toBe(w.conceptIds.length);
+    for (const id of w.conceptIds) expect(ids).toContain(id);
+  }
+});
