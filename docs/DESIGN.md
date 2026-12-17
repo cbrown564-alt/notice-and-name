@@ -11,8 +11,9 @@ So Notice & Name teaches with **instruments**: each concept is a drawing that
 responds to the hand. You peel, hold, tilt, tap, drag, and the idea happens in
 front of you. The words come after, and they are short.
 
-The loop is the product's name: **notice** something true about how pleasure
+Notice & Name is a private companion built on the Atlas. The aim is to **notice** something true about how pleasure
 works, then **name** it, so it can be found again and asked for.
+Personal wording stays free. Exploring a drawing never records a preference.
 
 ## Principles
 
@@ -26,22 +27,22 @@ works, then **name** it, so it can be found again and asked for.
 4. **Calm and adult.** No scores, streaks or confetti. No shame and no pep
    talk. Every pattern shown is a normal one.
 5. **Private by construction.** No account, no network grant, no analytics.
-   The only thing stored is what the person chooses to keep, on the device.
+   Save personal text only on request. Keep it local and make sharing a separate, deliberate action.
 6. **The platform's manners.** Exact draws the platform's own bars, tabs,
    buttons and sheets; the brand lives in the content, not in fighting them.
 
 ## The shape of the app
 
 - **Today**: a welcome the first time, then one prompt a day (something small
-  to notice, tied to a concept) and five paths through the atlas.
+  to notice, tied to a concept) and five paths through the atlas. Readers can choose one path to remember.
 - **Atlas**: six chapters, 26 concepts, each with its own glyph.
 - **A concept's page**: the instrument; then *Notice* (a moment you may
   recognise), *Understand* (the mechanism, with its evidence), *Try*, *Say it*
   (five sentences: for myself, to ask, a boundary, getting curious, to
   reassure; keep or share any of them), *Reflect* (a private note), and *How
   does this land?* (resonates, curious, not for me).
-- **Yours**: the vocabulary those answers build, kept phrases, field notes,
-  and erase-everything.
+- **Yours** opens on the personal map. My language and Journal follow the
+  selected topic. Privacy includes the option to erase everything.
 
 On a wide window the instrument stays beside the words; on a phone it leads.
 
@@ -53,7 +54,7 @@ Each instrument, its gesture, and the one thing it is for.
 
 | Concept | Gesture | What you find out |
 | --- | --- | --- |
-| The Whole Clitoris | Drag down through the skin | The bead you can see is the tip of an organ about nine centimetres long: body, bulbs and legs appear in turn. |
+| The Whole Clitoris | Drag down through the skin | The visible glans is one part of a larger organ. Body, bulbs and legs appear in turn. |
 | Nerve Density | Slide a lens across the skin; change the pressure | A handful of endings fire on the thigh, a blaze on the glans; there, "firm" is simply too much signal. |
 | The Front Wall | Tap each tissue | Clitoris, urethra and front vaginal wall meet in one neighbourhood: what "G-spot" may have been naming. |
 | Reaching Inside | Drag a pressure point inside the canal | Toward the front wall reaches the internal clitoris; deeper is a different place, not a nearer one. |
@@ -77,7 +78,7 @@ three ways, so the same model of arousal is felt from three sides.
 | Concept | Gesture | What you find out |
 | --- | --- | --- |
 | Spontaneous Desire | Tap anywhere in an ordinary day | Wanting can arrive first, out of nowhere. One door, not the standard. |
-| Responsive Desire | Add context to a coal | Arousal lifts first; wanting wakes second. No spark beforehand is not a no. |
+| Responsive Desire | Add context to a coal | Wanting may come later. Only continue if you want to. You can stop at any time. |
 | Brakes & Accelerators | Tap what is true tonight | Brakes count as much as accelerators and are easier to overlook: for many people, lifting one does more than adding stimulation. |
 | Non-concordance | Compare two meters; switch the scatter | Body response and felt arousal are separate signals, and in women barely correlated. Ask; do not infer. |
 
@@ -116,35 +117,117 @@ touch, heat, arousal. `rose` is the body at rest, `sage` is calm and safety,
 instrument's Caption are set in the system serif; everything else is the
 platform's own text. The full rules are in [`INSTRUMENTS.md`](INSTRUMENTS.md).
 
-## Where it is going
+## Future options
 
 The aim is the place a person, and then a couple, goes to understand how
 pleasure works, find out how it works for them, and say it to someone.
 
-- **Free: the atlas.** All concepts and instruments, in the app and on the web.
-- **Paid: the personal layer.** A *personal map* built from what the person does
-  with the instruments (their touch settings, their brakes, the curve they
-  draw), private and on the device; and a *partner mode* in which each person
-  answers alone and only overlaps and curiosities are revealed.
+- **Free.** The Atlas, all its instruments and everything in Yours.
+- **Possible partner mode.** Each person answers alone and decides which
+  overlaps and curiosities to reveal.
 
-In order: run on iOS and restore purchases and app lock; have the content
-reviewed by a named clinician or researcher; build the personal map; publish
-the free web atlas; build partner mode; add life-stage chapters.
+Before public release, complete the review and device checks below.
 
 ## Not carried over, and next
 
-- **Purchases and app lock.** The previous client had a StoreKit unlock and a
-  biometric lock. Exact has recipes for both (`purchases`, `permissions`);
-  neither is wired yet. The atlas stays free; purchases will gate the personal
-  layer when it exists.
+- **Purchases.** The previous client had a StoreKit unlock. The Atlas,
+  personal phrases and field notes stay free.
 - **Voice.** The recorded phrases in `archive/audio` match the original 22
   concepts' sentences and could be played from *Say it*.
-- **Native polish.** The app is developed on Exact's web host and its tests
-  also pass on the native Linux host. iOS and macOS build from the same
-  source but have not been run or had a design pass on device.
+- **Native polish.** Check the iPhone experience with a keyboard open,
+  larger text and VoiceOver. The iOS privacy controls need separate device checks.
 - **Text size.** Body text follows the reader's text size without limit and
   display type follows it to a cap. Labels inside a drawing scale with the
-  drawing instead; what they say is always also in the Caption.
+  drawing and use capped text styles. Repeat essential information outside the drawing.
 - **Wider still.** Candidates with a clear instrument: the pelvic floor,
   aftercare and comedown, pain as information, desire across a long
   relationship, and a couple's mode where two people compare maps.
+
+## Private companion · 17 December 2026
+
+The first visit offers a choice of finding words, exploring anatomy or browsing.
+Build a request in Asking, choose **Make it mine**, then edit or cancel. **Keep
+in Yours** saves the exact wording, separate from the example bookmarks in
+Say it. The Language of Touch offers the same choice after an adjustment.
+Still leaves movement out of the sentence. Readers can revisit the source,
+edit a phrase or remove it. A saved sentence never changes when the drawing
+changes. No account, payment or sharing is involved.
+
+Find Words For A Partner connects Asking to The Language of Touch even
+though Asking comes last in Atlas order. The path list remains available
+throughout. Today offers one optional bookmark for a path and the last
+lesson visited on it. Atlas visits never advance that bookmark. Forgetting
+a path leaves phrases and notes alone.
+
+### Privacy on iPhone and iPad
+
+Cover every screen when the scene becomes inactive, including open editors
+and sheets. With app lock on, require [device authentication](https://developer.apple.com/documentation/localauthentication/lapolicy/deviceownerauthentication)
+at launch, after leaving the app even briefly for the switcher and to turn the lock off. Keep the
+cover up after cancellation. Offer another attempt without deleting entries.
+Someone who knows the device passcode can unlock the app. Start from a
+neutral screen and wait for a fresh privacy check. Mark the privacy and
+notes resources `transient` so Exact cannot show a previous lock status
+or retain a second copy of personal wording in its launch cache.
+
+The lock controls access to the interface. Separately, request
+[complete file protection](https://developer.apple.com/documentation/foundation/fileprotectiontype/complete)
+for the notes directory and Exact's saved choices, including existing files.
+Request [backup exclusion](https://developer.apple.com/documentation/foundation/urlresourcevalues/isexcludedfrombackup)
+on the directories so replacing an entry does not replace that setting.
+Show a warning if the app cannot confirm either setting. Losing the device
+may mean losing the entries. Erasing clears the app's saved content and
+drafts, leaves app lock in place and cannot recall old backups or copies.
+Browser storage has no app lock. Use fictional data during testing.
+
+### The personal map
+
+We chose the map from the [three sketches](prototypes/yours.html) as the
+way into Yours. A reader can remember the subject of a discovery even when
+they forget the exact words or the day. Each Atlas chapter has a place on
+the map, so every drawing has a home. A topic lights up only for a saved
+phrase, note, response or bookmarked example. Browsing and adjusting
+instruments leave no mark.
+
+Choose a topic to see its latest phrase and note together, then open
+**My language** or **Journal** for the rest. **All** clears the topic.
+Readers can also choose topics directly in either list. The selection and
+unfinished edits stay in memory. Reopening starts with the whole map.
+
+In My language, readers can label phrases **Ask**, **Boundary** or
+**Reassure**. Leave existing phrases unlabelled until the reader chooses.
+**Rehearse** lets them hide the words, try saying them and look again.
+Nothing is recorded or sent.
+
+The journal shows notes newest first. A new reflection offers an Atlas
+question for its topic. With no topic selected, new notes start in Attention
+and new phrases in Words. Readers can change either choice before saving or
+later. Moving an entry preserves its date, order and original drawing.
+An entry written directly in Yours links to a suggested drawing in its topic.
+
+### What remains to test with adults
+
+[Open the original A/B comparison](prototypes/asking.html) locally. These
+are disposable sketches with separate, in-memory lists. Reload clears them.
+The app uses A, the bridge. B starts with an example and may help when
+someone is unsure how to start. It may also steer what they choose.
+
+In voluntary sessions with adults, use fictional requests, alternate the
+starting sketch and let people skip any question. Ask them to change one
+detail, explain what the drawing conveys, find their wording and remove it.
+Ask what was saved and what was sent. Record obstacles without collecting
+their wording. Repeat on the real app with the phone keyboard open, then
+try Still. Check the path on return and erasure with an open draft.
+If people stall on A, try B as a shortcut. Revisit any confusion about
+consent or sharing before adding more editors.
+
+### Before release
+
+- Complete the [clinical review](reference/CONTENT_AUDIT.md) and check each
+  caption in isolation. Keep examples distinct from advice and study results.
+- On a physical device, check protection after an upgrade and an atomic save,
+  restore a test backup, and inspect the switcher with a draft and a sheet open.
+  Try biometric refusal, passcode fallback, interruption, lockout and relaunch.
+  Repeat after erasing. Check offline use, VoiceOver, keyboard access,
+  reduced motion, large text and both themes on device.
+- Partner comparison needs its own review of consent, disclosure and withdrawal.

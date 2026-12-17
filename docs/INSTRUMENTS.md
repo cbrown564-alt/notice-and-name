@@ -39,7 +39,11 @@ component Angling
    words what the picture is showing right now. Two sentences at most, warm,
    adult, never clinical for its own sake, never coy. No exclamation marks.
 3. **It is true.** Anatomy is drawn as anatomy (simplified, not cartoonish, not
-   explicit). A number on screen comes from a named study in `content.ts`.
+   explicit). Cite the study and population for measured values in
+   `content.ts`. Label illustrative models. Read each caption alone and
+   check that it never infers consent or preference from a body response.
+   Playing with an instrument must never save a preference. A completed
+   sentence can open an editable draft. Save it only on explicit request.
 4. **It is calm.** Nothing scores, counts streaks or celebrates. Motion is slow
    and soft; something always breathes a little so the stage feels alive.
 5. **It works for everyone.** Light and dark, reduced motion, keyboard, a
@@ -65,7 +69,7 @@ component Angling
 - **Line:** outlines `stroke="ink"` at 1–1.4, `stroke-linecap="round"`, usually
   under 0.6 opacity. Leader lines `ink.faint` at 1. Fills are soft gradients,
   not flat blocks; glows are radial gradients fading to `stop-opacity=0`.
-- **Type in the SVG:** 10.5–12 units, `fill="ink.soft"`. Only short labels;
+- **Type in the SVG:** capped styles such as `min(-exact-caption2, 13px)`, `fill="ink.soft"`. Only short labels;
   sentences belong in the Caption. Sizes in the HTML around it are in `rem`.
 - **Motion:** state changes ease over 300–900 ms. Idle loops run 2–6 s,
   `ease-in-out`, and every `animation` is `still ? "none" : "…"`. Turn
@@ -84,6 +88,11 @@ component Angling
   `let x = e.offsetX / frame(`an-${uid}`).width * 340`. `frame()` takes a
   computed id; `measure()` does not. `pointermove` also fires for a hovering
   mouse, so keep a `down` state. `pan=act(dx, dy)` gives deltas instead.
+- **Rightward drags.** Keep the two wrappers around the instrument in
+  `concept.contract`. On iOS 27, the outer `swiperight` keeps a drag on
+  the drawing from navigating back. The inner `press` keeps the web host
+  from sliding the card itself. Check Spreading on both hosts after
+  changing either wrapper. The slider should move while the card stays put.
 - **Focus and keys.** A focusable stage says `outline="none" border-radius=16`
   and, on the next lines, `:focus-visible` then `box-shadow="0 0 0 2px ember"`:
   Chrome otherwise outlines a focused `svg` on every click. A key handler that
