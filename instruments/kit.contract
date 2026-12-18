@@ -14,7 +14,7 @@ fn ease(t: number): number = clamp01(t) * clamp01(t) * (3 - 2 * clamp01(t))
 fn span(t: number, a: number, b: number): number = clamp01((t - a) / (b - a))
 
 style Display
-  font-family="Notice Quill"
+  font-family="'Notice Quill', ui-serif, 'New York', 'Iowan Old Style', Georgia, serif"
   font-weight=400
 
 style Serif

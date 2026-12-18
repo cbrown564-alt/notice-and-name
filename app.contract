@@ -64,6 +64,8 @@ component App
   mutation erased as shape Reply refreshes notes then afterErase
   state drafts: Draft[] = []
   state saving = ""
+  state savingChapter = ""
+  state savingPhrase = false
   state saved = ""
   state submitted = ""
   state justErased = false
@@ -151,7 +153,12 @@ component App
     if name != nav.tab
       blur()
       haptic("selection")
+      if aInput > 0
+        aEnd()
     nav = select(nav, name)
+  action back
+    justErased = false
+    nav = back(nav)
   action follow(url: string)
     justErased = false
     nav = go(nav, url)
@@ -176,6 +183,8 @@ component App
     if not busy and not unavailable and body.trim() != ""
       blur()
       saving = slot
+      savingChapter = slot == "revision" ? editingTopic : chapterOf(lib, conceptId) != "" ? chapterOf(lib, conceptId) : phrase ? "saying" : "attention"
+      savingPhrase = phrase
       submitted = body
       send noted = writeEntry(id, phrase ? "phrase" : "note", conceptId, body.trim(), day, slot == "revision" ? editingTopic : "", slot == "revision" ? editingIntent : "")
   action afterWrite
@@ -187,8 +196,15 @@ component App
       else if saving == "remove"
         removing = ""
       else if editingId == ""
-        topic = ""
-        selectSection("map")
+        if topic != "" and topic != savingChapter
+          topic = ""
+        if savingPhrase and intent != ""
+          intent = ""
+        if (savingPhrase and section == "journal") or (not savingPhrase and section == "language")
+          selectSection("map")
+        else
+          removing = ""
+          finishPractice()
       if saving.slice(0, 5) == "pace-" and not remaining.map(d => d.slot).includes(saving)
         finishPace()
       saved = saving
@@ -202,6 +218,8 @@ component App
   action updatePlace
     if opened.length > 0
       opened = []
+    if aMode != "" and aInput > 0 and (not isConcept(top(nav).name) or top(nav).params.id != aMode)
+      aEnd()
     let ids = nav.tabs.map(t => t.stack.map(e => `${e.id}`)).flat()
     drafts = drafts.filter(d => ids.includes(d.slot.slice(d.slot.indexOf("-") + 1)))
     if top(nav).name == "lesson" and remembered != "" and top(nav).params.way == remembered
@@ -237,6 +255,8 @@ component App
       nav = open(open(open(nav, "/atlas"), "/"), "/yours")
       drafts = []
       saving = ""
+      savingChapter = ""
+      savingPhrase = false
       saved = ""
       submitted = ""
       replay = false
@@ -266,6 +286,9 @@ component App
                   display="flex" flex-direction="column" background-color="paper"
                   box-sizing="border-box" padding-bottom="calc(64px + env(safe-area-inset-bottom))"
                   header display="flex" align-items="center" gap=8 padding="8px 16px"
+                    if e.name != "today" and e.name != "atlas" and e.name != "yours"
+                      button id="back" press=back testId="nav-back"
+                        text "Back"
                     text (e.name == "pathway" ? "Path" : e.name == "today" ? "Today" : e.name == "atlas" ? "Atlas" : e.name == "yours" ? "Yours" : nameOf(lib, e.params.id))
                       role="heading" aria-level=(isConcept(e.name) ? 2 : 1) flex=1
                   scroll id=`content-${e.id}` flex=1 min-height=0

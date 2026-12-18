@@ -56,6 +56,28 @@ test "the atlas opens a concept"
   clock settle
   expect text "concept-name" == "Angling"
   expect text "hint" == "Drag to tilt the pelvis"
+  tap "nav-back"
+  clock settle
+  expect tree has "atlas-angling"
+
+test "related concepts on a guided path stay on that path and concept notes confirm deletion"
+  at "/paths/foundations/clitoral-structure"
+  expect tree has "path-overview"
+  type "note-draft" "Keep until confirmed."
+  tap "note-save"
+  clock data
+  expect text "note-1" == "Keep until confirmed."
+  tap "note-remove-1"
+  tap "note-keep-1"
+  expect text "note-1" == "Keep until confirmed."
+  tap "note-remove-1"
+  tap "note-confirm-1"
+  clock data
+  expect tree missing "note-1"
+  tap "related-nerve-density"
+  clock settle
+  expect text "concept-name" == "Nerve Density"
+  expect tree has "path-overview"
 
 test "going beneath the skin shows the whole clitoris"
   at "/atlas/clitoral-structure"
@@ -90,6 +112,9 @@ test "steady touch holds a plateau"
   expect state aLevel >= 0.6
   expect state aLevel <= 0.8
   expect text "caption" == "Holding. Not climbing, not fading: a hover you can stay in for as long as it is good."
+  tap "nav-back"
+  clock settle
+  expect state aInput == 0
 
 test "easing back from the edge counts as an approach, and going over releases"
   at "/atlas/edging"

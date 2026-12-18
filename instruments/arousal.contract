@@ -76,6 +76,10 @@ component ArousalCurve
   action keyup(k: string, e: KeyboardEvent)
     if mode != "plateauing"
       aEnd()
+  action leaveStage
+    down = false
+    if mode != "plateauing"
+      aEnd()
   action touch(amount: number)
     aBegin(mode, amount)
   action again
@@ -84,7 +88,7 @@ component ArousalCurve
     column gap=14
       svg id=`ar-${uid}` testId="ar-stage" viewBox="0 0 340 300" width="100%" display="block" touch-action="none" tabindex=0
         role=(mode == "plateauing" ? "slider" : "button") aria-label=(mode == "plateauing" ? "How much touch" : "Press and hold to build arousal")
-        aria-valuetext=line key=keydown keyup=keyup pointerdown=press pointermove=drag pointerup=release
+        aria-valuetext=line key=keydown keyup=keyup blur=leaveStage pointerdown=press pointermove=drag pointerup=release
         outline="none" border-radius=16
         :focus-visible
           box-shadow="0 0 0 2px ember"

@@ -33,6 +33,7 @@ fn conceptName(lib: Library, id: string): string = match first(lib.concepts.filt
 fn conceptChapter(lib: Library, id: string): string = match first(lib.concepts.filter(c => c.id == id)) { case some(c) => c.chapter, case none => "" }
 // The concept after this one in the atlas's order, or "" at the end.
 fn nextId(lib: Library, id: string): string = match lib.concepts.at(lib.concepts.map(c => c.id).indexOf(id) + 1) { case some(c) => c.id, case none => "" }
+fn relatedHref(lib: Library, tab: string, way: string, id: string): string = match first(lib.pathways.filter(w => w.id == way and w.conceptIds.includes(id))) { case some(w) => `/paths/${w.id}/${id}`, case none => `/${tab}/${id}` }
 // A chapter's tone, dark enough to set text in.
 fn toneOf(chapter: string): string = chapter == "map" ? "rose.ink" : chapter == "curve" ? "ember.deep" : chapter == "wanting" ? "honey.deep" : chapter == "attention" ? "dusk.deep" : chapter == "touch" ? "sage.deep" : "ink.soft"
 
@@ -64,6 +65,7 @@ component ConceptPage
     setStatus: action
     toggleKeep: action
     removeNote: action
+  state confirmingNote = ""
   derive editingRequest = c.id == "asking" and drafts.map(d => d.slot).includes(`phrase-${uid}`)
   // On iOS a rightward drag inside the drawing can navigate back. Claim
   // that gesture on the card, leaving the SVG to track the pointer and
@@ -72,6 +74,11 @@ component ConceptPage
     preventDefault()
   action send(body: string)
     share(text=body)
+  action askRemoveNote(id: string)
+    confirmingNote = id
+  action confirmNoteRemoval(id: string)
+    confirmingNote = ""
+    removeNote(id)
   view
     // Stacked on a phone; on a wide window the instrument stays beside the words.
     row flex-wrap="wrap" align-items="flex-start" gap=28 padding="8px 20px 48px" max-width="68rem" width="100%" margin="0 auto" box-sizing="border-box"
@@ -190,9 +197,16 @@ component ConceptPage
               column class=Card gap=6
                 text n.day font-size="0.9375rem" color="ink.soft"
                 text n.text class=Body white-space="pre-wrap" overflow-wrap="break-word" hyphens="none" testId=`note-${n.id}`
-                row
-                  button press=removeNote(n.id) disabled=busy testId=`note-remove-${n.id}`
-                    text "Delete"
+                row gap=16 align-items="center" flex-wrap="wrap"
+                  if confirmingNote == n.id
+                    text "Delete this note?" class=Label
+                    button press=confirmNoteRemoval(n.id) disabled=busy destructive=true min-height=44 testId=`note-confirm-${n.id}`
+                      text "Delete"
+                    button press=askRemoveNote("") disabled=busy min-height=44 testId=`note-keep-${n.id}`
+                      text "Cancel"
+                  else
+                    button press=askRemoveNote(n.id) disabled=busy appearance="none" min-height=44 padding="8px 0" color="ink.soft" font-weight=600 testId=`note-remove-${n.id}`
+                      text "Delete note"
           column gap=10
             text "How does this land?" class=Label
             row gap=8 flex-wrap="wrap" role="group" aria-label="How does this land?"
@@ -203,7 +217,7 @@ component ConceptPage
             column gap=10
               text "Related" class=Label
               for r in c.related key=r
-                link href=`/${tab}/${r}` testId=`related-${r}` class=GlyphLink -exact-press-scale=(still ? 1 : 0.98)
+                link href=relatedHref(lib, tab, way, r) testId=`related-${r}` class=GlyphLink -exact-press-scale=(still ? 1 : 0.98)
                   Glyph(id=r, chapter=conceptChapter(lib, r))
                   text conceptName(lib, r) class=Serif font-size="min(-exact-body, 30px)" font-weight=600 flex=1 min-width=0
                   Chevron()
