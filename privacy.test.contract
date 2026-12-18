@@ -54,3 +54,19 @@ test "saved entries offer a confirmed export dialog before erasure hides it"
   clock data
   expect tree missing "export-open"
   expect tree missing "export-copied"
+
+test "changing a response after relaunch preserves the previously kept phrase"
+  at "/atlas/angling"
+  tap "keep-angling-partner-request"
+  tap "status-curious"
+  clock data
+  reload
+  tap "tab-yours"
+  tap "word-angling"
+  clock settle
+  tap "status-resonates"
+  clock data
+  reload
+  tap "tab-yours"
+  expect tree has "word-angling"
+  expect tree has "kept-angling-partner-request"
