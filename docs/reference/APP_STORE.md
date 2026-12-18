@@ -1,186 +1,78 @@
-# Notice & Name — App Store listing packet
+# Notice & Name — App Store draft
 
-Paste-ready metadata for App Store Connect. Soft Intimate voice. Phase D draft only — no fake screenshots, no video production.
+Internal draft for the current Exact app, 18 December 2026. The previous
+SwiftUI listing and its audio describe a paid unlock and 22 concepts.
+Keep those materials in the project history. This build includes all 26
+concepts and Yours without a purchase. Future pricing remains undecided.
 
-**Status:** In-repo draft for Conor taste pass. Capture real 6.7" screenshots on device. Support URL, privacy URL, and Connect IAP remain Conor-owned.
+## Listing
 
-**Limits:** Counts are Unicode characters (Swift `count` / Python `len`). Cut before shipping if any field overruns.
-
----
-
-## 1. Identity
-
-| Field | Value | Count |
-| --- | --- | --- |
-| **Name** | Notice & Name | **13 / 30** |
-| **Subtitle** | Notice what you like, name it. | **30 / 30** |
-| **Bundle ID** | `com.noticeandname.app` | — |
-| **Spoken** | Notice and Name | — |
-
----
-
-## 2. Promotional text
-
-≤170 characters. Soft Intimate. No hype.
-
-```
-A private place to notice what you like, and find words for it. Everything stays on your phone. No account. No feed. Start free. Unlock once when you're ready.
-```
-
-**159 / 170**
-
----
-
-## 3. Description
-
-≤4000 characters. Paste as-is.
-
-```
-Notice & Name is a private place to notice what you like, and find words for it.
-
-Short concepts. Clear language. Phrases you can actually say — when you're ready.
-
-The loop is simple.
-
-Notice. Name. Reflect. Keep.
-
-Start free with a few concepts and a mind-body research explainer. When it fits, unlock the full library once. No subscription.
-
-Everything stays on your phone. No account. No feed. No one watching. You can lock the app, export your notes, or delete everything.
-
-This is not a course. Not therapy. Not a clinic. Not a feed. Just a calm adult instrument for a private vocabulary of pleasure — twenty-two concepts you can return to at your own pace.
-```
-
-**663 / 4000**
-
----
-
-## 4. Keywords
-
-Comma-separated. No competitor names. No app name (Apple already indexes it).
-
-```
-pleasure,intimacy,vocabulary,desire,sexual education,body,partner,private,adult learning,words
-```
-
-**94 / 100**
-
----
-
-## 5. What’s New (1.0)
-
-```
-1.0 — Notice what you like. Name it. A private vocabulary for pleasure, on your phone. No account. No feed.
-```
-
-**107 / 4000**
-
----
-
-## 6. Screenshot sequence (6.7" iPhone primary)
-
-Capture list for Conor on device. **Do not** invent or generate fake screenshot images.
-
-Apple product-page caption guidance used here: **≤45 characters** (App Preview / screenshot caption discipline). Keep Soft Intimate; no hype chips on the glass.
-
-| # | In-app surface | How to get there | Caption (paste under frame) | Count | VO take |
-| --- | --- | --- | --- | --- | --- |
-| 1 | **Today** | Fresh install or post-onboarding Today tab; calm home, free concepts visible | Notice what you like. | **21 / 45** | `preview-a-core` (open) |
-| 2 | **Concept · See** | Open free concept **Angling** → See page (diagram / illustration dominant) | See the idea clearly. | **21 / 45** | `preview-c-loop` |
-| 3 | **Concept · Name** | Same concept → Name page (the word + short definition) | Words you might say. | **20 / 45** | `preview-a-core` (middle) |
-| 4 | **Concept · Keep** | Same concept → Keep (partner-safe phrase cards) | Phrases you can keep. | **21 / 45** | `preview-b-privacy` |
-| 5 | **Settings · Privacy** | Settings → Privacy card: App lock on; Export / Delete visible without scrolling past Library if possible | Lock. Export. Delete. | **21 / 45** | `preview-f-trailer` (privacy beat) |
-| 6 | **Unlock sheet** | Settings → Unlock, or open a gated concept → sheet **Open the full vocabulary** | Start free. Unlock once. | **24 / 45** | `preview-a-core` (close) / `preview-e-soft-close` |
-
-**Capture notes**
-
-- Primary size: **6.7" iPhone** (required). Secondary sizes later if Connect asks.
-- Prefer free-preview surfaces for shots 1–4 so Review can match the listing without IAP.
-- Shot 6: quiet unlock sheet — not a shouty paywall. Price may show placeholder until Connect IAP exists; capture after Conor creates `com.noticeandname.app.fullunlock` if the sheet looks empty in sandbox.
-- Optional alternate for shot 2: **Responsive Desire** See page if Angling media is mid-taste.
-- Frame count: **6**. Do not add stats, badge stickers, or competitor callouts in the chrome.
-
----
-
-## 7. App Preview video
-
-No video in this slice. When Conor cuts a preview:
-
-| Choice | File | Use when |
-| --- | --- | --- |
-| **Primary** | `assets/audio/app-store/preview-a-core.mp3` | Standard short preview (~15–30s). Matches subtitle + privacy + start-free / unlock-once. |
-| **Alternate** | `assets/audio/app-store/preview-f-trailer.mp3` | Longer cut that needs lock / export / delete and “no subscription treadmill.” |
-
-Scripts: `assets/audio/app-store/SCRIPTS.json` (`preview-a-core`, `preview-f-trailer`). Alts (`preview-a-core-alt`, paced takes) are backups only.
-
-Lay VO under device captures from §6. Do not regenerate audio in this slice.
-
----
-
-## 8. App Review notes
-
-Paste into App Review Information → Notes.
-
-```
-Age rating intent: 17+ educational sexual health / intimacy vocabulary. No user-generated content. No social feed. No tracking.
-
-Local-only: no account, no login, no cloud sync. Reflections and kept phrases stay on device. App lock, JSON export, and delete-all are in Settings.
-
-Free preview (no purchase required):
-• Concepts: Responsive Desire, Angling, Non-concordance
-• Research explainer: mind-body
-Open any of those from Today / Vocabulary / Explore. Full concept pages (Notice → Name → See → Understand → Reflect → Keep) are available without unlocking.
-
-Gated content: other concepts show a quiet unlock sheet (“Open the full vocabulary”). One-time non-consumable unlock.
-Product ID: com.noticeandname.app.fullunlock
-(Conor creates this IAP in App Store Connect before submit — client is already wired.)
-
-Restore: Settings → Restore Purchases (also on the unlock sheet).
-
-No demo account — there is no account system.
-
-Support URL: Conor — paste when live.
-Privacy Policy URL: Conor — paste when live.
-```
-
----
-
-## 9. Privacy Nutrition (intent)
-
-Matches `ios/AppHost/PrivacyInfo.xcprivacy`:
-
-| Manifest key | Value |
+| Field | Draft |
 | --- | --- |
-| `NSPrivacyTracking` | `false` |
-| `NSPrivacyTrackingDomains` | empty |
-| `NSPrivacyCollectedDataTypes` | empty |
-| `NSPrivacyAccessedAPITypes` | empty |
+| Name | Notice & Name |
+| Subtitle | Notice what you like, name it. |
+| Bundle ID | `com.noticeandname.app` |
+| Keywords | pleasure,intimacy,vocabulary,desire,sexual education,body,partner,private,adult learning,words |
 
-**App Store privacy answers (intent)**
+### Promotional text
 
-- **Data Not Collected** — app does not collect data from the device for the developer.
-- **Tracking:** No.
-- **Purchases:** via Apple (StoreKit). No third-party analytics, ads, or account backend in the shipping client.
-- Do not invent collected data types in Connect; if Connect’s questionnaire needs a purchases-related disclosure for Apple-handled IAP, answer only what Apple’s form requires — do not claim we collect payment details.
+Explore pleasure through drawings you can touch. Find words for a request or a boundary and practise saying them in private.
 
----
+### Description
 
-## 10. Still Conor
+Notice & Name is a private place for adults to explore pleasure and put what they like into words.
 
-| Item | Owner |
-| --- | --- |
-| Support email (listing + Review) | Conor |
-| Privacy policy URL (live page) | Conor |
-| App Store Connect IAP `com.noticeandname.app.fullunlock` (£15 GBP non-consumable) | Conor |
-| Real 6.7" screenshots + optional other sizes | Conor |
-| Taste pass on this copy | Conor |
-| App Preview video edit (VO already in repo) | Conor |
-| TestFlight / submit | Conor (later — not this slice) |
+Move a slider, change the pace or follow a drawing. The Atlas brings together 26 ideas about anatomy, arousal, desire, attention, touch and communication. Explore in any order or follow one of five guided paths.
 
----
+Want to ask for something? Choose an opening, say what you’d like and invite a reply. Change the words until they sound like you. Keep a phrase in My language to rehearse later, or write a reflection in your Journal.
 
-## Voice references (do not invent a louder register)
+You don’t need an account. Your entries are stored on this device. You can turn on app lock in Yours. If you delete the app or lose your device, you may lose your entries.
 
-Onboarding (approved): *This is Notice and Name. A private place to notice what you like, and find words for it. Everything stays on your phone. No account. No feed. No one watching.* · *Notice. Name. Reflect. Keep.*
+## Screenshots to capture
 
-App Store VO (`preview-a-core`): *Notice what you like. Name it. Notice and Name is a private vocabulary for pleasure — short concepts, clear words, and phrases you can actually say. Everything stays on your phone. No account. No feed. Start free. Unlock once when you're ready.*
+Use the actual release build with fictional examples. Capture Pace on the
+first visit, Asking with a complete request, the Atlas, a drawing
+with its explanatory caption, and My language in rehearsal. Check the
+captions separately with the clinical reviewer. Leave out the old unlock
+screen and recorded preview.
+
+## Review notes for the current build
+
+No login or purchase is required. On first launch choose Go to Today,
+then Build a request.
+Choose one phrase in each of the three groups. Tap Make it mine, edit the
+example and choose Keep in Yours. Open Yours → My language to rehearse or
+remove it. Saving a request sends nothing. Share on a lesson opens the
+system sharing options for the selected example.
+
+Yours → Privacy includes optional device authentication and Erase everything.
+Erasure leaves app lock enabled if it was on. Copies shared earlier and
+existing backups are outside the app’s control.
+
+## Privacy and support drafts
+
+- [Privacy notice](../release/privacy.html) and [support](../release/support.html)
+  share [style.css](../release/style.css). Publish the three files together
+  only after approval. Replace draft labels and check both public links.
+- Support contact is Conor Brown, [cbrown564@gmail.com](mailto:cbrown564@gmail.com).
+  Support email goes to an external inbox. The app has no support upload.
+- Provisional App Privacy answer is “Data Not Collected” for the native app.
+  Confirm against [Apple’s disclosure guidance](https://developer.apple.com/app-store/app-privacy-details/),
+  the actual distribution build, its dependencies and any support or hosting
+  changes. Review handling of voluntary support messages separately.
+- The installed simulator bundle includes a Face ID purpose and a privacy
+  manifest listing active keyboards, file timestamps, system boot time and
+  user defaults. Review each declared reason against the signed archive.
+  Manifest inspection alone cannot establish what leaves the device.
+- In the age questionnaire disclose the adult sexual education subject,
+  anatomical diagrams, interactive demonstrations and written examples.
+  Check the resulting regional ratings before making the listing public.
+
+## Before submission
+
+- Complete the [clinical and physical device checks](../DESIGN.md#before-release).
+- Inspect the signed build, privacy manifest and actual data flows before
+  completing privacy disclosures. The app currently requests local file access
+  and device authentication. It has no account, analytics or network grant.
+- Conor to confirm live privacy and support URLs, listing
+  copy, age rating, pricing and screenshots before distribution.

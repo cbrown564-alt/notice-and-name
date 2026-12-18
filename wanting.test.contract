@@ -61,6 +61,7 @@ test "the gap measures a bar against heterosexual women" on web
   tap "gap-bar-lesbian"
   clock settle
   expect text "gap-diff" == "+21 points"
+  expect text "caption" == "In this US survey, 86% of lesbian women and 65% of heterosexual women reported usually or always reaching orgasm. The survey cannot tell us why."
   tap "gap-bar-het-men"
   clock settle
   expect text "gap-diff" == "+30 points"
@@ -70,13 +71,16 @@ test "the gap measures a bar against heterosexual women" on web
   tap "gap-pick-lesbian"
   clock settle
   expect text "gap-diff" == "+21 points"
+  expect text "caption" == "In this US survey, 86% of lesbian women and 65% of heterosexual women reported usually or always reaching orgasm. The survey cannot tell us why."
   tap "gap-clear"
   expect tree missing "gap-diff"
 
 test "three parts make a request a partner can act on"
   at "/atlas/asking"
   expect text "ask-read" == "unsaid"
+  expect tree missing "ask-spec-0"
   tap "ask-open-0"
+  expect tree missing "ask-invite-0"
   tap "ask-spec-0"
   clock settle
   expect text "ask-read" == "taking shape"
@@ -91,9 +95,13 @@ test "three parts make a request a partner can act on"
   clock settle
   expect tree has "ask-spec-1"
   expect text "ask-read" == "taking shape"
+  tap "ask-spec-1"
+  expect tree has "make-mine"
+  expect tree has "ask-invite-0"
 
 test "the gap: a Chip measures lesbian women against heterosexual women"
   at "/atlas/the-gap"
   tap "gap-pick-lesbian"
   clock settle
   expect text "gap-diff" == "+21 points"
+  expect text "caption" == "In this US survey, 86% of lesbian women and 65% of heterosexual women reported usually or always reaching orgasm. The survey cannot tell us why."

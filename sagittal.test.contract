@@ -40,11 +40,11 @@ test "the front wall: three tissues make one neighbourhood"
   clock settle
   expect text "caption" == "Not a button: a neighbourhood. Clitoris, urethra and front wall respond together, which may be what G-spot has been naming."
 
-test "pairing: inside and outside reach one organ from both ends"
+test "pairing: compare locations without predicting a response"
   at "/atlas/pairing"
   tap "pa-inside"
   clock settle
-  expect text "caption" == "Inside only: pressure reaches the inner part of the clitoris through the wall. For about 18 in 100 women, this alone is enough for orgasm."
+  expect text "caption" == "Inside only. The drawing shows pressure against the front wall. Switch on outside touch to compare."
   tap "pa-outside"
   clock settle
-  expect text "caption" == "One organ, reached from both ends. Together they add up to more than either alone."
+  expect text "caption" == "Both kinds of touch are on. Some people like the combination. Others prefer one or neither."

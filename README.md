@@ -97,11 +97,53 @@ with `rustup target add aarch64-apple-ios --toolchain 1.97.0`. With a matching
 development profile and a paired, unlocked phone in Developer Mode, run
 `bun exact.mjs ios --device --phone "<device name>" --run`.
 
-The personal map, My language and Journal have been exercised in Chrome.
-The earlier companion ran on an iPhone 17 simulator with Xcode 27.3 and
-iOS 27.3. The signed build before app lock and the personal map installed
-and launched on an iPhone 15 Pro Max running iOS 27.2.1.
-The previous version passed the Linux suite.
+## Testing the first visit
+
+For browser sessions run `bun run build` followed by `bun run start`.
+Use the local address printed by the server. Rebuild after edits. This
+serves a fixed test build with a [WebKit storage workaround](tools/webkit-storage.mjs)
+for the pinned Exact runtime. In WebKit the development server can report
+“Can’t read your saved entries” even on first use. The build wraps native
+promises so Exact can handle a missing notes file. It stops if the expected
+runtime code changes. When updating Exact, retest the first save, reload
+and removal in a fresh WebKit profile before retiring the workaround.
+
+Use a fresh profile and fictional wording. Try **Slow** and **To ask**.
+Select **Go to Today** and then **Build a request**.
+Choose an opening, a specific change and an invitation. Change the middle
+part and check that the other two survive. Tap **Make it mine**. With the
+phone keyboard open, edit the phrase, cancel and try again. Choose **Keep in
+Yours**. Find the sentence in **Yours → My language** and rehearse it.
+Reload and remove it. Reload again to confirm it is gone.
+Return to Today and check both destinations. **Build a request**
+opens Asking directly. **Guided paths → Find words for a partner** opens the
+seven ideas starting with The Orgasm Gap.
+
+For Phase 2, use the [reader session guide](docs/DESIGN.md#what-remains-to-test-with-adults)
+and [local worksheet](docs/prototypes/sessions.html). Keep the walkthrough
+above for technical checks so readers can try the app without hints.
+
+Before the latest editor and caption changes, all 43 iOS scenarios passed on the iPhone 17 simulator after rerunning
+the attention tests interrupted by another app. Three further scenarios
+run only on the web. The simulator used a previously installed Exact
+development host with the current view plan. With the keyboard open, both
+the Asking and Yours editors kept their actions in view. Cancelling, saving, reopening,
+rehearsing and removing a fictional request worked.
+On narrow screens the editor now hides the following lesson until Save or
+Cancel. On the iPhone 17 simulator the keyboard left both actions visible
+and covered the bottom tabs. The affected simulator scenarios passed in
+the installed host. The [release checklist](docs/DESIGN.md#before-release)
+separates these results from fresh builds and physical device checks.
+
+The earlier companion at `17adb3c` passed 42 simulator scenarios on iPhone 17
+and launched after an in-place update on a physical iPhone. Its automated
+scroll benchmark timed out. A manual scroll and tab change worked. That run
+predates the glyphs, Notice Quill and the revised first visit. See the
+[device checklist](docs/DESIGN.md#before-release) and
+[listing draft](docs/reference/APP_STORE.md) before release.
+
+## Local setup notes
+
 If macOS selects the standalone command-line tools, set
 `export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer` in your
 shell. With Homebrew rustup, include `/opt/homebrew/opt/rustup/bin` in PATH if

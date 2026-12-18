@@ -1,6 +1,6 @@
 // A concept's page: its instrument first, then the words around it.
 use Writer from "./writing.contract"
-use Concept, Library, Note from "./shapes.contract"
+use Concept, Library, Note, Draft from "./shapes.contract"
 use Chevron, Display, Serif, Label, Crowd, Chip from "./instruments/kit.contract"
 use ShareMark, KeepMark, MarkButton from "./instruments/marks.contract"
 use Glyph, GlyphLink from "./instruments/glyphs.contract"
@@ -51,6 +51,7 @@ component ConceptPage
     still: bool
     wide: bool
     busy: bool
+    drafts: Draft[]
   props
     c: Concept
     lib: Library
@@ -63,6 +64,7 @@ component ConceptPage
     setStatus: action
     toggleKeep: action
     removeNote: action
+  derive editingRequest = c.id == "asking" and drafts.map(d => d.slot).includes(`phrase-${uid}`)
   // On iOS a rightward drag inside the drawing can navigate back. Claim
   // that gesture on the card, leaving the SVG to track the pointer and
   // the screen edge available for Back. Keep the card itself stationary.
@@ -74,10 +76,11 @@ component ConceptPage
     // Stacked on a phone; on a wide window the instrument stays beside the words.
     row flex-wrap="wrap" align-items="flex-start" gap=28 padding="8px 20px 48px" max-width="68rem" width="100%" margin="0 auto" box-sizing="border-box"
       column gap=10 flex="1 1 340px" min-width=0 max-width="30rem" margin="0 auto" position=(wide ? "sticky" : "static") top=8
-        for w in lib.pathways.filter(x => x.id == way) key=w.id
-          link href=`/paths/${way}` testId="path-overview" min-height=44 box-sizing="border-box" padding="13px 0" color="ember.deep" text-align="center" font-size="0.9375rem"
-            text `See path · ${w.name}`
-        text c.hint class=Label text-align="center" testId="hint"
+        if not editingRequest
+          for w in lib.pathways.filter(x => x.id == way) key=w.id
+            link href=`/paths/${way}` testId="path-overview" min-height=44 box-sizing="border-box" padding="13px 0" color="ember.deep" text-align="center" font-size="0.9375rem"
+              text `See path · ${w.name}`
+          text c.hint class=Label text-align="center" testId="hint"
         column swiperight=keepDrag touch-action="auto"
           // A press inside a swipe region keeps the web host from sliding
           // the card. The drawing and its controls own focus and activation.
@@ -109,7 +112,7 @@ component ConceptPage
             else if c.id == "the-gap"
               TheGap(uid=uid)
             else if c.id == "asking"
-              Asking(uid=uid)
+              Asking(uid=uid, editing=editingRequest)
             else if c.id == "spreading"
               Spreading(uid=uid)
             else if c.id == "spectatoring"
@@ -132,79 +135,81 @@ component ConceptPage
               TouchLanguage(uid=uid)
             else
               text `instrument: ${c.id}` color="ink.soft" text-align="center" padding=40
-        for w in lib.pathways.filter(x => x.id == way) key=w.id
-          column gap=10 padding="10px 4px"
-            if w.conceptIds.indexOf(c.id) == w.conceptIds.length - 1
-              link href="/" testId="path-end" color="ember.deep"
-                text "Return to Today"
-            else
-              for id in w.conceptIds.slice(w.conceptIds.indexOf(c.id) + 1, w.conceptIds.indexOf(c.id) + 2) key=id
-                link href=`/paths/${way}/${id}` testId="path-next" display="flex" align-items="center" gap=8 text-decoration="none" color="ember.deep"
-                  text `Next · ${conceptName(lib, id)}` flex=1 min-width=0 font-weight=600
-                  Chevron()
-      column gap=28 flex="1 1 340px" min-width=0 max-width="42rem" margin="0 auto"
-        column gap=8
-          text c.name role="heading" aria-level=1 class=Display font-size="min(-exact-large-title, 46px)" line-height=1.15 testId="concept-name"
-          text c.definition class=Body color="ink.soft"
-        column gap=8
-          text "Notice" class=Label
-          text c.notice class=Serif font-size="min(-exact-title3, 34px)" line-height=1.4 font-style="italic"
-        column gap=8
-          text "Understand" class=Label
-          text c.understand class=Body
-          if c.stat.value != ""
-            column class=Card gap=10 margin-top=8
-              row align-items="baseline" gap=12 flex-wrap="wrap"
-                text c.stat.value class=Serif font-size="min(-exact-large-title, 46px)" font-weight=600 color=toneOf(c.chapter) flex-shrink=0
-                text c.stat.label font-size="0.9375rem" line-height=1.4 color="ink" flex="1 1 11rem" min-width=0
-              if c.stat.percent > 0
-                Crowd(percent=c.stat.percent, tone=toneOf(c.chapter), still=still)
-              text c.stat.source font-size="0.9375rem" color="ink.soft"
-          text c.source font-size="0.9375rem" color="ink.soft"
-        column gap=8
-          text "Try" class=Label
-          text c.tryIt class=Body
-        column gap=10
-          text "Say it" class=Label
-          text "Examples to borrow. Share opens your device’s sharing options for that example." color="ink.soft" font-size="0.9375rem"
-          for p in c.phrases key=p.id
-            column class=Card gap=8
-              text p.label font-size="0.9375rem" font-weight=600 color="ink.soft"
-              text p.body class=Serif font-size="min(-exact-body, 30px)" line-height=1.4 testId=`phrase-${p.id}`
-              row gap=8 justify-content="flex-end"
-                button class=MarkButton press=send(p.body) aria-label="Share this phrase" testId=`share-${p.id}`
-                  ShareMark()
-                button class=MarkButton press=toggleKeep(p.id) aria-label=(kept.includes(p.id) ? "Remove from kept phrases" : "Keep this phrase")
-                  aria-pressed=kept.includes(p.id) testId=`keep-${p.id}`
-                  KeepMark(on=kept.includes(p.id))
-        column gap=10
-          text "Reflect" class=Label
-          text c.reflect class=Serif font-size="min(-exact-title3, 34px)" line-height=1.4
-          Writer(slot=`note-${uid}`, conceptId=c.id, initial="", phrase=false)
-          for n in notes key=n.id
-            column class=Card gap=6
-              text n.day font-size="0.9375rem" color="ink.soft"
-              text n.text class=Body white-space="pre-wrap" overflow-wrap="break-word" hyphens="none" testId=`note-${n.id}`
-              row
-                button press=removeNote(n.id) disabled=busy testId=`note-remove-${n.id}`
-                  text "Delete"
-        column gap=10
-          text "How does this land?" class=Label
-          row gap=8 flex-wrap="wrap" role="group" aria-label="How does this land?"
-            Chip(label="Resonates", on=(status == "resonates"), tone="ember", press=setStatus(c.id, "resonates"), tid="status-resonates")
-            Chip(label="Curious", on=(status == "curious"), tone="honey", press=setStatus(c.id, "curious"), tid="status-curious")
-            Chip(label="Not for me", on=(status == "passed"), tone="ink.soft", press=setStatus(c.id, "passed"), tid="status-passed")
-        if c.related.length > 0
+        if not editingRequest
+          for w in lib.pathways.filter(x => x.id == way) key=w.id
+            column gap=10 padding="10px 4px"
+              if w.conceptIds.indexOf(c.id) == w.conceptIds.length - 1
+                link href="/" testId="path-end" color="ember.deep"
+                  text "Return to Today"
+              else
+                for id in w.conceptIds.slice(w.conceptIds.indexOf(c.id) + 1, w.conceptIds.indexOf(c.id) + 2) key=id
+                  link href=`/paths/${way}/${id}` testId="path-next" display="flex" align-items="center" gap=8 text-decoration="none" color="ember.deep"
+                    text `Next · ${conceptName(lib, id)}` flex=1 min-width=0 font-weight=600
+                    Chevron()
+      if wide or not editingRequest
+        column gap=28 flex="1 1 340px" min-width=0 max-width="42rem" margin="0 auto"
+          column gap=8
+            text c.name role="heading" aria-level=1 class=Display font-size="min(-exact-large-title, 46px)" line-height=1.15 testId="concept-name"
+            text c.definition class=Body color="ink.soft"
+          column gap=8
+            text "Notice" class=Label
+            text c.notice class=Serif font-size="min(-exact-title3, 34px)" line-height=1.4 font-style="italic"
+          column gap=8
+            text "Understand" class=Label
+            text c.understand class=Body
+            if c.stat.value != ""
+              column class=Card gap=10 margin-top=8
+                row align-items="baseline" gap=12 flex-wrap="wrap"
+                  text c.stat.value class=Serif font-size="min(-exact-large-title, 46px)" font-weight=600 color=toneOf(c.chapter) flex-shrink=0
+                  text c.stat.label font-size="0.9375rem" line-height=1.4 color="ink" flex="1 1 11rem" min-width=0
+                if c.stat.percent > 0
+                  Crowd(percent=c.stat.percent, tone=toneOf(c.chapter), still=still)
+                text c.stat.source font-size="0.9375rem" color="ink.soft"
+            text c.source font-size="0.9375rem" color="ink.soft"
+          column gap=8
+            text "Try" class=Label
+            text c.tryIt class=Body
           column gap=10
-            text "Related" class=Label
-            for r in c.related key=r
-              link href=`/${tab}/${r}` testId=`related-${r}` class=GlyphLink -exact-press-scale=(still ? 1 : 0.98)
-                Glyph(id=r, chapter=conceptChapter(lib, r))
-                text conceptName(lib, r) class=Serif font-size="min(-exact-body, 30px)" font-weight=600 flex=1 min-width=0
-                Chevron()
-        if way == "" and nextId(lib, c.id) != ""
-          link href=`/${tab}/${nextId(lib, c.id)}` testId="next-concept" display="flex" align-items="center" gap=14 padding="14px 4px" text-decoration="none" color="ink"
-            column flex=1 min-width=0 gap=2
-              text "Next in the atlas" class=Label
-              text conceptName(lib, nextId(lib, c.id)) class=Serif font-size="min(-exact-title3, 34px)" font-weight=600
-            Chevron()
+            text "Say it" class=Label
+            text "Examples to borrow. Share opens your device’s sharing options for that example." color="ink.soft" font-size="0.9375rem"
+            for p in c.phrases key=p.id
+              column class=Card gap=8
+                text p.label font-size="0.9375rem" font-weight=600 color="ink.soft"
+                text p.body class=Serif font-size="min(-exact-body, 30px)" line-height=1.4 testId=`phrase-${p.id}`
+                row gap=8 justify-content="flex-end"
+                  button class=MarkButton press=send(p.body) aria-label="Share this phrase" testId=`share-${p.id}`
+                    ShareMark()
+                  button class=MarkButton press=toggleKeep(p.id) aria-label=(kept.includes(p.id) ? "Remove from kept phrases" : "Keep this phrase")
+                    aria-pressed=kept.includes(p.id) testId=`keep-${p.id}`
+                    KeepMark(on=kept.includes(p.id))
+          column gap=10
+            text "Reflect" class=Label
+            text c.reflect class=Serif font-size="min(-exact-title3, 34px)" line-height=1.4
+            Writer(slot=`note-${uid}`, conceptId=c.id, initial="", phrase=false)
+            for n in notes key=n.id
+              column class=Card gap=6
+                text n.day font-size="0.9375rem" color="ink.soft"
+                text n.text class=Body white-space="pre-wrap" overflow-wrap="break-word" hyphens="none" testId=`note-${n.id}`
+                row
+                  button press=removeNote(n.id) disabled=busy testId=`note-remove-${n.id}`
+                    text "Delete"
+          column gap=10
+            text "How does this land?" class=Label
+            row gap=8 flex-wrap="wrap" role="group" aria-label="How does this land?"
+              Chip(label="Resonates", on=(status == "resonates"), tone="ember", press=setStatus(c.id, "resonates"), tid="status-resonates")
+              Chip(label="Curious", on=(status == "curious"), tone="honey", press=setStatus(c.id, "curious"), tid="status-curious")
+              Chip(label="Not for me", on=(status == "passed"), tone="ink.soft", press=setStatus(c.id, "passed"), tid="status-passed")
+          if c.related.length > 0
+            column gap=10
+              text "Related" class=Label
+              for r in c.related key=r
+                link href=`/${tab}/${r}` testId=`related-${r}` class=GlyphLink -exact-press-scale=(still ? 1 : 0.98)
+                  Glyph(id=r, chapter=conceptChapter(lib, r))
+                  text conceptName(lib, r) class=Serif font-size="min(-exact-body, 30px)" font-weight=600 flex=1 min-width=0
+                  Chevron()
+          if way == "" and nextId(lib, c.id) != ""
+            link href=`/${tab}/${nextId(lib, c.id)}` testId="next-concept" display="flex" align-items="center" gap=14 padding="14px 4px" text-decoration="none" color="ink"
+              column flex=1 min-width=0 gap=2
+                text "Next in the atlas" class=Label
+                text conceptName(lib, nextId(lib, c.id)) class=Serif font-weight=600 font-size="min(-exact-title3, 34px)"
+              Chevron()

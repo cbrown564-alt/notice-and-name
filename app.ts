@@ -66,6 +66,8 @@ const sources: Sources = {
       if (!entry) return { ok: false, error: 'This entry was removed. Cancel to close the editor.' };
       Object.assign(entry, { text, ...group });
     } else {
+      // Never write a counter that the next load would reject.
+      if (!Number.isSafeInteger(book.next + 1)) throw new Error('Invalid next id');
       book.entries.unshift({ id: String(book.next++), kind, conceptId, text, day, ...group });
     }
     return save(storage, book);

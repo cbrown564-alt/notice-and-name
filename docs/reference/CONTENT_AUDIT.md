@@ -7,6 +7,51 @@ substitute for it. A second pass the same day re-read the primary abstracts and
 applied the corrections listed under "Status" below; the table in section 1
 still describes the text as it stood before them.
 
+## Independent review brief · 18 December 2026
+
+**Status** · Prepared for Conor Brown. No reviewer has been appointed and
+no clinical approval is implied. Please quote for a review of the adult
+education app by a clinician familiar with sexual health and a sexual-health
+educator. One person may cover both roles if qualified. Please describe
+your relevant experience, conflicts, proposed fee, timing and availability
+to check corrections before work begins.
+
+Run `bun tools/review.ts > .exact/clinical-review.html` from the project root
+after creating `.exact` if needed. Supply the resulting standalone review copy
+and the matching app build. Record the build identifier with your findings.
+Use fictional examples. Do not collect personal experiences or saved entries.
+
+1. Read Pace and all 26 lessons, including the examples, prompts, sources and
+   caption alternatives. Read each caption on its own, then try the drawing
+   and compare its movement and spoken description with the text. The copy
+   lists fragments separately. Check complete sentences in the app.
+2. Prioritise consent and willingness across every Responsive Desire state,
+   the distinction between arousal and consent, pain and stopping, anatomical
+   variation, and when to seek care. Flag any suggestion that a particular
+   sensation, duration or outcome is required. Check the warm-up illustration,
+   nerve dots, pelvic drawings and pulsing interval especially closely.
+3. For quantitative claims, check the population, question, denominator,
+   uncertainty, funding and scope against the original source. Flag missing
+   qualifications, inaccurate diagrams, and causal claims from surveys.
+4. Return a dated table with reviewer and discipline, lesson and state,
+   exact wording or visual, decision (keep, revise or hold), reason, primary
+   reference and suggested correction. Distinguish release blockers from
+   optional improvements. Recheck corrected states and identify unresolved
+   concerns in writing. Keep this record separate from reader testing.
+
+### Editorial changes awaiting review
+
+- [Frederick et al.](https://pubmed.ncbi.nlm.nih.gov/28213723/) report
+  frequency by sexual orientation. The Orgasm Gap now describes these
+  groups without inferring partner gender or a cause.
+- [Hensel et al.](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0249242)
+  describe reported use of techniques. Pairing now compares locations and
+  leaves the reader to judge the combination. Check the animated highlight
+  for any remaining implication of greater intensity.
+- [Chivers et al.](https://pubmed.ncbi.nlm.nih.gov/20049519/) report
+  correlations. The group captions in Non-concordance now distinguish
+  correlation from how often two measures agree and address consent.
+
 ## Companion update · 17 December 2026
 
 The November notes below are historical. The following findings supersede

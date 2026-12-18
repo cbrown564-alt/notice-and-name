@@ -1,10 +1,10 @@
-// Pairing: inside touch and outside touch are two ways in to the same organ.
+// Pairing: compare the two locations separately and together.
 // Switch each on and watch where it arrives; switch both on and the whole
 // clitoris lights end to end, in one rhythm.
 use clamp01, Caption, Chip from "./kit.contract"
 use Sagittal, sagPlace, sagShaftPath from "./sagittal.contract"
 
-fn paLine(inside: bool, outside: bool): string = inside and outside ? "One organ, reached from both ends. Together they add up to more than either alone." : inside ? "Inside only: pressure reaches the inner part of the clitoris through the wall. For about 18 in 100 women, this alone is enough for orgasm." : outside ? "Outside only: touch on the glans, the tip with the most nerve endings. The rest of the organ is waiting inside." : "Inside touch and outside touch reach the same organ from two ends. Switch each one on."
+fn paLine(inside: bool, outside: bool): string = inside and outside ? "Both kinds of touch are on. Some people like the combination. Others prefer one or neither." : inside ? "Inside only. The drawing shows pressure against the front wall. Switch on outside touch to compare." : outside ? "Outside only. The drawing shows touch on the glans of the clitoris." : "Try the two switches separately, then together. The drawing shows where touch happens."
 // Half the height of the meter's joined band.
 fn paBand(inside: bool, outside: bool): number = inside and outside ? 7 : inside or outside ? 2.2 : 1.2
 

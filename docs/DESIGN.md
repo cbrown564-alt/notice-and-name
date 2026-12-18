@@ -137,14 +137,14 @@ three ways, so the same model of arousal is felt from three sides.
 | Angling | Drag to tilt the pelvis | A few degrees moves where the same pressure lands. |
 | Rocking | Pull two forms apart; switch thrusting and rocking | Thrusting breaks external contact every stroke; rocking never does. |
 | Shallowing | Drag along the canal | Fine touch registers most near the entrance: a destination, not a warm-up. |
-| Pairing | Switch inside and outside on | One organ, reached from both ends. |
+| Pairing | Switch inside and outside on | Compare inside and outside touch without predicting what will feel best. |
 | The Golden Trio | Add kinds of touch | 50 in a hundred with intercourse alone, 86 with hands and mouth too: variety is ordinary. |
 
 ### Saying It — turning what you know into words between you
 
 | Concept | Gesture | What you find out |
 | --- | --- | --- |
-| The Orgasm Gap | Tap a bar to compare | Lesbian women, 86; heterosexual women, 65. The script differs more than the bodies do. |
+| The Orgasm Gap | Tap a bar to compare | Compare reported frequency by orientation. The survey alone cannot explain the difference. |
 | Asking | Build a sentence from three parts | Warm, specific, and an invitation: a request someone can actually act on. |
 
 ## Visual language
@@ -187,6 +187,11 @@ The first visit opens Pace. Readers can try a different speed, see how
 to ask for it, browse the Atlas or go to Today. On Today, **Build a request**
 opens Asking directly. Under **Guided paths**, **Find words for a partner**
 opens the full list of seven ideas. The labels distinguish doing from browsing.
+
+Asking shows one group of choices at a time so the drawing and the current
+choices fit together at phone width. Tap an earlier part to replace it.
+During editing the drawing and path introduction give way to the draft,
+keeping the save and cancel actions near the keyboard.
 Build a request in Asking, choose **Make it mine**, then edit or cancel. **Keep
 in Yours** saves the exact wording, separate from the example bookmarks in
 Say it. The Language of Touch offers the same choice after an adjustment.
@@ -248,27 +253,60 @@ An entry written directly in Yours links to a suggested drawing in its topic.
 
 ### What remains to test with adults
 
-[Open the original A/B comparison](prototypes/asking.html) locally. These
-are disposable sketches with separate, in-memory lists. Reload clears them.
-The app uses A, the bridge. B starts with an example and may help when
-someone is unsure how to start. It may also steer what they choose.
+Phase 2 needs six to eight consenting adults. No reader observations are
+recorded here. Open the [facilitator worksheet](prototypes/sessions.html)
+locally on a separate screen. Agree on withdrawal and a deletion date before
+starting. Use fictional examples in a fresh test profile. Record outcomes
+only. Keep contact details separate and delete superseded exports.
 
-In voluntary sessions with adults, use fictional requests, alternate the
-starting sketch and let people skip any question. Ask them to change one
-detail, explain what the drawing conveys, find their wording and remove it.
-Ask what was saved and what was sent. Record obstacles without collecting
-their wording. Repeat on the real app with the phone keyboard open, then
-try Still. Check the path on return and erasure with an open draft.
-If people stall on A, try B as a shortcut. Revisit any confusion about
-consent or sharing before adding more editors.
+Watch the first visit before showing the [two Asking sketches](prototypes/asking.html).
+Check what readers think Pace saves and what a drawing means. Can they find
+Asking, change a request with the phone keyboard open, cancel, save, find
+it again and rehearse? Ask what was saved and who can see it before explaining.
+Try Still, remove one phrase and check erasure with an open draft.
+
+Alternate the starting sketch. Build uses the app’s bridge. Revise offers
+an example that may help someone start or steer their choice. Reload the
+sketches between readers. Everyone has already seen the app, so interpret
+the comparison as a prompt for discussion. If readers repeatedly stall on
+Build, try Revise as an optional shortcut in the next round.
+
+Offer access to the same test build for a week. Follow up only with readers
+who opt in. Ask whether they returned and why before opening the app. Report
+lack of access separately. Summarise independent attempts, help, obstacles
+and skips with counts for each task. Review any misunderstanding about
+consent, sharing or erasure before expanding the editors. These observations
+describe this group only.
 
 ### Before release
 
-- Complete the [clinical review](reference/CONTENT_AUDIT.md) and check each
-  caption in isolation. Keep examples distinct from advice and study results.
-- On a physical device, check protection after an upgrade and an atomic save,
-  restore a test backup, and inspect the switcher with a draft and a sheet open.
-  Try biometric refusal, passcode fallback, interruption, lockout and relaunch.
-  Repeat after erasing. Check offline use, VoiceOver, keyboard access,
-  reduced motion, large text and both themes on device.
-- Partner comparison needs its own review of consent, disclosure and withdrawal.
+**18 December 2026 · Release pending.** The [independent review brief](reference/CONTENT_AUDIT.md#independent-review-brief--18-december-2026)
+and [listing and disclosure drafts](reference/APP_STORE.md) are ready.
+Reader testing is separate. Keep the physical device results below open
+until observed on the build being submitted.
+
+The iPhone 17 simulator ran the revised Asking editor with the keyboard
+visible. Save and Cancel stayed above it. The tabs were covered. The
+companion, privacy, sagittal and wanting scenarios passed in the installed
+development host with updated view plans. Chromium and WebKit exercised
+Asking and erasure in dark mode with reduced motion and the network
+disabled after loading. With 53 px root text at 390 and 1280 px widths, the
+editor controls fit and their accessible names were present in both browsers.
+Storage tests cover old files, interrupted writes,
+retry, corrupt data and erasure. These checks do not exercise a device backup.
+
+For each run record build, hardware, OS version, clean install or upgrade,
+expected and actual result and any remaining issue. Use a dedicated test
+installation and fictional data. Leave personal installations intact.
+
+| Pending check | Procedure and expected result |
+| --- | --- |
+| Current build | Run `bun exact.mjs verify` and `bun exact.mjs verify ios` on the same revision. Check release signing, purpose strings and privacy manifest. |
+| Upgrade | Save a legacy note, a phrase and choices. Install over that version. Check text, dates, order, grouping and lock status before and after a save and relaunch. |
+| App lock | Enable lock and cold start. Cancel, refuse biometrics, try passcode fallback and lockout. Return after interruption during unlock and while disabling lock. No content appears until success. A failed change preserves the old setting. |
+| Background | Check the switcher with lock on and off, a draft, a confirmation sheet and an authentication prompt. Private content stays covered and inaccessible to VoiceOver. Return from background and check that stale authentication cannot open it. |
+| File protection | Inspect notes, choices and lock marker after upgrade and atomic replacement. Confirm complete protection and backup exclusion on the containing directories. Restore a test backup to a spare device and check that entries and choices are absent. |
+| Recovery and erasure | On a test installation, simulate a failed save and erase. Check the error and retry without losing earlier data. Cancel erasure with two drafts, then confirm. Reopen offline and check drafts, notes, phrases, reactions and path history are gone and lock remains enabled. |
+| Access | On iPhone and iPad, use VoiceOver from Pace through Asking, Yours, rehearsal and deletion. Check focus after Cancel, alerts, chart alternatives and keyboard access. Repeat with Reduce Motion, largest text, both themes and offline cold start. |
+
+Partner comparison needs its own review of consent, disclosure and withdrawal.

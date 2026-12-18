@@ -96,6 +96,31 @@ test('bad data refuses ordinary writes but allows deliberate erasure', async () 
   }
 });
 
+test('an interrupted upgrade, edit, removal or erase preserves the last readable file', async () => {
+  const f = fixture(JSON.stringify([old]));
+  for (const attempt of [() => f.write('New'), () => f.reflect('Change', '7', 'touch', ''),
+    () => f.remove('7'), () => f.erase()]) {
+    f.file.full = true;
+    await expect(attempt()).rejects.toThrow('No space');
+    expect(f.file.raw).toBe(JSON.stringify([old]));
+    expect(await fixture(f.file.raw).read()).toEqual([mapped]);
+  }
+  f.file.full = false;
+  await f.write('New');
+  const reopened = fixture(f.file.raw);
+  expect(await reopened.read()).toEqual([expect.objectContaining({ id: '8', text: 'New' }), mapped]);
+  await reopened.erase();
+  expect(await fixture(reopened.file.raw).read()).toEqual([]);
+});
+
+test('exhausted IDs never turn a readable file into a corrupt one', async () => {
+  const raw = JSON.stringify({ next: Number.MAX_SAFE_INTEGER, entries: [mapped] });
+  const f = fixture(raw);
+  await expect(f.write('New')).rejects.toThrow('Invalid next id');
+  expect(f.file.raw).toBe(raw);
+  expect(await f.read()).toEqual([mapped]);
+});
+
 test('atlas order, IDs, sources and routes agree', () => {
   const ids = concepts.map(c => c.id);
   for (const list of [chapters, concepts, pathways, prompts, concepts.flatMap(c => c.phrases)]) {

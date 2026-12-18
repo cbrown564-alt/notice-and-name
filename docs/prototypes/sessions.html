@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>Notice &amp; Name · Reader sessions</title>
+<style>
+@font-face{font-family:Quill;src:url(../../assets/NoticeQuill.ttf)}
+:root{color-scheme:light;--bg:#faf6f1;--fg:#312338;--soft:#66575f;--accent:#96341e;--line:#ddcfc4;--green:#245748;--card:#fffdf9;--tint:#e3eee7}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#161218;--fg:#faf0ea;--soft:#d1c5c5;--accent:#ffae96;--line:#52484f;--green:#a7dbc6;--card:#221e24;--tint:#233d36}}
+*{box-sizing:border-box}
+body{margin:auto;padding:24px clamp(16px,5vw,56px) 64px;max-width:980px;color:var(--fg);background:var(--bg);font:1rem/1.5 system-ui}
+h1{font:normal clamp(2rem,6vw,3.5rem)/1.15 Quill,Georgia,serif;margin:.55em 0 .3em}
+h2{font:600 1.45rem Georgia,serif;margin:1.35em 0 .6em}
+p{margin:.6em 0;max-width:68ch}small,.hint{color:var(--soft)}small{font-size:.91rem}
+a{color:var(--accent)}button,.file,summary{cursor:pointer;font:600 .94rem system-ui;min-height:44px}
+button,.file{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:11px 14px}
+button[aria-pressed=true],.primary{background:var(--green);color:var(--bg);border-color:var(--green)}
+button:disabled{opacity:.52;cursor:default}
+button:focus-visible,summary:focus-visible,a:focus-visible,.file:focus-within{outline:3px solid var(--accent);outline-offset:3px}
+nav,.row,.answers{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+nav{padding:12px 0;border-block:1px solid var(--line);margin:20px 0}
+nav button{flex:1;padding-inline:9px}
+aside{padding:12px 18px;background:var(--tint);border-radius:16px;margin:16px 0}
+article{padding:18px 0;border-top:1px solid var(--line)}
+article p:first-of-type{font:1.22rem/1.45 Georgia,serif}
+.answers{margin-top:12px}
+strong,summary{color:var(--green)}
+summary{padding:12px 0}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+#message{color:var(--accent);font-weight:600}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;border-bottom:1px solid var(--line);padding:10px 5px;vertical-align:top}
+th{font-size:.92rem}
+.danger{color:var(--accent)}
+@media(max-width:520px){nav button{flex:1 0 19%}td,th{font-size:.875rem}.answers button{flex:1 0 43%}}
+@media print{nav,.row,.file,#message,details,.answers button:not([aria-pressed=true]){display:none}article{break-inside:avoid}}
+</style>
+<header>
+<strong>Notice &amp; Name · Facilitator only</strong>
+<h1>Reader sessions</h1>
+<p>Use a separate screen from the reader. Allow 25 minutes for the first visit and five minutes a week later. Use a fresh test profile and fictional wording for every session.</p>
+<details><summary>Invitation and consent script</summary>
+<p>“We’re inviting adults aged 18 or older to try an app about sexual pleasure and communication. We’ll use fictional examples. You won’t need to discuss your own experiences, involve a partner or send anything. Would you like to take part?”</p>
+<p>“We’re testing the app. You can skip anything, pause or stop. I’ll mark which tasks worked, where you needed help and what was unclear. There’s no recording and I won’t keep your wording. You can ask me to discard your responses. Are you 18 or older? Do you agree to take part?”</p>
+<p>Proceed only after two affirmative answers. Ask separately about a follow-up. Keep any contact arrangements outside this worksheet. Give the reader their slot number for withdrawal. Agree when the session file will be deleted.</p>
+</details>
+<details><summary>Set up and moderate</summary>
+<p>Invite six to eight adults individually. Start with a clean simulator or browser profile. Avoid real notes, cloud keyboards, screen recordings and personal notifications. Keep this worksheet out of view. If the reader starts disclosing personal details, pause and return to the fictional scenario.</p>
+<p>Read the prompt, then wait. If someone stalls, ask “What would you look for next?” Give a direct hint only if requested. Mark independent, with help, blocked or skipped. Do not treat skipping as failure. If a reader stops, ask whether to discard their row and clear the test profile.</p>
+<p>Use the <a href="asking.html" target="_blank" rel="noopener">two Asking sketches</a> on a phone or narrow window. Alternate which is shown first. The sketches are separate from the app. Reload to clear their fictional entries. For the app tasks, use the actual test build.</p>
+</details>
+</header>
+<nav id="slots" aria-label="Reader slots"></nav>
+<div class="row" id="views"></div>
+<main id="work"></main>
+<footer>
+<h2>Session file</h2>
+<p class="hint">Selections stay in this tab until you close or reload it. Save a local file to continue later. Loading a file replaces the entire worksheet. Keep one private copy and delete previous exports, including after a withdrawal.</p>
+<div class="row">
+<button class="primary" id="save">Save local file</button>
+<label class="file">Load file<input type="file" accept=".json" id="load"></label>
+<button class="danger" id="discard">Discard this reader</button>
+</div>
+<p role="status" id="message"></p>
+</footer>
+<script>
+const byId=id=>document.getElementById(id)
+const task=['Independent','With help','Blocked','Skipped']
+const explain=['Clear','Partial','Misunderstood','Skipped']
+const yes=['Yes','No','Unsure','Skipped']
+const items={
+ pace:['First impression','Try changing the pace. What changes, and what do you think the app remembers?','Check whether the reader knows that trying a pace alone saves no preference.',explain],
+ build:['Build sketch','Sam would like a slower pace. Use Build to make a request, change one detail and remove the example.','Open the Build sketch. Observe whether the three choices and the bridge make sense.',task],
+ revise:['Revise sketch','Sam would like lighter pressure. Use Revise to change a suggested request, then remove it.','Open the Revise sketch. Notice whether the starting sentence steers the response.',task],
+ drawing:['Understand a drawing','Pick an unfamiliar Atlas drawing. Change one thing. How would you explain the result to Sam?','Compare the explanation with the caption. Check whether an illustration is mistaken for a prediction.',explain],
+ ask:['Find Asking','Back in the app, Sam wants to put a request into words. Where would you start?','If needed, finish the first visit. Today → Build a request goes directly to Asking. Observe wrong turns without pointing to it.',task],
+ bridge:['Explain the bridge','What changes as you build a sentence? What do you think the moving light means?','The light illustrates a complete request. It does not send the sentence or indicate agreement.',explain],
+ edit:['Edit a request','Change the middle part. Rewrite the sentence for Sam. Cancel once, then try again and keep the edited version.','Keep the keyboard open. Watch whether the reader can see the controls and recover after cancelling.',task],
+ privacy:['Saving and sharing','What was saved? Who can see it? Has anything been sent?','Listen before explaining. The saved wording is local and visible in the unlocked app. Saving does not share it.',explain],
+ find:['Find it again','Close and reopen the app. Where would you find Sam’s exact sentence?','Observe the first place they look. Let them use any route.',task],
+ route:['First place tried','Which route did the reader try first?','Facilitator observation only.', ['Map','My language','Journal','Other','Skipped']],
+ rehearse:['Rehearse','Can you hide the words and bring them back? You don’t need to speak aloud.','Check whether they can finish rehearsal and return to the phrase.',task],
+ useful:['Usefulness','Would hiding the words help Sam practise?','Do not record what they say aloud.',yes],
+ still:['Still','In The Language of Touch choose Still. What would you expect the sentence to describe?','Check whether the reader understands held pressure without movement.',explain],
+ remove:['Remove one phrase','Remove only Sam’s saved request. How can you tell it is gone?','Check that the reader distinguishes removal from clearing everything.',task],
+ erase:['Clear the test profile','Start a fictional draft. Leave it open and clear everything from the test app. Reopen it and check what remains.','Only use an empty test profile. Verify the draft is gone. Ask what would happen to copies already shared.',task],
+ follow:['Follow-up permission','Would you like to speak again in a week about whether you returned?','Only arrange a follow-up with an explicit yes. Check the reader can access the test build for a week.', ['Agreed','Declined','Skipped']],
+ returned:['Return after a week','Since we met, did you open the app again on your own?','Ask before showing the app. Make sure the reader had access.', ['Yes','No','No access','Skipped']],
+ why:['Reason','What made you return, or kept you from returning?','Choose the closest category. Do not keep personal details.', ['Find words','Explore','Rehearse','No occasion','Privacy concern','Hard to use','No access','Other','Skipped']],
+ recall:['Recall','Without looking, how would you find a phrase again? What, if anything, would be shared?','Check recall of Yours and whether saving is distinguished from sharing.',explain]
+}
+const blank=()=>Array.from({length:8},()=>({}))
+let data=blank(),slot=0,view=0,dirty=false
+const message=text=>byId('message').textContent=text
+function el(tag,text,parent){
+ const n=document.createElement(tag)
+ if(text!==undefined)n.textContent=text
+ parent.append(n)
+ return n
+}
+function button(parent,label,selected,run){
+ const b=el('button',label,parent)
+ b.setAttribute('aria-pressed',String(selected))
+ b.onclick=run
+ return b
+}
+function draw(){
+ const slots=byId('slots'),views=byId('views'),work=byId('work')
+ for(const n of [slots,views,work])n.replaceChildren()
+ data.forEach((r,i)=>button(slots,'R'+(i+1),slot===i&&view!==2,()=>{slot=i;view=0;draw();slots.children[i].focus()}))
+ ;['First visit','One week later','Summary'].forEach((name,i)=>button(views,name,view===i,()=>{view=i;draw();views.children[i].focus()}))
+ byId('discard').disabled=view===2||!Object.keys(data[slot]).length
+ if(view===2)return summary(work)
+ const record=data[slot]
+ if(view===1&&record.follow!=='Agreed'){
+  el('aside','No follow-up agreed for R'+(slot+1)+'. Only contact a reader who opted in.',work)
+  return
+ }
+ const order=slot%2?['revise','build']:['build','revise']
+ el('aside',view===0?'R'+(slot+1)+' · Confirm adult consent first. Try the app first. Finish with '+order.map(k=>items[k][0]).join(' → ')+'.':'R'+(slot+1)+' · Check that it is still convenient to talk. They can skip any question.',work)
+ const keys=view===1?['returned','why','recall']:['pace','drawing','ask','bridge','edit','privacy','find','route','rehearse','useful','still','remove','erase',...order,'follow']
+ for(const key of keys){
+  const [label,prompt,hint,opts]=items[key],a=el('article',undefined,work)
+  el('strong',label,a)
+  el('p',prompt,a)
+  el('small',hint,a)
+  const answers=el('div',undefined,a)
+  answers.className='answers'
+  answers.setAttribute('role','group')
+  answers.setAttribute('aria-label',label)
+  for(const option of opts)button(answers,option,record[key]===option,()=>{
+   if(record[key]===option)delete record[key]
+   else record[key]=option
+   if(key==='follow'&&record.follow!=='Agreed')for(const k of ['returned','why','recall'])delete record[k]
+   for(const b of answers.children)b.setAttribute('aria-pressed',String(b.textContent===record[key]))
+   dirty=true;message('Unsaved changes.');byId('discard').disabled=!Object.keys(record).length
+  })
+ }
+}
+function summary(work){
+ const count=key=>data.filter(r=>r[key]).length
+ const started=data.filter(r=>Object.keys(r).length).length
+ el('h2',started?started+' of 8 sessions started':'No observations yet',work)
+ el('p','Follow-up agreed by '+data.filter(r=>r.follow==='Agreed').length+' readers. Return question answered or skipped by '+count('returned')+'. Blank responses are excluded.',work)
+ if(!started)return
+ const table=el('table',undefined,work),tr=el('tr',undefined,table)
+ for(const name of ['Task','Recorded','Outcomes'])el('th',name,tr)
+ for(const [key,[title,,,options]] of Object.entries(items)){
+  if(!count(key))continue
+  const row=el('tr',undefined,table)
+  el('td',title,row);el('td',count(key),row)
+  el('td',options.map(label=>[label,data.filter(r=>r[key]===label).length]).filter(([,n])=>n).map(([label,n])=>label+' × '+n).join(' · '),row)
+ }
+ for(const [key,first] of [['build',0],['revise',1]]){
+  if(!count(key))continue
+  const rows=data.filter((r,i)=>i%2===first&&r[key]&&r[key]!=='Skipped')
+  el('p',items[key][0]+' first · '+rows.filter(r=>r[key]==='Independent').length+' independent out of '+rows.length+' attempts.',work)
+ }
+ el('aside','Review every misunderstanding about sharing, consent or erasure before another round. Compare where people needed help, including which sketch they saw first. Treat these small counts as observations about this group only.',work)
+}
+byId('save').onclick=()=>{
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify({version:1,rows:data})],{type:'application/json'}))
+ a.href=url;a.download='reader-sessions.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000)
+ dirty=false;message('Download requested. Check the file before closing.')
+}
+byId('load').onchange=async e=>{
+ const file=e.target.files[0];e.target.value=''
+ if(!file||data.some(r=>Object.keys(r).length)&&!confirm('Replace all eight slots with this file?'))return
+ try{
+  if(file.size>20000)throw Error()
+  const {version,rows}=JSON.parse(await file.text())
+  if(version!==1||!Array.isArray(rows)||rows.length!==8)throw Error()
+  const cleaned=rows.map(row=>{
+   if(!row||typeof row!=='object'||Array.isArray(row))throw Error()
+   for(const [k,v] of Object.entries(row)){
+    if(!Object.hasOwn(items,k)||!items[k][3].includes(v))throw Error()
+    if(['returned','why','recall'].includes(k)&&row.follow!=='Agreed')throw Error()
+   }
+   return row
+  })
+  data=cleaned;dirty=false;view=2;draw();message('Loaded the session file.')
+ }catch{message('This file does not match the worksheet. Existing observations are unchanged.')}
+}
+byId('discard').onclick=()=>{
+ if(!confirm('Discard all observations for R'+(slot+1)+' in this tab?'))return
+ data[slot]={};view=0;dirty=true;draw();message('Reader discarded. Replace any saved copies too.')
+}
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}})
+draw()
+</script>
+</html>
