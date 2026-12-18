@@ -25,5 +25,32 @@ test "cancel keeps choices and an open draft, confirmed erasure clears both afte
   reload
   tap "tab-yours"
   expect tree missing "kept-angling-partner-request"
+  expect tree missing "export-open"
   expect tree has "words-empty"
   expect tree has "notes-empty"
+
+test "saved entries offer a confirmed export dialog before erasure hides it"
+  at "/yours"
+  clock data
+  expect tree missing "export-open"
+  tap "new-phrase"
+  type "phrase-draft" "Can we slow down a little?"
+  tap "phrase-save"
+  clock data
+  expect tree has "export-open"
+  tap "export-open"
+  clock settle
+  tap "export-cancel"
+  clock settle
+  expect tree missing "export-copied"
+  tap "export-open"
+  clock settle
+  tap "export-copy"
+  clock settle
+  expect tree has "export-copied"
+  tap "erase-open"
+  clock settle
+  tap "erase-confirm"
+  clock data
+  expect tree missing "export-open"
+  expect tree missing "export-copied"

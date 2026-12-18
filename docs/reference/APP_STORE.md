@@ -45,8 +45,8 @@ example and choose Keep in Yours. Open Yours → My language to rehearse or
 remove it. Saving a request sends nothing. Share on a lesson opens the
 system sharing options for the selected example.
 
-Yours → Privacy includes optional device authentication and Erase everything.
-Erasure leaves app lock enabled if it was on. Copies shared earlier and
+Yours → Privacy includes optional device authentication, a confirmed plain-text Export my entries action when entries exist, and Erase everything.
+Erasure leaves app lock enabled if it was on. Copies exported or shared earlier and
 existing backups are outside the app’s control.
 
 ## Privacy and support drafts

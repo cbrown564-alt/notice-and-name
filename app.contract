@@ -27,6 +27,12 @@ fn isConcept(name: string): bool = name == "concept" or name == "todayConcept" o
 fn nameOf(lib: Library, id: string): string = match first(lib.concepts.filter(c => c.id == id)) { case some(c) => c.name, case none => "" }
 fn chapterOf(lib: Library, id: string): string = match first(lib.concepts.filter(c => c.id == id)) { case some(c) => c.chapter, case none => "" }
 fn statusOf(id: string, resonates: string[], curious: string[], passed: string[]): string = resonates.includes(id) ? "resonates" : curious.includes(id) ? "curious" : passed.includes(id) ? "passed" : ""
+fn exportTopic(id: string): string = id == "map" ? "Body" : id == "curve" ? "Time" : id == "wanting" ? "Desire" : id == "attention" ? "Attention" : id == "touch" ? "Touch" : "Words"
+fn exportIntent(id: string): string = id == "ask" ? " · Ask" : id == "boundary" ? " · Boundary" : id == "reassure" ? " · Reassure" : ""
+fn exportOrigin(lib: Library, n: Note): string = nameOf(lib, n.conceptId) != "" ? ` (${nameOf(lib, n.conceptId)})` : ""
+fn exportPhrases(lib: Library, xs: Note[]): string = xs.length == 0 ? "" : `My language\n${xs.map(n => `- [${exportTopic(n.topic)}${exportIntent(n.intent)}] ${n.text}${exportOrigin(lib, n)}`).join("\n")}`
+fn exportJournal(lib: Library, xs: Note[]): string = xs.length == 0 ? "" : `Journal\n${xs.map(n => `- ${n.day != "" ? `${n.day} · ` : ""}${exportTopic(n.topic)}${exportOrigin(lib, n)}: ${n.text}`).join("\n")}`
+fn exportAll(lib: Library, phrases: Note[], journal: Note[], day: string): string = `Notice & Name — Saved entries (${day})\n\n${phrases.length > 0 and journal.length > 0 ? `${exportPhrases(lib, phrases)}\n\n${exportJournal(lib, journal)}` : `${exportPhrases(lib, phrases)}${exportJournal(lib, journal)}`}`
 
 style Page
   gap=28
@@ -69,6 +75,7 @@ component App
   state saved = ""
   state submitted = ""
   state justErased = false
+  state justCopied = false
   derive busy = pending(noted) or pending(erased) or pending(notes)
   derive unavailable = failed(notes)
   derive writeError = pending(noted) ? "" : failed(noted) ? "Couldn’t save the change. Please try again." : match noted { case some(r) => r.error, case none => "" }
@@ -150,6 +157,7 @@ component App
     aReset
   action pick(name: string)
     justErased = false
+    justCopied = false
     if name != nav.tab
       blur()
       haptic("selection")
@@ -158,9 +166,11 @@ component App
     nav = select(nav, name)
   action back
     justErased = false
+    justCopied = false
     nav = back(nav)
   action follow(url: string)
     justErased = false
+    justCopied = false
     nav = go(nav, url)
   action setStatus(id: string, s: string)
     haptic("selection")
@@ -240,8 +250,17 @@ component App
   action browseAtlas
     finishPace()
     nav = open(nav, "/atlas")
+  action shareExport
+    justCopied = false
+    if notes.length > 0 and not unavailable
+      share(title="Notice & Name — Saved entries", text=exportAll(lib, personal, fields, day))
+  action copyExport
+    if notes.length > 0 and not unavailable
+      copyText(exportAll(lib, personal, fields, day))
+      justCopied = true
   action erase
     if not busy
+      justCopied = false
       send erased = eraseNotes()
   action afterErase
     if match erased { case some(r) => r.ok, case none => false }
@@ -261,6 +280,7 @@ component App
       submitted = ""
       replay = false
       welcomed = false
+      justCopied = false
       justErased = true
       clearCollection()
       aReset("")
@@ -435,6 +455,12 @@ component App
                             text "Erasing leaves app lock and any earlier backups alone." color="ink.soft"
                           else
                             text "Anyone who opens this app can read your local entries. App lock is available on iPhone and iPad. Clearing site data can delete entries. Erasing here leaves browser history, backups and shared copies alone." class=Lead color="ink.soft" testId="local-privacy"
+                          if notes.length > 0 and not unavailable
+                            row gap=12 align-items="center" flex-wrap="wrap"
+                              button disabled=busy buttonStyle="bordered" commandfor="export-entries" command="show-modal" testId="export-open"
+                                text "Export my entries"
+                            if justCopied
+                              text "Copied your entries. Paste them only somewhere private." aria-live="polite" color="sage.deep" testId="export-copied"
                           if remembered != ""
                             row
                               button press=remember(remembered) testId="forget"
@@ -449,6 +475,13 @@ component App
                           text "Notice & Name is education, not medical advice. Bodies vary across life stages, medications and surgeries; pain that persists, bleeding, or a sudden change is worth taking to a clinician." font-size="0.9375rem" line-height=1.45 color="ink.soft" testId="scope-note"
         if saving == "remove" and writeError != ""
           text writeError role="alert" padding=10
+        dialog id="export-entries" role="alertdialog" aria-label="Export a plain-text copy of your saved phrases and notes? Choose a private destination."
+          button press=shareExport commandfor="export-entries" command="close" testId="export-share"
+            text "Share or save copy"
+          button press=copyExport commandfor="export-entries" command="close" testId="export-copy"
+            text "Copy text"
+          button commandfor="export-entries" command="close" testId="export-cancel"
+            text "Cancel"
         dialog id="erase-all" role="alertdialog" aria-label="Erase all saved entries, choices and open drafts? This cannot be undone."
           button press=erase destructive=true commandfor="erase-all" command="close" testId="erase-confirm"
             text "Erase"
