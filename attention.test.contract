@@ -1,10 +1,9 @@
 size 420x900
 
 test "spreading: move the touch, then widen attention"
-  clock data
-  clock settle
   at "/atlas/spreading"
   clock data
+  clock settle
   expect text "sp-where" == "hips"
   expect text "sp-now" == "Narrow"
   tap "sp-stage" drag 0 0 from 250 80
@@ -26,10 +25,9 @@ test "spreading: move the touch, then widen attention"
   expect text "sp-now" == "Wide"
 
 test "spectatoring: bring attention back into the body"
-  clock data
-  clock settle
   at "/atlas/spectatoring"
   clock data
+  clock settle
   expect text "spc-sensation" == "Sensation: faint"
   tap "spc-stage" drag -110 160 from 260 46
   clock settle
@@ -49,10 +47,9 @@ test "spectatoring: bring attention back into the body"
 
 // Tapping a shape inside the drawing by its id is the web driver's; the Chips do the same on every host.
 test "embodied presence: let a thought pass and come back to a sensation" on web
-  clock data
-  clock settle
   at "/atlas/embodied-presence"
   clock data
+  clock settle
   clock +1500
   expect tree missing "ep-here"
   tap "ep-thought-2"
@@ -74,10 +71,9 @@ test "embodied presence: let a thought pass and come back to a sensation" on web
   expect tree has "ep-thought-0"
 
 test "body appreciation: wipe from seen to felt"
-  clock data
-  clock settle
   at "/atlas/body-appreciation"
   clock data
+  clock settle
   expect text "bap-mostly" == "Seen"
   tap "bap-stage" drag 190 0 from 95 150
   clock settle
@@ -97,10 +93,9 @@ test "body appreciation: wipe from seen to felt"
   expect text "bap-mostly" == "Felt"
 
 test "sexual self-esteem: turn an old story over, and back" on web
-  clock data
-  clock settle
   at "/atlas/sexual-self-esteem"
   clock data
+  clock settle
   expect text "sse-says-0" == "I take"
   tap "sse-slip-0"
   clock settle
@@ -120,19 +115,17 @@ test "sexual self-esteem: turn an old story over, and back" on web
   expect text "sse-says-2" == "I shouldn't"
 
 test "embodied presence: the Chip lets the next thought pass"
-  clock data
-  clock settle
   at "/atlas/embodied-presence"
   clock data
+  clock settle
   tap "ep-pass"
   clock settle
   expect text "ep-here" == "breath"
 
 test "sexual self-esteem: the Chips rewrite every story, and restore them"
-  clock data
-  clock settle
   at "/atlas/sexual-self-esteem"
   clock data
+  clock settle
   tap "sse-new"
   clock settle
   expect text "sse-says-0" == "My timing"

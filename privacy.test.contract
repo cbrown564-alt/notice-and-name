@@ -36,10 +36,9 @@ test "cancel keeps choices and an open draft, confirmed erasure clears both afte
   expect tree has "notes-empty"
 
 test "saved entries offer a confirmed export dialog before erasure hides it"
-  clock data
-  clock settle
   at "/yours"
   clock data
+  clock settle
   expect tree missing "export-open"
   tap "new-phrase"
   type "phrase-draft" "Can we slow down a little?"

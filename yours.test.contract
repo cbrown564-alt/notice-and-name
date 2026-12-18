@@ -1,8 +1,7 @@
 test "a new boundary lights a topic, can be rehearsed and survives a reload"
-  clock data
-  clock settle
   at "/yours"
   clock data
+  clock settle
   expect tree has "map-empty"
   tap "map-touch"
   expect text "active-topic" == "Touch"
@@ -68,10 +67,9 @@ test "journal follows a topic and keeps the original Atlas drawing when refiled"
   expect text "concept-name" == "Angling"
 
 test "duplicate recovery, cancel removal and erase from Yours"
-  clock data
-  clock settle
   at "/yours"
   clock data
+  clock settle
   tap "new-phrase"
   type "phrase-draft" "We can take our time."
   tap "phrase-save"
