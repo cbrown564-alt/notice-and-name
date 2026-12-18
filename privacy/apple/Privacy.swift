@@ -17,8 +17,15 @@ public final class PrivacyModule: ExactPackage {
                       reply: @escaping ([String: Any]) -> Void) {
         #if os(iOS)
         DispatchQueue.main.async { [self] in
-            if cover == nil, let scene = context.view?.window?.windowScene {
-                cover = AppCover(scene, context)
+            if cover == nil {
+                let scene = context.view?.window?.windowScene
+                    ?? UIApplication.shared.connectedScenes
+                        .compactMap { $0 as? UIWindowScene }
+                        .first { $0.activationState == .foregroundActive || $0.activationState == .foregroundInactive }
+                    ?? UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+                if let scene {
+                    cover = AppCover(scene, context)
+                }
             }
             guard let cover else { return reply(["error": "InvalidStateError"]) }
             switch name {
@@ -30,7 +37,7 @@ public final class PrivacyModule: ExactPackage {
             }
         }
         #else
-        reply(["ready": true, "ios": false, "enabled": false, "excluded": false, "protectedFiles": false])
+        reply(["ready": true, "ios": false, "enabled": false, "locked": false, "excluded": false, "protectedFiles": false])
         #endif
     }
 
@@ -52,6 +59,7 @@ public final class PrivacyModule: ExactPackage {
 // themselves, since Exact replaces files atomically. Include pre-upgrade files.
 private struct LocalFiles {
     let marker: URL
+    let roots: [URL]
     var excluded = true
     var protectedFiles = true
 
@@ -66,7 +74,15 @@ private struct LocalFiles {
             guard let id = Bundle.main.bundleIdentifier else { throw CocoaError(.fileNoSuchFile) }
             kv = support.appendingPathComponent(id).appendingPathComponent("kv")
         }
-        for var root in [context.data, kv] {
+        roots = [context.data, kv]
+        try refreshProtection()
+    }
+
+    mutating func refreshProtection() throws {
+        let fm = FileManager.default
+        excluded = true
+        protectedFiles = true
+        for var root in roots {
             try fm.createDirectory(at: root, withIntermediateDirectories: true)
             do {
                 var values = URLResourceValues()
@@ -125,7 +141,7 @@ private struct LocalFiles {
     private var active: Bool { window.windowScene?.activationState == .foregroundActive }
 
     var status: [String: Any] {
-        ["ready": files != nil, "ios": true, "enabled": enabled,
+        ["ready": files != nil, "ios": true, "enabled": enabled, "locked": locked,
          "excluded": files?.excluded == true, "protectedFiles": files?.protectedFiles == true]
     }
 
@@ -183,8 +199,15 @@ private struct LocalFiles {
     @objc private func deactivate() {
         // The switcher can return directly to this scene without backgrounding.
         // The system authentication sheet also deactivates it during a check.
+        let wasLocked = locked
+        let prevExcluded = files?.excluded
+        let prevProtected = files?.protectedFiles
         if check == nil { locked = enabled }
+        try? files?.refreshProtection()
         conceal()
+        if locked != wasLocked || files?.excluded != prevExcluded || files?.protectedFiles != prevProtected {
+            context.changed("privacy.privacyStatus")
+        }
     }
 
     private func conceal() {
@@ -200,10 +223,17 @@ private struct LocalFiles {
     }
 
     @objc private func background() {
+        let wasLocked = locked
+        let prevExcluded = files?.excluded
+        let prevProtected = files?.protectedFiles
         locked = enabled
         check?.invalidate()
         check = nil
+        try? files?.refreshProtection()
         conceal()
+        if locked != wasLocked || files?.excluded != prevExcluded || files?.protectedFiles != prevProtected {
+            context.changed("privacy.privacyStatus")
+        }
     }
 
     @objc private func resume() {
@@ -243,6 +273,7 @@ private struct LocalFiles {
             }
             locked = false
             if active { hide() }
+            context.changed("privacy.privacyStatus")
         }
     }
 

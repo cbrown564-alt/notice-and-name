@@ -49,6 +49,7 @@ component App
   // Never render from yesterday's lock status or keep a second copy of
   // private entries in Exact's launch cache.
   resource privacy = privacyStatus() as shape PrivacyStatus else empty() transient
+  derive unlocked = privacy.ready and not privacy.locked
   mutation lockUpdate as shape LockResult
   action retryPrivacy
     refresh privacy
@@ -56,7 +57,7 @@ component App
     if not pending(lockUpdate)
       send lockUpdate = changeLock(enabled=not privacy.enabled)
   resource lib = library() as shape Library else empty()
-  resource notes = loadNotes() as shape Note[] else empty() transient
+  resource notes = loadNotes(unlocked) as shape Note[] else empty() transient
   resource time = exactTime() as shape Time
   resource media = exactViewport() as shape Media
   mutation noted as shape Reply refreshes notes then afterWrite
@@ -246,12 +247,14 @@ component App
   view
     main viewport-fit="cover" interactive-widget="resizes-content" navigationKey=`${top(nav).id}` navigationBack="back" navigate=follow testId="app" width="100%" height="100%"
       display="flex" flex-direction="column" position="relative" background-color="paper" color="ink"
-      if not privacy.ready
+      if not privacy.ready or privacy.locked
         column padding=24 gap=16 background-color="paper" color="ink"
           if failed(privacy)
             text "Couldn’t check app privacy." role="alert"
             button press=retryPrivacy
               text "Try again"
+          else if privacy.locked
+            text "App locked" testId="app-locked"
           else
             text "Checking privacy…"
       else

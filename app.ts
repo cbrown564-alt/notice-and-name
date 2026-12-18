@@ -53,7 +53,8 @@ async function save(storage: Storage, book: Book): Promise<Result<'writeEntry'>>
 
 const sources: Sources = {
   library: (): Result<'library'> => ({ chapters, concepts, pathways, prompts }),
-  loadNotes: async (_args, _store, storage) => (await load(storage)).entries,
+  loadNotes: async ([unlocked]: [boolean?], _store, storage) =>
+    unlocked === false ? [] : (await load(storage)).entries,
   // The view admits one change at a time, including erase. Never upsert an edit.
   writeEntry: async ([id, kind, conceptId, text, day, topic, intent], _store, storage) => {
     const book = await load(storage);

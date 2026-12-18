@@ -20,7 +20,9 @@ function fixture(initial: string) {
   const store = {} as Store;
   return {
     file,
-    read: () => answer('loadNotes', [], store, storage),
+    storage,
+    read: () => answer('loadNotes', [true], store, storage),
+    readLocked: () => answer('loadNotes', [false], store, storage),
     write: (text: string, id = '', topic = '', intent = '') =>
       answer('writeEntry', [id, 'phrase', 'asking', text, '', topic, intent], store, storage),
     reflect: (text: string, id: string, topic: string, day: string) =>
@@ -118,6 +120,14 @@ test('exhausted IDs never turn a readable file into a corrupt one', async () => 
   const f = fixture(raw);
   await expect(f.write('New')).rejects.toThrow('Invalid next id');
   expect(f.file.raw).toBe(raw);
+  expect(await f.read()).toEqual([mapped]);
+});
+
+test('locked privacy state never touches saved notes on disk until unlocked', async () => {
+  const f = fixture(JSON.stringify([old]));
+  f.file.blocked = true;
+  expect(await f.readLocked()).toEqual([]);
+  f.file.blocked = false;
   expect(await f.read()).toEqual([mapped]);
 });
 

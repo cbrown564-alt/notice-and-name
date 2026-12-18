@@ -7,7 +7,7 @@ impl Package for Privacy {
     fn later(&mut self, name: &str, _: &Json, _: Option<&Json>, reply: Reply) {
         match name {
             "privacyStatus" => reply.send(json!({
-                "ready": true, "ios": false, "enabled": false, "excluded": false, "protectedFiles": false
+                "ready": true, "ios": false, "enabled": false, "locked": false, "excluded": false, "protectedFiles": false
             })),
             _ => reply.error("NotSupportedError", None),
         }
