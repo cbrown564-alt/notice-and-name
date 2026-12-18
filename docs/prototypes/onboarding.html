@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notice &amp; Name · First visit study</title>
+<style>
+@font-face{font-family:Quill;src:url(../../assets/NoticeQuill.ttf)}
+*{box-sizing:border-box}
+:root{--ink:#2b1f2b;--soft:#66575f;--paper:#faf6f1;--line:#eadfd3;--red:#a73b25;--tint:#ffded0;--green:#d7e4d8;--purple:#e1dff6}
+@media(prefers-color-scheme:dark){:root{--paper:#151117;--ink:#f3eadf;--soft:#c8b9c0;--line:#463849;--red:#f6a187;--tint:#5c2b22;--green:#26372b;--purple:#2b2848}}
+body{margin:0;background:#e9dfd4;font:1rem/1.45 system-ui;color:var(--ink)}
+button,textarea{font:inherit;color:inherit}
+button{background:none;border:none;font-weight:600;cursor:pointer;min-height:46px;padding:8px 14px;border-radius:16px;touch-action:manipulation}
+button:hover{box-shadow:inset 0 0 0 2px currentColor}
+button:active{opacity:.78}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+nav{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;padding:12px;gap:6px;color:#312338;font-size:.9rem}
+nav b{margin-right:12px}
+nav [aria-pressed=true]{background:#312338;color:#fff9ed}
+main{margin:auto;max-width:396px;min-height:810px;border-radius:32px;background:var(--paper);text-align:center;padding:30px 22px 20px;box-shadow:0 12px 48px #31233814;display:flex;flex-direction:column}
+main:focus{outline:none}
+h1,h2,p,blockquote{margin:0}
+h1,h2,.title{font:normal 2.25rem/1.18 Quill,Georgia,serif;text-wrap:balance}
+h2{font-size:1.65rem}
+p{color:var(--soft);text-wrap:balance}
+.intro{margin:10px auto 22px;font-size:1.04rem}
+svg{display:block;width:100%}
+.choices{display:flex;gap:6px;padding:5px;background:var(--line);border-radius:18px;margin:12px 0 18px}
+.choices button{flex:1;padding:6px 3px;border-radius:14px;font-size:.96rem}
+.choices [aria-pressed=true]{background:var(--paper);box-shadow:0 1px 4px #31233824;color:var(--red)}
+blockquote{font:1.62rem/1.24 Georgia,serif;text-wrap:balance;min-height:2.6em;display:grid;align-content:center;margin:5px 0 16px}
+em{color:var(--red)}
+.primary{background:var(--ink);color:var(--paper);width:100%;min-height:54px}
+.link{color:var(--red);margin-top:5px}
+footer{margin-top:auto;padding-top:14px;color:var(--soft);font-size:.87rem}
+footer button{font-size:inherit;text-decoration:underline;text-underline-offset:3px;padding:6px}
+small{display:block;font-size:.9rem;font-weight:500;color:var(--soft)}
+.card{display:flex;align-items:center;text-align:left;gap:14px;width:100%;margin:10px 0;padding:17px 15px;background:var(--tint)}
+.card svg{width:50px;flex:none}
+.card span{flex:1;font:1.26rem Quill,Georgia,serif}
+.card small{font: .91rem/1.4 system-ui;margin-top:5px}
+.card:after{content:"›";font:1.6rem Georgia}
+.eyebrow{font-weight:650;color:var(--red);font-size:.86rem;letter-spacing:.05em;margin:18px 0 10px}
+.bubble{background:var(--tint);border-radius:28px 28px 28px 4px;padding:24px;text-align:left;margin:8px 0 22px;min-height:6em}
+.stack{display:grid;gap:8px;margin:12px 0 24px}
+.stack button{border:1px solid var(--line);text-align:left;padding:12px 18px}
+.stack [aria-pressed=true]{border-color:var(--red);color:var(--red);background:var(--tint)}
+textarea{background:var(--paper);border:1px solid var(--soft);padding:18px;border-radius:16px;font:1.35rem/1.4 Georgia;width:100%;margin:18px 0;resize:vertical}
+aside{text-align:center;color:#50414c;margin:16px auto 32px;font-size:.9rem;max-width:480px;padding:0 12px}
+@media(max-width:500px){main{border-radius:0;min-height:100svh;max-width:none;padding:24px clamp(14px,5vw,24px) 12px}body{display:flex;flex-direction:column}nav{order:1}aside{order:2}nav b{width:100%;text-align:center}}
+.voice button{font-size:.93rem;color:var(--soft);border-radius:0;padding:8px 12px}
+.voice [aria-pressed=true]{color:var(--red);box-shadow:inset 0 -2px currentColor}
+#drawing svg{overflow:hidden}
+#drawing{max-width:100%;padding:0;border-radius:22px}
+button:disabled{opacity:.45;cursor:default}
+blockquote{overflow-wrap:anywhere}
+@media(max-height:740px){
+ .intro{margin:6px auto 14px}
+ .eyebrow{margin:10px 0 6px}
+ .choices{margin:6px 0}
+ blockquote{margin:6px 0 10px;font-size:1.38rem}
+ footer{padding-top:6px}
+}
+</style>
+<nav aria-label="Prototype directions"><b>First visit study</b><button data-mode="pace">A · Pace</button><button data-mode="words">B · Words</button><button data-mode="atlas">C · Atlas</button><button id="reset">Restart</button></nav>
+<main tabindex="-1"></main>
+<aside>Prototype only. Try fictional wording. Entries last until restart, switching directions or closing the page.</aside>
+<!-- Adapted from instruments/emblem.contract -->
+<template id="cover">
+<svg viewBox="0 0 640 232" width="100%" display="block" aria-hidden="true">
+<defs>
+<clipPath id="em-frame">
+<rect width="640" height="232" rx="32"/>
+</clipPath>
+<linearGradient id="em-west" x1="0" y1="1" x2="1" y2="0">
+<stop offset="0" stop-color="#EE674C"/>
+<stop offset="1" stop-color="#FFC997"/>
+</linearGradient>
+<linearGradient id="em-east" x1="0" y1="1" x2="1" y2="0">
+<stop offset="0" stop-color="#B6DEC5"/>
+<stop offset="1" stop-color="#37685C"/>
+</linearGradient>
+<radialGradient id="em-glow">
+<stop offset="0" stop-color="#FFCF7E" stop-opacity="0.55"/>
+<stop offset="1" stop-color="#EE674C" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<g clip-path="url(#em-frame)">
+<rect width="640" height="232" fill="#312338"/>
+<circle cx="320" cy="115" r="112" fill="url(#em-glow)"/>
+<circle cx="320" cy="115" r="36" fill="none" stroke="#FFCF7E" stroke-width="1" opacity=(0.56 - i * 0.09)/>
+<circle cx="320" cy="115" r="54" fill="none" stroke="#FFCF7E" stroke-width="1" opacity=(0.56 - i * 0.09)/>
+<circle cx="320" cy="115" r="72" fill="none" stroke="#FFCF7E" stroke-width="1" opacity=(0.56 - i * 0.09)/>
+<circle cx="320" cy="115" r="90" fill="none" stroke="#FFCF7E" stroke-width="1" opacity=(0.56 - i * 0.09)/>
+<circle cx="320" cy="115" r="108" fill="none" stroke="#FFCF7E" stroke-width="1" opacity=(0.56 - i * 0.09)/>
+<circle cx="320" cy="115" r="20" fill="#FFCF7E"/>
+<path d="M320 30L322 40L330 42L322 44L320 54L318 44L310 42L318 40Z" fill="#FFCF7E"/>
+<circle cx="320" cy="187" r="3" fill="#FFCF7E"/>
+<path d="M-10 232V-8H156C199 -3 239 12 242 55Q243 66 239 74Q236 82 242 91L263 116Q267 123 259 125L245 129Q242 130 245 139L250 146Q247 150 236 150Q247 151 246 155Q244 159 238 161Q235 164 237 174C242 201 218 193 191 190Q170 186 164 236Z" fill="url(#em-west)"/>
+<path d="M-4 234V-8H179C125 12 173 85 132 126S47 173 53 234Z" fill="#863948"/>
+<path d="M-5 223C31 115 116 186 151 6Q149 128 94 168T32 233Z" fill="#EE674C" opacity="0.62"/>
+<g fill="none" stroke="#FFC997" stroke-width="1.4" opacity="0.7">
+<path d="M-44 194C-26 110 93 137 69 -10"/>
+<path d="M-36 194C-18 110 100 137 79 -10"/>
+<path d="M-28 194C-10 110 107 137 89 -10"/>
+<path d="M-20 194C-2 110 114 137 99 -10"/>
+<path d="M-12 194C6 110 121 137 109 -10"/>
+<path d="M-4 194C14 110 128 137 119 -10"/>
+<path d="M4 194C22 110 135 137 129 -10"/>
+<path d="M12 194C30 110 142 137 139 -10"/>
+</g>
+<circle cx="177" cy="122" r="31" fill="#EE674C" opacity="0.52"/>
+<path d="M180 64Q204 46 229 69Q202 57 180 64ZM184 86Q205 100 226 84Q214 106 184 86Z" fill="#863948"/>
+<path d="M137 148Q148 177 191 190Q163 185 153 196Z" fill="#863948" opacity="0.42"/>
+<path d="M650 236V-8H468C428 -5 405 13 396 53Q393 67 399 75Q401 81 391 96L377 117Q374 126 395 128L391 143Q394 148 405 148Q392 150 394 156L401 161L399 178C397 199 422 198 455 190Q473 188 483 236Z" fill="url(#em-east)"/>
+<path d="M443 -5C462 35 507 24 509 86C511 145 549 172 637 156L648 153V-8Z" fill="#37685C"/>
+<path d="M449 -6C470 32 523 5 539 72C555 149 596 111 651 131V-8Z" fill="#312338" opacity="0.74"/>
+<g fill="none" stroke="#B6DEC5" stroke-width="1.3" opacity="0.55">
+<path d="M470 -6C596 16 491 130 656 119"/>
+<path d="M484 -6C610 16 506 130 656 108"/>
+<path d="M498 -6C624 16 521 130 656 97"/>
+<path d="M512 -6C638 16 536 130 656 86"/>
+<path d="M526 -6C652 16 551 130 656 75"/>
+<path d="M540 -6C666 16 566 130 656 64"/>
+<path d="M554 -6C680 16 581 130 656 53"/>
+</g>
+<path d="M409 67Q428 46 467 59Q441 59 409 67ZM411 85Q432 98 456 83Q433 105 411 85Z" fill="#312338"/>
+<circle cx="471" cy="121" r="30" fill="#37685C" opacity="0.36"/>
+<path d="M455 190Q492 181 506 153L486 206Q476 187 455 190Z" fill="#37685C" opacity="0.75"/>
+<path d="M478 237Q546 217 585 183T655 161V238Z" fill="#37685C"/>
+<path d="M-12 237Q89 176 163 237Z" fill="#312338"/>
+</g>
+</svg>
+</template>
+<script>
+const main=document.querySelector('main'),cover=document.querySelector('#cover').innerHTML
+const modes=['pace','words','atlas']
+let voice=0,editing=false,animation
+let mode=modes.includes(location.hash.slice(1))?location.hash.slice(1):'pace',page,pace,specific,saved,draft,origin,previous
+const paceNames=['Slow','Steady','Quick'],parts=['slow right down','stay exactly there','use a lighter touch']
+const lines=['a little slower','at this pace','a little faster']
+const prefix=()=>voice?(pace===1?'Could we keep going':'Could we go'):(pace===1?'I like':'I like it')
+const ending=()=>!voice&&pace===1?'this pace':lines[pace]
+const sentence=()=>prefix()+' '+ending()+(voice?'?':'.')
+const phrase=()=>origin==='words'?'I love when you '+parts[specific]+'. Can we do more of that?':sentence()
+const button=(label,to,cls='link')=>`<button class="${cls}" data-to="${to}">${label}</button>`
+const privacy=`<footer>For adults · No account needed<br>${button('What stays private?','privacy','')}</footer>`
+const title='<h1>Notice &amp; Name</h1>'
+const browse=button('Browse the Atlas','atlas')
+function wave(i){
+ const period=[222,135,84][i]
+ const path=(phase,amp)=>Array.from({length:158},(_,n)=>{
+ const x=n*4-246,y=88+amp*Math.sin((x-176)*2*Math.PI/period+phase)
+ return (n?'L':'M')+x+' '+y.toFixed(2)}).join('')
+ const star=(x,y,r)=>`<path transform="translate(${x} ${y}) scale(${r})" d="M0 -7 Q1 -1 6 0Q1 1 0 7Q-1 1 -6 0Q-1 -1 0 -7" fill="#ffcf7e"/>`
+ return `<svg viewBox="0 0 352 176" aria-hidden="true" style="background:#312338;border-radius:22px">
+ <defs><radialGradient id="glow"><stop stop-color="#ffcf7e" stop-opacity=".55"/><stop offset="1" stop-color="#ee674c" stop-opacity="0"/></radialGradient></defs>
+ ${star(34,32,.8)+star(302,142,1)+star(266,22,.55)+star(100,151,.5)}
+ <g id="ribbons">${['#b6dec5','#ff9775'].map((color,k)=>Array.from({length:16},(_,j)=>`<path d="${path((k?-1:1)*j*.052,(k?1:-1)*(36+j*1.4))}" fill="none" stroke="${color}" opacity="${.24+.042*j}" stroke-width="${j===15?2:1}"/>`).join('')).join('')}
+ </g><g transform="translate(176 88)"><circle r="56" fill="url(#glow)"/><circle r="20" stroke="#ffcf7e" fill="none" opacity=".6"/><circle r="10" fill="#ffcf7e"/></g></svg>`
+}
+function speak(){
+
+ document.querySelector('#line').innerHTML=`<span>“${prefix()} <em>${ending()}${voice?'?':'.'}</em>”</span>`
+}
+function preview(i,play=false){
+ document.querySelector('#drawing').innerHTML=wave(i)
+ speak()
+ if(play&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+ const count=[1,3,7][i]
+ animation=document.querySelector('#ribbons').animate([{transform:'translateX(0)'},{transform:'translateX('+[222,135,84][i]+'px)'}],{duration:4000/count,iterations:count})
+ }
+}
+const options=(arr,choice,cls)=>`<div class="${cls}">${arr.map((s,i)=>`<button data-i="${i}" aria-pressed="${i===choice}">${s}</button>`).join('')}</div>`
+const cards=[
+ ['The Map','Explore the clitoris','map','var(--green)','<path d="M9 41Q25 -21 41 41M17 41Q25 2 33 41"/><circle cx="25" cy="12" r="3" fill="currentColor"/>'],
+ ['The Language of Touch','Try a change of pace','pace','var(--purple)','<path d="M3 26Q14 0 25 26T47 26 M3 33Q14 7 25 33T47 33"/>'],
+ ['Asking','Find words for a partner','words','var(--tint)','<path d="M7 10H43V33H23L14 41V33H7ZM16 21H34"/>']]
+function render(next){
+ page=next
+ if(animation)animation.cancel()
+ let body=''
+ if(page==='pace'){
+ origin=page
+ body=title+'<p class="intro">A private place to explore pleasure and put it into words.</p><button id="drawing" aria-label="Try the next pace"></button><p class="eyebrow">Try a change of pace</p>'+options(paceNames,pace,'choices')+'<div class="voice"><button data-v="0" aria-pressed="'+!voice+'">For myself</button><button data-v="1" aria-pressed="'+!!voice+'">To ask</button></div><blockquote id="line" aria-live="polite"></blockquote>'+button('Make it mine','edit','primary')+browse
+ }else if(page==='words'){
+ origin=page
+ body=title+'<p class="intro">Try asking for something you like.</p><blockquote class="bubble" aria-live="polite"></blockquote><h2>Change one thing</h2>'+options(parts,specific,'stack')+button('Make it mine','edit','primary')+browse
+ }else if(page==='atlas'){
+ body=cover+'<div style="height:20px"></div>'+title+'<p class="intro">A private atlas of pleasure. Where would you like to begin?</p><div>'+cards.map(([name,desc,to,color,art])=>`<button class="card" data-to="${to}" style="background:${color}"><svg viewBox="0 0 50 50" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round">${art}</g></svg><span>${name}<small>${desc}</small></span></button>`).join('')+'</div>'+button('Look around first','today')
+ }else if(page==='edit'){
+ body=cover+'<div class="eyebrow">Yours · My language</div><h1>Make it mine</h1><p class="intro">Say it your way, or leave it as it is.</p><textarea rows="4" aria-label="Your words"></textarea><p class="intro">This demo forgets your words on reload. Nothing is sent.</p>'+button(editing?'Keep changes':saved?'Replace kept phrase':'Keep in Yours','kept','primary')+button('Cancel',editing?'kept':origin)
+ }else if(page==='kept'){
+ body=cover+'<div class="eyebrow">Yours · My language</div><h1>Kept for now</h1><blockquote class="bubble"></blockquote>'+button('Edit my words','edit','primary')+button('Remove phrase','remove')+browse
+ }else if(page==='privacy'){
+ body=cover+'<div class="eyebrow">Privacy</div><h1>What stays private?</h1><p class="intro">In the app, trying a drawing leaves no record of what you like. Words you keep stay on this device. Anyone who can open the unlocked app can read them.</p><p class="intro">This prototype keeps examples in memory only. Reload to clear them.</p>'+button('Back',previous,'primary')
+ }else if(page==='today'){
+ body=cover+'<div class="eyebrow">Today</div><h1>Notice one moment of warmth in your body today that has nothing to do with sex.</h1>'+browse
+ }else{
+ body=cover+'<div class="eyebrow">The Map</div><h1>The whole clitoris</h1><p class="intro">The drawing in the app lets you uncover the parts beneath the skin.</p><small>Preview ends here</small>'+browse
+ }
+ main.innerHTML=body+(['atlas','pace','words'].includes(page)&&page!==mode?button('Back to welcome',mode):'')+(saved&&page!=='kept'&&page!=='edit'&&page!=='privacy'?button('View kept phrase','kept'):'')+(!['privacy','edit'].includes(page)?privacy:'')
+ if(page==='pace')preview(pace)
+ if(page==='words')main.querySelector('blockquote').textContent='“'+phrase()+'”'
+ if(page==='kept')main.querySelector('blockquote').textContent='“'+saved+'”'
+ if(page==='edit'){
+ const field=main.querySelector('textarea')
+ field.value=draft
+ field.oninput=()=>{draft=field.value;main.querySelector('.primary').disabled=!draft.trim()}
+ }
+ main.focus({preventScroll:true});scrollTo(0,0)
+}
+function restart(){
+ editing=false;voice=0;pace=1;specific=0;saved='';draft=''
+ document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode))
+ render(mode)
+}
+document.querySelector('nav').onclick=e=>{
+ if(!e.target.closest('button'))return
+ mode=e.target.dataset.mode||mode
+ history.replaceState(null,'','#'+mode)
+ restart()
+}
+main.onclick=e=>{
+ const b=e.target.closest('button')
+ if(!b)return
+ if(b.id==='drawing'){main.querySelector('[data-i="'+((pace+1)%3)+'"]').click();return}
+ if(b.dataset.v!==undefined){
+ voice=+b.dataset.v
+ b.parentNode.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',b===el))
+ speak()
+ return
+ }
+ if(b.dataset.i!==undefined){
+ b.parentNode.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',b===el))
+ if(page==='pace'){pace=+b.dataset.i;preview(pace,true)}
+ else{specific=+b.dataset.i;main.querySelector('blockquote').textContent='“'+phrase()+'”'}
+ return
+ }
+ let to=b.dataset.to
+ if(to==='privacy')previous=page
+ if(to==='edit'){editing=page==='kept';draft=editing?saved:phrase()}
+ if(page==='edit'&&to==='kept'&&b.classList.contains('primary'))saved=draft.trim()
+ if(to==='remove'){saved='';to=mode}
+ render(to)
+}
+restart()
+</script>
+</html>

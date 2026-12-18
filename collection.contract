@@ -48,6 +48,7 @@ members App
     removing = ""
     finishPractice()
   action cancelEntry
+    blur()
     if saving == "revision"
       saving = ""
     resetEditor()

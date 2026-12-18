@@ -1,18 +1,50 @@
 epoch "2026-11-13T12:00:00Z"
 time-zone "Europe/London"
 
-test "the welcome begins with the map and is not shown again"
+test "trying a pace changes the words without saving a preference"
   expect tree has "welcome"
-  tap "welcome-begin"
-  clock settle
-  expect text "concept-name" == "The Whole Clitoris"
+  expect tree missing "prompt"
+  expect text "pace-line" == "“I like this pace.”"
+  tap "pace-stage"
+  expect text "pace-line" == "“I like it a little faster.”"
+  tap "pace-0"
+  tap "pace-ask"
+  expect text "pace-line" == "“Could we go a little slower?”"
+  tap "make-mine"
+  expect tree has "phrase-draft"
+  tap "phrase-cancel"
+  expect text "pace-line" == "“Could we go a little slower?”"
+  tap "pace-details"
+  expect tree has "pace-privacy"
+  tap "welcome-today"
+  expect tree has "prompt"
   expect state remembered == ""
   reload
-  tap "tab-today"
   expect tree missing "welcome"
+  tap "pace-replay"
+  expect text "pace-line" == "“I like this pace.”"
+
+test "the first phrase belongs to the language of touch"
+  tap "pace-0"
+  tap "pace-ask"
+  tap "make-mine"
+  tap "phrase-save"
+  clock data
+  expect tree has "phrase-saved"
+  expect tree missing "welcome"
+  tap "tab-yours"
+  clock settle
+  expect text "mine-1" == "Could we go a little slower?"
+  expect text "source-1" == "The Language of Touch"
 
 test "today offers one prompt and its idea"
-  tap "welcome-dismiss"
+  tap "welcome-atlas"
+  clock settle
+  expect tree has "atlas-asking"
+  tap "tab-today"
+  clock settle
+  expect tree missing "welcome"
+  expect tree has "today-words"
   expect text "prompt" == "When you feel something good, notice whether it stays in one place or travels."
   tap "prompt-concept"
   clock settle

@@ -131,11 +131,6 @@ component EntryEditor
         for c in lib.concepts.filter(c => c.id == firstDrawing(editingTopic)) key=c.id
           text c.reflect class=Body color="ink.soft" testId="journal-prompt"
       textarea value=replacement input=revise disabled=busy aria-label=(editingPhrase ? "Your phrase" : "Your reflection") placeholder=(editingPhrase ? "What would you like to say?" : "What did you notice?") testId=(editingPhrase ? "phrase-draft" : "reflection-draft") min-height=124
-      text "Topic" class=Label
-      TopicPicker(selected=editingTopic, choose=fileUnder, all=false)
-      if editingPhrase
-        text "Intent (optional)" class=Label
-        IntentPicker(selected=editingIntent, choose=tagIntent, all=false)
       text "Saved on this device only." class=Label
       if saving == "revision" and writeError != ""
         text writeError role="alert" testId="revision-error"
@@ -144,6 +139,11 @@ component EntryEditor
           text (editingId == "new" ? "Keep in Yours" : "Save changes")
         button press=cancelEntry disabled=busy testId=(editingPhrase ? "phrase-cancel" : "reflection-cancel")
           text "Cancel"
+      text "Topic" class=Label
+      TopicPicker(selected=editingTopic, choose=fileUnder, all=false)
+      if editingPhrase
+        text "Intent (optional)" class=Label
+        IntentPicker(selected=editingIntent, choose=tagIntent, all=false)
 
 component EntryActions
   inject

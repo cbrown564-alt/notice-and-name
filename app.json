@@ -5,6 +5,9 @@
   "id": "com.noticeandname.app",
   "start_url": "/",
   "display": "standalone",
+  "icons": [
+    { "src": "assets/Pace.png", "sizes": "1024x1024", "type": "image/png" }
+  ],
   "app": {
     "id": "com.noticeandname.app",
     "name": "Notice & Name"

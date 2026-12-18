@@ -60,7 +60,8 @@ test "asking keeps only a confirmed draft and supports editing and removal"
   expect tree missing "mine-1"
 
 test "partner path has its own order, optional resume and a way back"
-  tap "welcome-words"
+  tap "welcome-today"
+  tap "today-words"
   clock settle
   expect text "concept-name" == "Asking"
   expect tree missing "next-concept"

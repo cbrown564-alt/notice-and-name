@@ -1,0 +1,122 @@
+// A first taste of The Language of Touch. The trace and the words are
+// transient. Only an explicit Keep in Yours writes a phrase.
+use Display, Serif from "./kit.contract"
+use Draft from "../shapes.contract"
+use Writer from "../writing.contract"
+
+fn paceLine(p: number, ask: bool): string = ask ? (p == 0 ? "Could we go a little slower?" : p == 1 ? "Could we keep going at this pace?" : "Could we go a little faster?") : (p == 0 ? "I like it a little slower." : p == 1 ? "I like this pace." : "I like it a little faster.")
+
+// One period, repeated across the frame. Each half-wave ends on the
+// centre line with the same slope as the next half-wave begins.
+fn period(w: number, h: number): string = `c${w * 0.18} ${h} ${w * 0.32} ${h} ${w * 0.5} 0s${w * 0.32} ${0 - h} ${w * 0.5} 0`
+fn ribbon(w: number, h: number, offset: number): string = `M${176 - w * 4 + offset} 78${period(w, h)}${period(w, h)}${period(w, h)}${period(w, h)}${period(w, h)}${period(w, h)}${period(w, h)}`
+
+keyframes pace-slow
+  from translate="-224px 0px"
+  to translate="0px 0px"
+
+keyframes pace-steady
+  from translate="-140px 0px"
+  to translate="0px 0px"
+
+keyframes pace-quick
+  from translate="-88px 0px"
+  to translate="0px 0px"
+
+keyframes pace-light
+  50% opacity=0.45
+
+component Pace
+  inject
+    still: bool
+    drafts: Draft[]
+    editDraft: action
+  props
+    compact: bool
+    slot: string
+    browse: action
+    finish: action
+  state pace = 1
+  state ask = false
+  state plays = 0
+  state details = false
+  derive editing = drafts.map(d => d.slot).includes(slot)
+  derive line = paceLine(pace, ask)
+  derive widthOfWave = pace == 0 ? 224 : pace == 1 ? 140 : 88
+  derive motion = pace == 0 ? "pace-slow 3600ms linear" : pace == 1 ? "pace-steady 1200ms linear 3" : "pace-quick 600ms linear 6"
+  action play(p: number)
+    if pace != p
+      haptic("selection")
+    pace = p
+    plays = plays + 1
+  action voice(v: bool)
+    if ask != v
+      haptic("selection")
+    ask = v
+  action privacy
+    let show = not details
+    details = show
+    if show
+      scrollIntoView("pace-privacy", block="nearest")
+  action write
+    editDraft(slot, line)
+    scrollIntoView("pace-start", block="start", behavior="instant")
+  view
+    column id="pace-start" gap=(compact ? 7 : 12) testId="welcome" max-width="26rem" width="100%" margin="0 auto"
+      column gap=6 align-items="center"
+        text "Notice & Name" role="heading" aria-level=2 class=Display font-size="min(-exact-large-title, 46px)" text-align="center"
+        if not editing
+          text "A private place to explore pleasure and put it into words." color="ink.soft" text-align="center" text-wrap="balance" line-height=1.4
+      if editing
+        Writer(slot=slot, initial=line, conceptId="touch-language", phrase=true)
+      else
+        button appearance="none" padding=0 width="100%" display="block" press=play((pace + 1) % 3) testId="pace-stage" aria-label="Try the next pace" -exact-press-scale=(still ? 1 : 0.985)
+          svg viewBox="0 0 352 156" width="100%" display="block" aria-hidden=true
+            defs
+              clipPath id="pace-frame"
+                rect width=352 height=156 rx=22
+              radialGradient id="pace-glow"
+                stop offset=0 stop-color="cover.gold" stop-opacity=0.65
+                stop offset=1 stop-color="cover.coral" stop-opacity=0
+            g clip-path="url(#pace-frame)"
+              rect width=352 height=156 fill="cover.night"
+              path d="M34 17Q35 24 40 25Q35 26 34 33Q33 26 28 25Q33 24 34 17ZM303 122Q304 130 311 131Q304 132 303 140Q302 132 295 131Q302 130 303 122Z" fill="cover.gold"
+              circle cx=96 cy=136 r=2 fill="cover.gold"
+              circle cx=263 cy=19 r=1.8 fill="cover.gold"
+              for k in [plays] key=k
+                g fill="none" animation=(still or k == 0 ? "none" : motion)
+                  for j in range(12) key=j
+                    path d=ribbon(widthOfWave, 44 + j * 2.1, j * widthOfWave * 0.011) stroke="cover.mint" stroke-width=(j == 11 ? 1.8 : 1) opacity=(0.27 + j * 0.055)
+                    path d=ribbon(widthOfWave, -44 - j * 2.1, 0 - j * widthOfWave * 0.011) stroke=(j < 6 ? "cover.coral" : "cover.peach") stroke-width=(j == 11 ? 1.8 : 1) opacity=(0.27 + j * 0.055)
+                circle cx=176 cy=78 r=60 fill="url(#pace-glow)" animation=(still or k == 0 ? "none" : "pace-light 1200ms ease-in-out 3")
+              circle cx=176 cy=78 r=20 fill="none" stroke="cover.gold" opacity=0.65
+              circle cx=176 cy=78 r=10 fill="cover.gold"
+        text "Try a change of pace" color="ember.deep" font-weight=600 font-size="0.9375rem" text-align="center"
+        // Switch fill and label together when the system changes appearance.
+        row background-color="paper.sunk" padding=4 border-radius=18 gap=4 flex-wrap="wrap"
+          for p in range(3) key=p
+            button appearance="none" press=play(p) testId=`pace-${p}` aria-pressed=(pace == p) flex="1 1 4.5rem" min-width=0 box-sizing="border-box" min-height=44 padding="8px 4px" border-radius=14 font-weight=600
+              background-color=(p == pace ? "paper" : "transparent") color=(p == pace ? "ember.deep" : "ink")
+              text (p == 0 ? "Slow" : p == 1 ? "Steady" : "Quick")
+        column gap=4
+          row justify-content="center" flex-wrap="wrap" gap=6
+            for v in [false, true] key=v
+              button appearance="none" press=voice(v) aria-pressed=(ask == v) testId=(v ? "pace-ask" : "pace-self") box-sizing="border-box" min-height=44 padding="8px 12px" font-size="0.9375rem" font-weight=600 color=(ask == v ? "ember.deep" : "ink.soft")
+                border-bottom="2px solid" border-bottom-color=(ask == v ? "ember.deep" : "transparent")
+                text (v ? "To ask" : "For myself")
+          column min-height=(compact ? 56 : 66) justify-content="center"
+            text `“${line}”` class=Serif font-size="min(-exact-title1, 36px)" line-height=1.3 text-align="center" text-wrap="balance" aria-live="polite" testId="pace-line"
+        column gap=2
+          button appearance="none" press=write background-color="ink" color="paper" border-radius=16 box-sizing="border-box" min-height=50 padding=12 font-weight=600 testId="make-mine" -exact-press-scale=(still ? 1 : 0.98)
+            text "Make it mine"
+          row justify-content="center" flex-wrap="wrap" gap=6
+            button press=browse appearance="none" color="ember.deep" box-sizing="border-box" min-height=44 padding=10 font-weight=600 testId="welcome-atlas"
+              text "Browse the Atlas"
+            button press=finish appearance="none" color="ember.deep" box-sizing="border-box" min-height=44 padding=10 font-weight=600 testId="welcome-today"
+              text "Go to Today"
+        column align-items="center"
+          text "For adults · No account needed" font-size="0.875rem" color="ink.soft" text-align="center"
+          button press=privacy appearance="none" color="ink.soft" box-sizing="border-box" min-height=44 padding=8 font-size="0.875rem" font-weight=600 aria-expanded=details testId="pace-details"
+            text (details ? "Hide privacy details" : "What stays private?")
+          if details
+            text "Trying a pace saves nothing. Words you keep stay on this device. Anyone who opens the unlocked app can read them." id="pace-privacy" testId="pace-privacy" color="ink.soft" line-height=1.4 text-align="center"

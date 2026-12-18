@@ -7,7 +7,7 @@ use Chevron, Display, Label, Serif from "./instruments/kit.contract"
 use TabMark, ResponseMark, KeepMark, MarkButton from "./instruments/marks.contract"
 use Glyph, GlyphLink from "./instruments/glyphs.contract"
 use Collection from "./yours.contract"
-use Emblem from "./instruments/emblem.contract"
+use Pace from "./instruments/pace.contract"
 
 use privacyStatus, PrivacyStatus, changeLock, LockResult from "@notice/privacy"
 
@@ -81,6 +81,7 @@ component App
   state remembered = "" persist
   state position = "" persist
   state welcomed = false persist
+  state replay = false
   derive still = media.prefersReducedMotion
   // Room for the instrument beside the words.
   derive wide = media.width >= 1040
@@ -147,6 +148,7 @@ component App
   action pick(name: string)
     justErased = false
     if name != nav.tab
+      blur()
       haptic("selection")
     nav = select(nav, name)
   action follow(url: string)
@@ -167,15 +169,18 @@ component App
     drafts = drafts.filter(d => d.slot != slot).concat([Draft(slot=slot, text=body)])
     saved = ""
   action discard(slot: string)
+    blur()
     drafts = drafts.filter(d => d.slot != slot)
   action commitDraft(slot: string, id: string, conceptId: string, body: string, phrase: bool)
     if not busy and not unavailable and body.trim() != ""
+      blur()
       saving = slot
       submitted = body
       send noted = writeEntry(id, phrase ? "phrase" : "note", conceptId, body.trim(), day, slot == "revision" ? editingTopic : "", slot == "revision" ? editingIntent : "")
   action afterWrite
     if match noted { case some(r) => r.ok, case none => false }
-      drafts = drafts.filter(d => d.slot != saving or d.text != submitted)
+      let remaining = drafts.filter(d => d.slot != saving or d.text != submitted)
+      drafts = remaining
       if saving == "revision"
         entrySaved()
       else if saving == "remove"
@@ -183,6 +188,8 @@ component App
       else if editingId == ""
         topic = ""
         selectSection("map")
+      if saving.slice(0, 5) == "pace-" and not remaining.map(d => d.slot).includes(saving)
+        finishPace()
       saved = saving
       saving = ""
     submitted = ""
@@ -204,11 +211,16 @@ component App
   action findWords
     welcomed = true
     nav = open(nav, "/paths/partner/asking")
-  action begin
+  action tryPace
+    replay = true
+    scrollIntoView("today-start", block="start", behavior="instant")
+  action finishPace
     welcomed = true
-    nav = go(nav, "/today/clitoral-structure")
-  action dismiss
-    welcomed = true
+    replay = false
+    scrollIntoView("today-start", block="start", behavior="instant")
+  action browseAtlas
+    finishPace()
+    nav = open(nav, "/atlas")
   action erase
     if not busy
       send erased = eraseNotes()
@@ -226,12 +238,13 @@ component App
       saving = ""
       saved = ""
       submitted = ""
+      replay = false
       welcomed = false
       justErased = true
       clearCollection()
       aReset("")
   view
-    main viewport-fit="cover" navigationKey=`${top(nav).id}` navigationBack="back" navigate=follow testId="app" width="100%" height="100%"
+    main viewport-fit="cover" interactive-widget="resizes-content" navigationKey=`${top(nav).id}` navigationBack="back" navigate=follow testId="app" width="100%" height="100%"
       display="flex" flex-direction="column" position="relative" background-color="paper" color="ink"
       if not privacy.ready
         column padding=24 gap=16 background-color="paper" color="ink"
@@ -273,7 +286,7 @@ component App
                               link href=`/paths/${w.id}/${id}` testId=`step-${id}` display="flex" align-items="center" gap=14 padding="1px 0" text-decoration="none" color="ink"
                                 Glyph(id=id, chapter=chapterOf(lib, id))
                                 column gap=4 flex=1 min-width=0
-                                  text nameOf(lib, id) class=Serif font-size="min(-exact-title3, 32px)" font-weight=600
+                                  text nameOf(lib, id) font-weight=600 font-size="min(-exact-title3, 32px)"
                                   if remembered == w.id and position == id
                                     text "Last opened" color="sage.deep"
                                 Chevron()
@@ -296,57 +309,48 @@ component App
                                     ResponseMark(status=statusOf(c.id, resonates, curious, passed))
                                   Chevron()
                     else if e.name == "today"
-                      column class=Page max-width="48rem" padding="18px 20px 56px" gap=32
-                        if not welcomed
-                          column gap=20 testId="welcome"
-                            Emblem()
-                            column gap=10 align-items="center"
-                              text "Notice & Name" role="heading" aria-level=2 class=Display font-size="min(-exact-large-title, 48px)" text-align="center"
-                              text "A private place to explore pleasure and put what you like into words." class=Lead color="ink.soft" text-align="center" max-width="30rem" text-wrap="balance"
-                            row gap=12 flex-wrap="wrap"
-                              button -exact-press-scale=(still ? 1 : 0.98) press=findWords appearance="none" testId="welcome-words" display="flex" align-items="center" gap=14 background-color="ember.glow" border-radius=18 padding=16 flex="1 1 17rem" min-width=0 color="ink"
-                                Glyph(id="asking", chapter="saying")
-                                text "Find words for a partner" flex=1 text-align="left" class=Serif font-size="min(-exact-title3, 32px)" font-weight=600
+                      column class=Page id="today-start" max-width="48rem" padding="14px 20px 36px" gap=24
+                        if not welcomed or replay
+                          Pace(compact=media.width < 360, slot=`pace-${e.id}`, browse=browseAtlas, finish=finishPace)
+                        else
+                          if saved == `pace-${e.id}`
+                            text "Your phrase was saved in Yours." color="sage.deep" aria-live="polite" testId="phrase-saved"
+                          button press=findWords appearance="none" color="ink" display="flex" align-items="center" gap=14 padding=14 background-color="ember.glow" border-radius=18 testId="today-words"
+                            Glyph(id="asking", chapter="saying")
+                            text "Build a request" flex=1 text-align="left" font-weight=600 font-size="1rem"
+                            Chevron()
+                          for w in lib.pathways.filter(x => x.id == remembered) key=w.id
+                            column class=Card gap=8
+                              text w.name font-weight=600 font-size="min(-exact-title3, 32px)"
+                              if w.conceptIds.includes(position)
+                                link href=`/paths/${w.id}/${position}` testId="resume" color="ember.deep"
+                                  text `Return to ${nameOf(lib, position)}`
+                              link href=`/paths/${w.id}` color="ember.deep"
+                                text "See all ideas in this path"
+                          for p in lib.prompts.slice(promptAt, promptAt + 1) key=p.id
+                            column gap=12
+                              text p.text role="heading" aria-level=2 class=Serif font-size="min(-exact-title1, 40px)" line-height=1.3 testId="prompt"
+                              text day font-size="0.9375rem" color="ink.soft"
+                              link href=`/today/${p.conceptId}` testId="prompt-concept" class=GlyphLink -exact-press-scale=(still ? 1 : 0.98)
+                                Glyph(id=p.conceptId, chapter=chapterOf(lib, p.conceptId))
+                                column flex=1 min-width=0 gap=2
+                                  text "Today's idea" font-size="0.9375rem" font-weight=600 color="ink.soft"
+                                  text nameOf(lib, p.conceptId) class=Serif font-size="min(-exact-body, 30px)" font-weight=600
                                 Chevron()
-                              button -exact-press-scale=(still ? 1 : 0.98) press=begin appearance="none" testId="welcome-begin" display="flex" align-items="center" gap=14 background-color="sage.soft" border-radius=18 padding=16 flex="1 1 17rem" min-width=0 color="ink"
-                                Glyph(id="clitoral-structure", chapter="touch")
-                                text "Explore my anatomy" flex=1 text-align="left" class=Serif font-size="min(-exact-title3, 32px)" font-weight=600
-                                Chevron()
-                            column align-items="center" gap=6
-                              button press=dismiss appearance="none" color="ember.deep" min-height=44 box-sizing="border-box" padding="12px 14px" font-weight=600 font-size="1rem" testId="welcome-dismiss"
-                                text "Look around first"
-                              text "For adults. No account needed." font-size="0.9375rem" color="ink.soft" text-align="center"
-                            box height=1 background-color="paper.sunk"
-                        for w in lib.pathways.filter(x => x.id == remembered) key=w.id
-                          column class=Card gap=8
-                            text w.name class=Serif font-size="min(-exact-title3, 32px)" font-weight=600
-                            if w.conceptIds.includes(position)
-                              link href=`/paths/${w.id}/${position}` testId="resume" color="ember.deep"
-                                text `Return to ${nameOf(lib, position)}`
-                            link href=`/paths/${w.id}` color="ember.deep"
-                              text "See all ideas in this path"
-                        for p in lib.prompts.slice(promptAt, promptAt + 1) key=p.id
                           column gap=12
-                            text p.text role="heading" aria-level=2 class=Serif font-size="min(-exact-title1, 40px)" line-height=1.3 testId="prompt"
-                            text day font-size="0.9375rem" color="ink.soft"
-                            link href=`/today/${p.conceptId}` testId="prompt-concept" class=GlyphLink -exact-press-scale=(still ? 1 : 0.98)
-                              Glyph(id=p.conceptId, chapter=chapterOf(lib, p.conceptId))
-                              column flex=1 min-width=0 gap=2
-                                text "Today's idea" font-size="0.9375rem" font-weight=600 color="ink.soft"
-                                text nameOf(lib, p.conceptId) class=Serif font-size="min(-exact-body, 30px)" font-weight=600
-                              Chevron()
-                        column gap=12
-                          column gap=4
-                            text "Paths" role="heading" aria-level=2 class=Display font-size="min(-exact-title1, 40px)"
-                          for w in lib.pathways key=w.id
-                            box height=1 background-color="paper.sunk"
-                            link href=`/paths/${w.id}` testId=`path-${w.id}` display="flex" align-items="center" gap=16 padding="8px 0" text-decoration="none" color="ink"
-                              for id in w.conceptIds.slice(0, 1) key=id
-                                Glyph(id=(w.id == "partner" ? "asking" : id), chapter=chapterOf(lib, id))
-                              column gap=4 flex=1 min-width=0
-                                text w.name class=Serif font-size="min(-exact-title3, 32px)" font-weight=600
-                                text w.summary font-size="0.9375rem" line-height=1.4 color="ink.soft"
-                              Chevron()
+                            column gap=4
+                              text "Guided paths" role="heading" aria-level=2 class=Display font-size="min(-exact-title1, 40px)"
+                            for w in lib.pathways key=w.id
+                              box height=1 background-color="paper.sunk"
+                              link href=`/paths/${w.id}` testId=`path-${w.id}` display="flex" align-items="center" gap=16 padding="8px 0" text-decoration="none" color="ink"
+                                for id in w.conceptIds.slice(0, 1) key=id
+                                  Glyph(id=(w.id == "partner" ? "asking" : id), chapter=chapterOf(lib, id))
+                                column gap=4 flex=1 min-width=0
+                                  text w.name font-weight=600 font-size="min(-exact-title3, 32px)"
+                                  text `${w.conceptIds.length} ${w.conceptIds.length == 1 ? "idea" : "ideas"} · ${w.summary}` font-size="0.9375rem" line-height=1.4 color="ink.soft"
+                                Chevron()
+                          button press=tryPace appearance="none" min-height=44 color="ember.deep" font-weight=600 testId="pace-replay"
+                            text "Try Pace again"
                     else
                       column class=Page id="collection-start"
                         Collection(lib=lib, loading=pending(notes))

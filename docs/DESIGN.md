@@ -183,7 +183,10 @@ Before public release, complete the review and device checks below.
 
 ## Private companion · 17 December 2026
 
-The first visit offers a choice of finding words, exploring anatomy or browsing.
+The first visit opens Pace. Readers can try a different speed, see how
+to ask for it, browse the Atlas or go to Today. On Today, **Build a request**
+opens Asking directly. Under **Guided paths**, **Find words for a partner**
+opens the full list of seven ideas. The labels distinguish doing from browsing.
 Build a request in Asking, choose **Make it mine**, then edit or cancel. **Keep
 in Yours** saves the exact wording, separate from the example bookmarks in
 Say it. The Language of Touch offers the same choice after an adjustment.

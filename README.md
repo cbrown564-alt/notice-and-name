@@ -23,8 +23,10 @@ and no canvas. Every picture is code in `instruments/`.
 - **Words to keep.** Each concept ends in sentences you can say (to yourself,
   to ask, to set a boundary, to get curious, to reassure), a private note, and
   a place to say whether it resonates.
-- **Today.** Start with a drawing or a request, revisit the daily prompt,
-  or browse five paths. Remember one path and its last lesson if you choose.
+- **Today.** Try a change of pace and see how it sounds as a request.
+  Browse the Atlas or go to Today to build a request in three steps,
+  revisit the daily prompt (14 in rotation) or browse five guided paths.
+  Remember one path and its last lesson if you choose.
 - **Yours.** Pick a topic on the personal map to find the phrases, notes,
   reactions and examples you kept. Open **My language** to edit or rehearse
   a phrase. Open **Journal** to reflect and read earlier notes on that topic.
