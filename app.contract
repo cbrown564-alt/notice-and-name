@@ -179,14 +179,14 @@ component App
   action discard(slot: string)
     blur()
     drafts = drafts.filter(d => d.slot != slot)
-  action commitDraft(slot: string, id: string, conceptId: string, body: string, phrase: bool)
+  action commitDraft(slot: string, id: string, conceptId: string, body: string, phrase: bool, phraseIntent: string)
     if not busy and not unavailable and body.trim() != ""
       blur()
       saving = slot
       savingChapter = slot == "revision" ? editingTopic : chapterOf(lib, conceptId) != "" ? chapterOf(lib, conceptId) : phrase ? "saying" : "attention"
       savingPhrase = phrase
       submitted = body
-      send noted = writeEntry(id, phrase ? "phrase" : "note", conceptId, body.trim(), day, slot == "revision" ? editingTopic : "", slot == "revision" ? editingIntent : "")
+      send noted = writeEntry(id, phrase ? "phrase" : "note", conceptId, body.trim(), day, slot == "revision" ? editingTopic : "", phrase ? phraseIntent : "")
   action afterWrite
     if match noted { case some(r) => r.ok, case none => false }
       let remaining = drafts.filter(d => d.slot != saving or d.text != submitted)
@@ -446,7 +446,7 @@ component App
                           row
                             button disabled=busy commandfor="erase-all" command="show-modal" testId="erase-open"
                               text "Erase everything"
-                          text "Notice & Name is education, not medical advice. Pain that persists, bleeding, or a sudden change is worth taking to a clinician." font-size="0.9375rem" line-height=1.45 color="ink.soft" testId="scope-note"
+                          text "Notice & Name is education, not medical advice. Bodies vary across life stages, medications and surgeries; pain that persists, bleeding, or a sudden change is worth taking to a clinician." font-size="0.9375rem" line-height=1.45 color="ink.soft" testId="scope-note"
         if saving == "remove" and writeError != ""
           text writeError role="alert" padding=10
         dialog id="erase-all" role="alertdialog" aria-label="Erase all saved entries, choices and open drafts? This cannot be undone."

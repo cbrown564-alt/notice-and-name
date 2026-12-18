@@ -20,21 +20,23 @@ component Writer
     conceptId: string
     initial: string
     phrase: bool
+    intent: string
+    prefix: string
   derive active = drafts.map(d => d.slot).includes(slot)
   derive body = match first(drafts.filter(d => d.slot == slot)) { case some(d) => d.text, case none => "" }
   view
     column gap=10
       if phrase and not active
         if saved == slot
-          text "Your last phrase was saved in Yours." aria-live="polite" color="sage.deep" testId="phrase-saved" text-align="center"
+          text "Your last phrase was saved in Yours." aria-live="polite" color="sage.deep" testId=(prefix == "" ? "phrase-saved" : `adapt-saved-${prefix}`) text-align="center"
         row justify-content="center"
-          button press=editDraft(slot, initial) buttonStyle="filled" testId="make-mine"
+          button press=editDraft(slot, initial) buttonStyle="filled" testId=(prefix == "" ? "make-mine" : `adapt-${prefix}`)
             text "Make it mine"
       else
         if phrase
           text "In your words" class=Label
         textarea value=body input=editDraft(slot) placeholder=(phrase ? "How would you say it?" : "A private note")
-          aria-label=(phrase ? "Your phrase" : "Private note") testId=(phrase ? "phrase-draft" : "note-draft") min-height=116
+          aria-label=(phrase ? "Your phrase" : "Private note") testId=(not phrase ? "note-draft" : prefix == "" ? "phrase-draft" : `adapt-draft-${prefix}`) min-height=116
         if phrase
           text "Only the words you keep go into Yours. Nothing is sent." font-size="0.9375rem" color="ink.soft"
         if unavailable
@@ -42,10 +44,10 @@ component Writer
           button press=retry
             text "Try again"
         else if saving == slot and writeError != ""
-          text writeError role="alert" testId="write-error"
+          text writeError role="alert" testId=(prefix == "" ? "write-error" : `adapt-error-${prefix}`)
         row gap=8 flex-wrap="wrap"
-          button press=commitDraft(slot, "", conceptId, body, phrase) disabled=(body.trim() == "" or busy or unavailable) buttonStyle="filled" testId=(phrase ? "phrase-save" : "note-save")
+          button press=commitDraft(slot, "", conceptId, body, phrase, intent) disabled=(body.trim() == "" or busy or unavailable) buttonStyle="filled" testId=(not phrase ? "note-save" : prefix == "" ? "phrase-save" : `adapt-save-${prefix}`)
             text (not phrase ? "Keep note" : "Keep in Yours")
           if phrase
-            button press=discard(slot) disabled=busy testId="phrase-cancel"
+            button press=discard(slot) disabled=busy testId=(prefix == "" ? "phrase-cancel" : `adapt-cancel-${prefix}`)
               text "Cancel"

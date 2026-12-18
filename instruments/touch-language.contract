@@ -223,7 +223,7 @@ component TouchLanguage
                 TlTip(x=0, y=0, r=size, alpha=alpha, core=core)
       Caption(line=tlLine(pressure, pace, pattern, place))
       if explored
-        Writer(slot=`phrase-${uid}`, initial=tlSentence(pressure, pace, pattern, place), conceptId="touch-language", phrase=true)
+        Writer(slot=`phrase-${uid}`, initial=tlSentence(pressure, pace, pattern, place), conceptId="touch-language", phrase=true, intent="", prefix="")
       column gap=12 align-items="center"
         column gap=6 align-items="center" role="group" aria-label="Pressure"
           text "Pressure" class=Label

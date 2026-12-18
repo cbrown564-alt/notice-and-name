@@ -86,7 +86,7 @@ members App
   action tagIntent(id: string)
     editingIntent = id == editingIntent ? "" : id
   action submitEntry
-    commitDraft("revision", editingId == "new" ? "" : editingId, editingSource, replacement, editingPhrase)
+    commitDraft("revision", editingId == "new" ? "" : editingId, editingSource, replacement, editingPhrase, editingIntent)
   action entrySaved
     if topic != ""
       topic = editingTopic

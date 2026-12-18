@@ -68,7 +68,7 @@ component Pace
         if not editing
           text "A private place to explore pleasure and put it into words." color="ink.soft" text-align="center" text-wrap="balance" line-height=1.4
       if editing
-        Writer(slot=slot, initial=line, conceptId="touch-language", phrase=true)
+        Writer(slot=slot, initial=line, conceptId="touch-language", phrase=true, intent="", prefix="")
       else
         button appearance="none" padding=0 width="100%" display="block" press=play((pace + 1) % 3) testId="pace-stage" aria-label="Try the next pace" -exact-press-scale=(still ? 1 : 0.985)
           svg viewBox="0 0 352 156" width="100%" display="block" aria-hidden=true

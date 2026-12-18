@@ -233,7 +233,7 @@ export const concepts: Concept[] = [
     "isNew": false,
     "definition": "The clitoris is more than the visible glans — a connected organ with internal parts that can be reached in different ways.",
     "notice": "Ever noticed pleasure show up deeper or wider than the little tip you can see — like the whole area is involved?",
-    "understand": "The visible glans is only one part of a larger organ, which helps explain why pressure around the front wall can feel connected to clitoral pleasure. Dissection and MRI show a body, two bulbs and two legs joined as one organ, with the glans its only visible part (O'Connell et al., 1998, 2005). The size and shape vary from person to person.",
+    "understand": "The visible glans is only one part of a larger organ, which helps explain why pressure around the front wall can feel connected to clitoral pleasure. Dissection and MRI show a body, two bulbs and two legs joined as one organ, with the glans its only visible part (O'Connell et al., 1998, 2005). Bodies vary naturally, and hormones, childbirth, or pelvic or gender-affirming surgery can also shape how tissue looks and feels.",
     "tryIt": "Trace the shape again. Notice how far the two legs reach beyond the part you can see.",
     "reflect": "When internal pressure or wider contact felt good, where did it land — and does that change what you reach for next?",
     "source": "O'Connell et al., 1998; O'Connell et al., 2005",
@@ -423,7 +423,7 @@ export const concepts: Concept[] = [
         "id": "internal-stimulation-self-understanding",
         "kind": "self",
         "label": "For myself",
-        "body": "What feels like a deep 'vaginal' thing is really internal clitoris for me — angle is everything."
+        "body": "Front-wall pressure feels fuller and more connected for me than depth alone — angle changes what it reaches."
       },
       {
         "id": "internal-stimulation-partner-request",
@@ -447,7 +447,7 @@ export const concepts: Concept[] = [
         "id": "internal-stimulation-reassurance",
         "kind": "reassure",
         "label": "To reassure",
-        "body": "If deep alone doesn't do much, it may just not be reaching the tissue that does — angle usually beats force."
+        "body": "If depth alone doesn't do much for me, a shift in angle toward the front wall is worth trying — gentler often reaches better than force."
       }
     ]
   },
@@ -485,7 +485,7 @@ export const concepts: Concept[] = [
         "id": "warmup-window-partner-request",
         "kind": "ask",
         "label": "To ask",
-        "body": "Can we take a good while warming up first? Twenty unhurried minutes changes everything for me."
+        "body": "Can we take our time warming up first? Unhurried whole-body touch changes everything for me."
       },
       {
         "id": "warmup-window-boundary",
@@ -874,7 +874,7 @@ export const concepts: Concept[] = [
         "id": "responsive-desire-self-understanding",
         "kind": "self",
         "label": "For myself",
-        "body": "My wanting usually shows up after we start, not before — that's how I'm wired, not something to fix."
+        "body": "My wanting often shows up once we start, when I'm willing and unhurried — that's a common pattern, not something to fix."
       },
       {
         "id": "responsive-desire-partner-request",

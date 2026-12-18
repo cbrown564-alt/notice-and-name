@@ -51,6 +51,12 @@ Use fictional examples. Do not collect personal experiences or saved entries.
 - [Chivers et al.](https://pubmed.ncbi.nlm.nih.gov/20049519/) report
   correlations. The group captions in Non-concordance now distinguish
   correlation from how often two measures agree and address consent.
+- First-person *Say it* examples in *The Warm-up Window*, *Reaching Inside*
+  and *Responsive Desire* were revised to remove prescriptive durations
+  ("Twenty unhurried minutes"), anatomical overclaims ("is really internal
+  clitoris"), and biological determinism ("how I'm wired"). *The Whole Clitoris*
+  and the scope note in *Yours* now explicitly acknowledge natural, hormonal
+  and surgical anatomical variation.
 
 ## Companion update · 17 December 2026
 

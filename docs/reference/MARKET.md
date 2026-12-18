@@ -21,13 +21,11 @@ Not entertainment; not a therapy session. A personal naming tool that stays priv
 
 ## Pricing decision
 
-Decided 2026-11-13, replacing the earlier "£15 full unlock":
+Updated 2026-12-18 (superseding the 2026-11-13 draft and the earlier "£15 full unlock"):
 
-- **The atlas is free.** Every concept and its instrument, with no preview boundary.
-  It is the acquisition layer, in the app and as free web pages.
-- **The personal layer is paid:** the personal map (what the instruments learn
-  about you, kept on the device) and partner mode. Price and model (one-time or
-  subscription) are still open; neither feature is built yet.
+- **The Atlas and Yours are free.** Every concept, its interactive instrument, the personal map, *My language* rehearsal, and *Journal* reflections ship without a paywall or account.
+- **Zero implicit profiling.** Exploring an instrument never records or infers a preference; only explicit saves light a topic on the personal map.
+- **Future optional layer:** Partner comparison (where two consenting people each reflect privately and choose which overlaps to reveal) remains unbuilt and requires its own consent, disclosure, withdrawal, and pricing review.
 
 ## Preview concepts (superseded: the whole atlas is free)
 

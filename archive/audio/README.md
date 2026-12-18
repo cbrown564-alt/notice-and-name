@@ -1,4 +1,6 @@
-# Notice & Name -- audio
+# Notice & Name -- audio (historical archive)
+
+> **Status (December 2026):** These ElevenLabs voice recordings and UI SFX were produced for the retired 22-concept SwiftUI app and are **not bundled** in the Exact app. Written *Say it* examples in `content.ts` are updated independently for clinical accuracy and no longer locked to these recordings. Keep this directory as historical reference until any post-v1 voice playback milestone is scoped.
 
 Voice: Notice & Name -- Soft Intimate (ElevenLabs custom design A3)
 voice_id: see VOICE_ID.txt

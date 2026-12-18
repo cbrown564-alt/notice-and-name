@@ -135,7 +135,7 @@ component Asking
               animation=(still ? "none" : "ask-cross 1300ms linear 600ms both")
         Caption(line=askLine(open, specific, invite, vague))
       if whole
-        Writer(slot=`phrase-${uid}`, initial=askLine(open, specific, invite, false), conceptId="asking", phrase=true)
+        Writer(slot=`phrase-${uid}`, initial=askLine(open, specific, invite, false), conceptId="asking", phrase=true, intent="", prefix="")
       if step != 0
         column gap=8 align-items="center"
           text (step == 1 ? "1 of 3 · Start warm" : step == 2 ? "2 of 3 · Be specific" : "3 of 3 · Invite a reply") class=Label aria-live="polite" testId="ask-step"

@@ -34,6 +34,7 @@ fn conceptChapter(lib: Library, id: string): string = match first(lib.concepts.f
 // The concept after this one in the atlas's order, or "" at the end.
 fn nextId(lib: Library, id: string): string = match lib.concepts.at(lib.concepts.map(c => c.id).indexOf(id) + 1) { case some(c) => c.id, case none => "" }
 fn relatedHref(lib: Library, tab: string, way: string, id: string): string = match first(lib.pathways.filter(w => w.id == way and w.conceptIds.includes(id))) { case some(w) => `/paths/${w.id}/${id}`, case none => `/${tab}/${id}` }
+fn phraseIntent(kind: string): string = kind == "ask" or kind == "boundary" or kind == "reassure" ? kind : ""
 // A chapter's tone, dark enough to set text in.
 fn toneOf(chapter: string): string = chapter == "map" ? "rose.ink" : chapter == "curve" ? "ember.deep" : chapter == "wanting" ? "honey.deep" : chapter == "attention" ? "dusk.deep" : chapter == "touch" ? "sage.deep" : "ink.soft"
 
@@ -52,7 +53,9 @@ component ConceptPage
     still: bool
     wide: bool
     busy: bool
+    saved: string
     drafts: Draft[]
+    editDraft: action
   props
     c: Concept
     lib: Library
@@ -178,21 +181,29 @@ component ConceptPage
             text c.tryIt class=Body
           column gap=10
             text "Say it" class=Label
-            text "Examples to borrow. Share opens your device’s sharing options for that example." color="ink.soft" font-size="0.9375rem"
+            text "Examples to borrow or rewrite in your own words. Share opens your device’s sharing options for that example." color="ink.soft" font-size="0.9375rem"
             for p in c.phrases key=p.id
               column class=Card gap=8
                 text p.label font-size="0.9375rem" font-weight=600 color="ink.soft"
-                text p.body class=Serif font-size="min(-exact-body, 30px)" line-height=1.4 testId=`phrase-${p.id}`
-                row gap=8 justify-content="flex-end"
-                  button class=MarkButton press=send(p.body) aria-label="Share this phrase" testId=`share-${p.id}`
-                    ShareMark()
-                  button class=MarkButton press=toggleKeep(p.id) aria-label=(kept.includes(p.id) ? "Remove from kept phrases" : "Keep this phrase")
-                    aria-pressed=kept.includes(p.id) testId=`keep-${p.id}`
-                    KeepMark(on=kept.includes(p.id))
+                if drafts.map(d => d.slot).includes(`adapt_${p.id}-${uid}`)
+                  Writer(slot=`adapt_${p.id}-${uid}`, conceptId=c.id, initial=p.body, phrase=true, intent=phraseIntent(p.kind), prefix=p.id)
+                else
+                  text p.body class=Serif font-size="min(-exact-body, 30px)" line-height=1.4 testId=`phrase-${p.id}`
+                  if saved == `adapt_${p.id}-${uid}`
+                    text "Saved in My language." aria-live="polite" color="sage.deep" font-size="0.9375rem" testId=`adapt-saved-${p.id}`
+                  row gap=8 align-items="center" flex-wrap="wrap"
+                    button press=editDraft(`adapt_${p.id}-${uid}`, p.body) appearance="none" min-height=44 padding="8px 4px" color="ember.deep" font-weight=600 font-size="0.9375rem" testId=`adapt-${p.id}`
+                      text "Make it mine"
+                    box flex=1
+                    button class=MarkButton press=send(p.body) aria-label="Share this phrase" testId=`share-${p.id}`
+                      ShareMark()
+                    button class=MarkButton press=toggleKeep(p.id) aria-label=(kept.includes(p.id) ? "Remove from kept phrases" : "Keep this phrase")
+                      aria-pressed=kept.includes(p.id) testId=`keep-${p.id}`
+                      KeepMark(on=kept.includes(p.id))
           column gap=10
             text "Reflect" class=Label
             text c.reflect class=Serif font-size="min(-exact-title3, 34px)" line-height=1.4
-            Writer(slot=`note-${uid}`, conceptId=c.id, initial="", phrase=false)
+            Writer(slot=`note-${uid}`, conceptId=c.id, initial="", phrase=false, intent="", prefix="")
             for n in notes key=n.id
               column class=Card gap=6
                 text n.day font-size="0.9375rem" color="ink.soft"
