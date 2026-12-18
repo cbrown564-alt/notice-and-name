@@ -1,5 +1,7 @@
 test "a spark lands in an ordinary day: desire first, then arousal"
   at "/atlas/spontaneous-desire"
+  clock data
+  clock settle
   expect tree missing "sd-desire"
   tap "sd-spark"
   clock settle
@@ -11,6 +13,8 @@ test "a spark lands in an ordinary day: desire first, then arousal"
 
 test "context warms the coal: arousal first, desire at three of four"
   at "/atlas/responsive-desire"
+  clock data
+  clock settle
   tap "rd-time"
   tap "rd-close"
   clock settle
@@ -24,6 +28,8 @@ test "context warms the coal: arousal first, desire at three of four"
 
 test "easing a brake does more than adding accelerators"
   at "/atlas/brakes-accelerators"
+  clock data
+  clock settle
   expect text "ba-read" == "held back"
   tap "ba-wanted"
   tap "ba-unhurried"
@@ -41,6 +47,8 @@ test "easing a brake does more than adding accelerators"
 
 test "body and mind can disagree, more so in women than in men"
   at "/atlas/non-concordance"
+  clock data
+  clock settle
   expect text "nc-r" == "r = .26"
   tap "nc-body"
   clock settle
@@ -57,6 +65,8 @@ test "body and mind can disagree, more so in women than in men"
 
 test "the gap measures a bar against heterosexual women" on web
   at "/atlas/the-gap"
+  clock data
+  clock settle
   expect tree missing "gap-diff"
   tap "gap-bar-lesbian"
   clock settle
@@ -77,6 +87,8 @@ test "the gap measures a bar against heterosexual women" on web
 
 test "three parts make a request a partner can act on"
   at "/atlas/asking"
+  clock data
+  clock settle
   expect text "ask-read" == "unsaid"
   expect tree missing "ask-spec-0"
   tap "ask-open-0"
@@ -101,6 +113,8 @@ test "three parts make a request a partner can act on"
 
 test "the gap: a Chip measures lesbian women against heterosexual women"
   at "/atlas/the-gap"
+  clock data
+  clock settle
   tap "gap-pick-lesbian"
   clock settle
   expect text "gap-diff" == "+21 points"

@@ -1,4 +1,6 @@
 test "a new boundary lights a topic, can be rehearsed and survives a reload"
+  clock data
+  clock settle
   at "/yours"
   clock data
   expect tree has "map-empty"
@@ -36,6 +38,8 @@ test "a new boundary lights a topic, can be rehearsed and survives a reload"
 
 test "journal follows a topic and keeps the original Atlas drawing when refiled"
   at "/atlas/angling"
+  clock data
+  clock settle
   type "note-draft" "I liked the slower rhythm."
   tap "note-save"
   clock data
@@ -64,6 +68,8 @@ test "journal follows a topic and keeps the original Atlas drawing when refiled"
   expect text "concept-name" == "Angling"
 
 test "duplicate recovery, cancel removal and erase from Yours"
+  clock data
+  clock settle
   at "/yours"
   clock data
   tap "new-phrase"
@@ -100,12 +106,16 @@ test "duplicate recovery, cancel removal and erase from Yours"
 
 test "only explicit choices light the map and a topic filters the saved Atlas material"
   at "/atlas/angling"
+  clock data
+  clock settle
   tap "tab-yours"
   clock data
   expect tree has "map-empty"
   tap "tab-atlas"
   tap "status-curious"
+  clock data
   tap "keep-angling-partner-request"
+  clock data
   tap "tab-yours"
   expect tree missing "map-empty"
   tap "map-saying"
@@ -118,6 +128,7 @@ test "only explicit choices light the map and a topic filters the saved Atlas ma
   expect tree missing "kept-angling-partner-request"
   tap "tab-atlas"
   tap "status-curious"
+  clock data
   tap "tab-yours"
   tap "map-all"
   expect tree has "map-empty"

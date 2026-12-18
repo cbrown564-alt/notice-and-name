@@ -1,7 +1,11 @@
 test "cancel keeps choices and an open draft, confirmed erasure clears both after reopening"
   at "/atlas/angling"
+  clock data
+  clock settle
   tap "status-curious"
+  clock data
   tap "keep-angling-partner-request"
+  clock data
   type "note-draft" "A private draft"
   tap "tab-yours"
   expect tree has "privacy"
@@ -23,6 +27,8 @@ test "cancel keeps choices and an open draft, confirmed erasure clears both afte
   expect state myCurious == []
   expect tree has "erased"
   reload
+  clock data
+  clock settle
   tap "tab-yours"
   expect tree missing "kept-angling-partner-request"
   expect tree missing "export-open"
@@ -30,6 +36,8 @@ test "cancel keeps choices and an open draft, confirmed erasure clears both afte
   expect tree has "notes-empty"
 
 test "saved entries offer a confirmed export dialog before erasure hides it"
+  clock data
+  clock settle
   at "/yours"
   clock data
   expect tree missing "export-open"
@@ -57,16 +65,23 @@ test "saved entries offer a confirmed export dialog before erasure hides it"
 
 test "changing a response after relaunch preserves the previously kept phrase"
   at "/atlas/angling"
+  clock data
+  clock settle
   tap "keep-angling-partner-request"
+  clock data
   tap "status-curious"
   clock data
   reload
+  clock data
+  clock settle
   tap "tab-yours"
   tap "word-angling"
   clock settle
   tap "status-resonates"
   clock data
   reload
+  clock data
+  clock settle
   tap "tab-yours"
   expect tree has "word-angling"
   expect tree has "kept-angling-partner-request"

@@ -3,6 +3,8 @@
 
 test "angling: tilting forward lands pressure on the front wall, tilting back on the back"
   at "/atlas/angling"
+  clock data
+  clock settle
   expect text "an-angle" == "0°"
   tap "an-forward"
   clock settle
@@ -14,6 +16,8 @@ test "angling: tilting forward lands pressure on the front wall, tilting back on
 
 test "shallowing: fine touch registers most near the entrance"
   at "/atlas/shallowing"
+  clock data
+  clock settle
   tap "sh-deep"
   clock settle
   expect text "caption" == "Deep inside, touch is felt more as pressure and fullness than as fine detail."
@@ -23,6 +27,8 @@ test "shallowing: fine touch registers most near the entrance"
 
 test "reaching inside: toward the front reaches the internal clitoris, deeper does not"
   at "/atlas/internal-stimulation"
+  clock data
+  clock settle
   tap "is-deeper"
   clock settle
   expect text "caption" == "Deeper is a different place, not a nearer one. Up here the pressure is a long way from the internal clitoris."
@@ -32,6 +38,8 @@ test "reaching inside: toward the front reaches the internal clitoris, deeper do
 
 test "the front wall: three tissues make one neighbourhood"
   at "/atlas/clitourethrovaginal"
+  clock data
+  clock settle
   tap "cuv-clit"
   clock settle
   expect text "caption" == "The clitoris. Most of it is inside, reaching back beside the urethra and the front wall."
@@ -42,6 +50,8 @@ test "the front wall: three tissues make one neighbourhood"
 
 test "pairing: compare locations without predicting a response"
   at "/atlas/pairing"
+  clock data
+  clock settle
   tap "pa-inside"
   clock settle
   expect text "caption" == "Inside only. The drawing shows pressure against the front wall. Switch on outside touch to compare."

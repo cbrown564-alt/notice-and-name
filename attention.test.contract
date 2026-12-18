@@ -1,6 +1,8 @@
 size 420x900
 
 test "spreading: move the touch, then widen attention"
+  clock data
+  clock settle
   at "/atlas/spreading"
   clock data
   expect text "sp-where" == "hips"
@@ -24,6 +26,8 @@ test "spreading: move the touch, then widen attention"
   expect text "sp-now" == "Wide"
 
 test "spectatoring: bring attention back into the body"
+  clock data
+  clock settle
   at "/atlas/spectatoring"
   clock data
   expect text "spc-sensation" == "Sensation: faint"
@@ -45,6 +49,8 @@ test "spectatoring: bring attention back into the body"
 
 // Tapping a shape inside the drawing by its id is the web driver's; the Chips do the same on every host.
 test "embodied presence: let a thought pass and come back to a sensation" on web
+  clock data
+  clock settle
   at "/atlas/embodied-presence"
   clock data
   clock +1500
@@ -68,6 +74,8 @@ test "embodied presence: let a thought pass and come back to a sensation" on web
   expect tree has "ep-thought-0"
 
 test "body appreciation: wipe from seen to felt"
+  clock data
+  clock settle
   at "/atlas/body-appreciation"
   clock data
   expect text "bap-mostly" == "Seen"
@@ -89,6 +97,8 @@ test "body appreciation: wipe from seen to felt"
   expect text "bap-mostly" == "Felt"
 
 test "sexual self-esteem: turn an old story over, and back" on web
+  clock data
+  clock settle
   at "/atlas/sexual-self-esteem"
   clock data
   expect text "sse-says-0" == "I take"
@@ -110,6 +120,8 @@ test "sexual self-esteem: turn an old story over, and back" on web
   expect text "sse-says-2" == "I shouldn't"
 
 test "embodied presence: the Chip lets the next thought pass"
+  clock data
+  clock settle
   at "/atlas/embodied-presence"
   clock data
   tap "ep-pass"
@@ -117,6 +129,8 @@ test "embodied presence: the Chip lets the next thought pass"
   expect text "ep-here" == "breath"
 
 test "sexual self-esteem: the Chips rewrite every story, and restore them"
+  clock data
+  clock settle
   at "/atlas/sexual-self-esteem"
   clock data
   tap "sse-new"

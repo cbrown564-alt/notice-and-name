@@ -1,5 +1,7 @@
 test "erase also clears open drafts and choices, cancel leaves them alone"
   at "/atlas/asking"
+  clock data
+  clock settle
   type "note-draft" "A draft"
   tap "ask-open-0"
   tap "ask-spec-0"
@@ -32,6 +34,8 @@ test "erase also clears open drafts and choices, cancel leaves them alone"
 
 test "asking keeps only a confirmed draft and supports editing and removal"
   at "/atlas/asking"
+  clock data
+  clock settle
   expect tree missing "make-mine"
   tap "ask-open-0"
   tap "ask-spec-0"
@@ -59,6 +63,8 @@ test "asking keeps only a confirmed draft and supports editing and removal"
   tap "phrase-save"
   clock data
   reload
+  clock data
+  clock settle
   tap "tab-yours"
   expect text "mine-1" == "A little slower?"
   expect text "source-1" == "Asking"
@@ -68,7 +74,10 @@ test "asking keeps only a confirmed draft and supports editing and removal"
   expect tree missing "mine-1"
 
 test "partner path has its own order, optional resume and a way back"
+  clock data
+  clock settle
   tap "welcome-today"
+  clock data
   tap "today-words"
   clock settle
   expect text "concept-name" == "Asking"
@@ -78,6 +87,7 @@ test "partner path has its own order, optional resume and a way back"
   tap "path-overview"
   clock settle
   tap "remember"
+  clock data
   tap "step-asking"
   clock settle
   tap "ask-open-0"
@@ -100,6 +110,8 @@ test "partner path has its own order, optional resume and a way back"
   clock settle
   expect tree has "path-next"
   reload
+  clock data
+  clock settle
   tap "tab-today"
   clock settle
   tap "resume"
@@ -114,11 +126,14 @@ test "partner path has its own order, optional resume and a way back"
   expect tree has "resume"
   tap "tab-yours"
   tap "forget"
+  clock data
   expect state myRemembered == ""
   expect state myPosition == ""
 
 test "a held touch keeps the description without a motion or a prompt"
   at "/atlas/touch-language"
+  clock data
+  clock settle
   expect tree missing "make-mine"
   tap "tl-pressure-firm"
   tap "tl-pattern-updown"
@@ -140,16 +155,22 @@ test "a held touch keeps the description without a motion or a prompt"
   tap "erase-confirm"
   clock data
   reload
+  clock data
+  clock settle
   tap "tab-yours"
   expect tree missing "mine-1"
   expect tree has "notes-empty"
 
 test "the first responsive desire caption leaves the decision with the reader"
   at "/atlas/responsive-desire"
+  clock data
+  clock settle
   expect text "caption" == "It’s okay to feel no spark. Only continue if you want to. You can stop at any time."
 
 test "the last idea on one path can be in the middle of another"
   at "/paths/sensation/touch-language"
+  clock data
+  clock settle
   expect tree has "path-end"
   expect tree missing "path-next"
   expect state myRemembered == ""
@@ -158,6 +179,8 @@ test "the last idea on one path can be in the middle of another"
 
 test "any Say it example can be rewritten into My language with its intent preserved"
   at "/atlas/angling"
+  clock data
+  clock settle
   tap "adapt-angling-boundary"
   expect tree has "adapt-draft-angling-boundary"
   tap "adapt-cancel-angling-boundary"

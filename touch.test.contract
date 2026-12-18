@@ -3,6 +3,8 @@
 
 test "nerve density: the lens finds the glans, and firm pressure floods it"
   at "/atlas/nerve-density"
+  clock data
+  clock settle
   expect text "nd-where" == "Inner thigh"
   type "nd-stage" key "ArrowRight"
   type "nd-stage" key "ArrowRight"
@@ -20,6 +22,8 @@ test "nerve density: the lens finds the glans, and firm pressure floods it"
 
 test "pulsing: taps 0.8 seconds apart meet the beat"
   at "/atlas/pulsing"
+  clock data
+  clock settle
   expect text "pu-tempo" == ""
   tap "pu-tap"
   clock +800
@@ -39,6 +43,8 @@ test "pulsing: taps 0.8 seconds apart meet the beat"
 
 test "rocking: rocking keeps the contact that thrusting breaks"
   at "/atlas/rocking"
+  clock data
+  clock settle
   expect text "ro-contact" == "Contact: broken each stroke"
   tap "ro-rock"
   expect text "ro-contact" == "Contact: unbroken"
@@ -49,6 +55,8 @@ test "rocking: rocking keeps the contact that thrusting breaks"
 
 test "golden trio: each kind of touch added lights more of the crowd"
   at "/atlas/golden-trio"
+  clock data
+  clock settle
   expect text "gt-number" == "50"
   tap "gt-two"
   expect text "gt-number" == "71"
@@ -59,6 +67,8 @@ test "golden trio: each kind of touch added lights more of the crowd"
 
 test "touch language: four choices make one sentence"
   at "/atlas/touch-language"
+  clock data
+  clock settle
   expect text "tl-words" == "Light · Slow · Circles · Beside"
   tap "tl-pressure-firm"
   tap "tl-pace-quick"

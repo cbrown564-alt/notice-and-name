@@ -2,6 +2,8 @@ epoch "2026-11-13T12:00:00Z"
 time-zone "Europe/London"
 
 test "trying a pace changes the words without saving a preference"
+  clock data
+  clock settle
   expect tree has "welcome"
   expect tree missing "prompt"
   expect text "pace-line" == "“I like this pace.”"
@@ -17,14 +19,19 @@ test "trying a pace changes the words without saving a preference"
   tap "pace-details"
   expect tree has "pace-privacy"
   tap "welcome-today"
+  clock data
   expect tree has "prompt"
   expect state myRemembered == ""
   reload
+  clock data
+  clock settle
   expect tree missing "welcome"
   tap "pace-replay"
   expect text "pace-line" == "“I like this pace.”"
 
 test "the first phrase belongs to the language of touch"
+  clock data
+  clock settle
   tap "pace-0"
   tap "pace-ask"
   tap "make-mine"
@@ -38,6 +45,8 @@ test "the first phrase belongs to the language of touch"
   expect text "source-1" == "The Language of Touch"
 
 test "today offers one prompt and its idea"
+  clock data
+  clock settle
   tap "welcome-atlas"
   clock settle
   expect tree has "atlas-asking"
@@ -52,6 +61,8 @@ test "today offers one prompt and its idea"
 
 test "the atlas opens a concept"
   at "/atlas"
+  clock data
+  clock settle
   tap "atlas-angling"
   clock settle
   expect text "concept-name" == "Angling"
@@ -62,6 +73,8 @@ test "the atlas opens a concept"
 
 test "related concepts on a guided path stay on that path and concept notes confirm deletion"
   at "/paths/foundations/clitoral-structure"
+  clock data
+  clock settle
   expect tree has "path-overview"
   type "note-draft" "Keep until confirmed."
   tap "note-save"
@@ -81,6 +94,8 @@ test "related concepts on a guided path stay on that path and concept notes conf
 
 test "going beneath the skin shows the whole clitoris"
   at "/atlas/clitoral-structure"
+  clock data
+  clock settle
   expect text "caption" == "From outside, the clitoris is a small bead under a hood. That bead is the glans: only the tip."
   tap "cs-legs"
   clock settle
@@ -88,12 +103,16 @@ test "going beneath the skin shows the whole clitoris"
 
 test "the warm-up window fills with time"
   at "/atlas/warmup-window"
+  clock data
+  clock settle
   tap "ww-full"
   clock settle
   expect text "caption" == "Fully engorged: larger, firmer, far more responsive. Nothing was wrong earlier. It simply was not time yet."
 
 test "holding builds arousal slowly, and a pause is not a reset"
   at "/atlas/building"
+  clock data
+  clock settle
   expect state aLevel == 0
   type "ar-stage" key " " down
   clock +2000
@@ -107,6 +126,8 @@ test "holding builds arousal slowly, and a pause is not a reset"
 
 test "steady touch holds a plateau"
   at "/atlas/plateauing"
+  clock data
+  clock settle
   tap "ar-hold"
   clock +20000
   expect state aLevel >= 0.6
@@ -118,6 +139,8 @@ test "steady touch holds a plateau"
 
 test "easing back from the edge counts as an approach, and going over releases"
   at "/atlas/edging"
+  clock data
+  clock settle
   type "ar-stage" key " " down
   clock +9800
   expect state aLevel >= 0.82
@@ -132,7 +155,10 @@ test "easing back from the edge counts as an approach, and going over releases"
 
 test "erase everything empties Yours"
   at "/atlas/angling"
+  clock data
+  clock settle
   tap "status-curious"
+  clock data
   type "note-draft" "To be erased."
   tap "note-save"
   clock data
@@ -148,13 +174,19 @@ test "erase everything empties Yours"
 
 test "a word, a phrase and a note are kept and shown in Yours"
   at "/atlas/angling"
+  clock data
+  clock settle
   tap "status-resonates"
+  clock data
   tap "keep-angling-partner-request"
+  clock data
   type "note-draft" "A small tilt forward."
   tap "note-save"
   clock data
   expect state myResonates.0 == "angling"
   reload
+  clock data
+  clock settle
   tap "tab-yours"
   expect text "word-angling" == "Angling"
   expect text "kept-angling-partner-request" == "Can we play with tilting my hips a little and see what shifts? I'll show you when something lands."
