@@ -1,7 +1,7 @@
 // Notice & Name: a private atlas of pleasure, taught by drawings you can touch.
 // This file is the shell: three tabs, each its own stack. A concept's page is
 // concept.contract; every instrument is a file under instruments/.
-use Concept, Chapter, Pathway, Prompt, Library, Draft, Note, Reply, Time, Media from "./shapes.contract"
+use Concept, Chapter, Pathway, Prompt, Library, Draft, Note, Reply, Time, Media, Choices from "./shapes.contract"
 use ConceptPage from "./concept.contract"
 use Chevron, Display, Label, Serif from "./instruments/kit.contract"
 use TabMark, ResponseMark, KeepMark, MarkButton from "./instruments/marks.contract"
@@ -67,7 +67,7 @@ component App
   resource time = exactTime() as shape Time
   resource media = exactViewport() as shape Media
   mutation noted as shape Reply refreshes notes then afterWrite
-  mutation erased as shape Reply refreshes notes then afterErase
+  mutation erased as shape Reply refreshes notes, savedChoices then afterErase
   state drafts: Draft[] = []
   state saving = ""
   state savingChapter = ""
@@ -76,11 +76,12 @@ component App
   state submitted = ""
   state justErased = false
   state justCopied = false
-  derive busy = pending(noted) or pending(erased) or pending(notes)
+  derive busy = pending(choiceWrite) or choiceRevision > sentRevision or pending(noted) or pending(erased) or pending(notes)
   derive unavailable = failed(notes)
   derive writeError = pending(noted) ? "" : failed(noted) ? "Couldn’t save the change. Please try again." : match noted { case some(r) => r.error, case none => "" }
   derive fields = notes.filter(n => n.kind == "note")
   derive personal = notes.filter(n => n.kind == "phrase")
+  // Read old preferences once. Clear them only after a durable write.
   state resonates: string[] = [] persist
   state curious: string[] = [] persist
   state passed: string[] = [] persist
@@ -91,6 +92,55 @@ component App
   state remembered = "" persist
   state position = "" persist
   state welcomed = false persist
+  state myResonates: string[] = []
+  state myCurious: string[] = []
+  state myPassed: string[] = []
+  state myKept: string[] = []
+  state myRemembered = ""
+  state myPosition = ""
+  state completedPace = false
+  derive myWelcomed = completedPace or savedChoices.welcomed
+  resource savedChoices = loadChoices(unlocked) as shape Choices else empty() transient
+  derive hasLegacy = resonates.length + curious.length + passed.length + kept.length > 0 or remembered != "" or position != "" or welcomed
+  state choicesReady = false
+  state choiceRevision = 0
+  mutation choiceWrite as shape Reply queue then clearLegacy
+  task restore key=savedChoices.ready
+    change(restoreChoices)
+  action restoreChoices
+    if savedChoices.ready and not choicesReady
+      myResonates = savedChoices.stored ? savedChoices.resonates : resonates
+      myCurious = savedChoices.stored ? savedChoices.curious : curious
+      myPassed = savedChoices.stored ? savedChoices.passed : passed
+      myKept = savedChoices.stored ? savedChoices.kept : kept
+      myRemembered = savedChoices.stored ? savedChoices.remembered : remembered
+      myPosition = savedChoices.stored ? savedChoices.position : position
+      completedPace = not savedChoices.stored and welcomed
+      choicesReady = true
+      if hasLegacy
+        choiceRevision = choiceRevision + 1
+  action clearLegacy
+    resonates = []
+    curious = []
+    passed = []
+    kept = []
+    opened = []
+    remembered = ""
+    position = ""
+    welcomed = false
+  // Each queued send captures a full snapshot. Wait for any entry update
+  // before reading the shared file and block erasure until the queue drains.
+  state sentRevision = 0
+  task flush key=(pending(noted) or pending(erased) ? 0 : choiceRevision)
+    change(flushChoices)
+  action flushChoices
+    if choiceRevision > sentRevision and not pending(noted) and not pending(erased)
+      saveChoices()
+  action saveChoices
+    sentRevision = choiceRevision
+    send choiceWrite = writeChoices(myResonates, myCurious, myPassed, myKept, myRemembered, myPosition, myWelcomed)
+  action retryChoices
+    refresh savedChoices
   state replay = false
   derive still = media.prefersReducedMotion
   // Room for the instrument beside the words.
@@ -174,13 +224,15 @@ component App
     nav = go(nav, url)
   action setStatus(id: string, s: string)
     haptic("selection")
-    let was = statusOf(id, resonates, curious, passed)
-    resonates = s == "resonates" and was != s ? resonates.filter(x => x != id).concat([id]) : resonates.filter(x => x != id)
-    curious = s == "curious" and was != s ? curious.filter(x => x != id).concat([id]) : curious.filter(x => x != id)
-    passed = s == "passed" and was != s ? passed.filter(x => x != id).concat([id]) : passed.filter(x => x != id)
+    choiceRevision = choiceRevision + 1
+    let was = statusOf(id, myResonates, myCurious, myPassed)
+    myResonates = s == "resonates" and was != s ? myResonates.filter(x => x != id).concat([id]) : myResonates.filter(x => x != id)
+    myCurious = s == "curious" and was != s ? myCurious.filter(x => x != id).concat([id]) : myCurious.filter(x => x != id)
+    myPassed = s == "passed" and was != s ? myPassed.filter(x => x != id).concat([id]) : myPassed.filter(x => x != id)
   action toggleKeep(id: string)
     haptic("selection")
-    kept = kept.includes(id) ? kept.filter(k => k != id) : kept.concat([id])
+    choiceRevision = choiceRevision + 1
+    myKept = myKept.includes(id) ? myKept.filter(k => k != id) : myKept.concat([id])
   action retry
     refresh notes
   action editDraft(slot: string, body: string)
@@ -232,19 +284,23 @@ component App
       aEnd()
     let ids = nav.tabs.map(t => t.stack.map(e => `${e.id}`)).flat()
     drafts = drafts.filter(d => ids.includes(d.slot.slice(d.slot.indexOf("-") + 1)))
-    if top(nav).name == "lesson" and remembered != "" and top(nav).params.way == remembered
-      position = top(nav).params.id
+    if top(nav).name == "lesson" and myRemembered != "" and top(nav).params.way == myRemembered and top(nav).params.id != myPosition
+      choiceRevision = choiceRevision + 1
+      myPosition = top(nav).params.id
   action remember(way: string)
-    remembered = way == remembered ? "" : way
-    position = ""
+    choiceRevision = choiceRevision + 1
+    myRemembered = way == myRemembered ? "" : way
+    myPosition = ""
   action findWords
-    welcomed = true
+    choiceRevision = choiceRevision + 1
+    completedPace = true
     nav = open(nav, "/paths/partner/asking")
   action tryPace
     replay = true
     scrollIntoView("today-start", block="start", behavior="instant")
   action finishPace
-    welcomed = true
+    choiceRevision = choiceRevision + 1
+    completedPace = true
     replay = false
     scrollIntoView("today-start", block="start", behavior="instant")
   action browseAtlas
@@ -264,13 +320,16 @@ component App
       send erased = eraseNotes()
   action afterErase
     if match erased { case some(r) => r.ok, case none => false }
-      resonates = []
-      curious = []
-      passed = []
-      kept = []
-      opened = []
-      remembered = ""
-      position = ""
+      clearLegacy()
+      sentRevision = 0
+      choiceRevision = 0
+      choicesReady = true
+      myResonates = []
+      myCurious = []
+      myPassed = []
+      myKept = []
+      myRemembered = ""
+      myPosition = ""
       nav = open(open(open(nav, "/atlas"), "/"), "/yours")
       drafts = []
       saving = ""
@@ -279,7 +338,7 @@ component App
       saved = ""
       submitted = ""
       replay = false
-      welcomed = false
+      completedPace = false
       justCopied = false
       justErased = true
       clearCollection()
@@ -297,6 +356,23 @@ component App
             text "App locked" testId="app-locked"
           else
             text "Checking privacy…"
+      else if not choicesReady
+        column padding=24 gap=16
+          if failed(savedChoices)
+            text "Couldn’t read your saved choices." role="alert"
+            button press=retryChoices
+              text "Try again"
+            button disabled=busy commandfor="erase-unreadable" command="show-modal"
+              text "Erase everything"
+            dialog id="erase-unreadable" role="alertdialog" aria-label="Erase all saved entries and choices? This cannot be undone."
+              button press=erase destructive=true commandfor="erase-unreadable" command="close"
+                text "Erase"
+              button commandfor="erase-unreadable" command="close"
+                text "Cancel"
+            if failed(erased)
+              text "Erasure failed. Please try again." role="alert"
+          else
+            text "Opening…"
       else
         column position="absolute" inset=0
           for t in nav.tabs key=t.name
@@ -311,10 +387,13 @@ component App
                         text "Back"
                     text (e.name == "pathway" ? "Path" : e.name == "today" ? "Today" : e.name == "atlas" ? "Atlas" : e.name == "yours" ? "Yours" : nameOf(lib, e.params.id))
                       role="heading" aria-level=(isConcept(e.name) ? 2 : 1) flex=1
+                  if failed(choiceWrite) and choiceRevision > 0
+                    button press=saveChoices disabled=busy
+                      text "Choices not saved. Try again"
                   scroll id=`content-${e.id}` flex=1 min-height=0
                     if isConcept(e.name)
                       for c in lib.concepts.filter(x => x.id == e.params.id) key=c.id
-                        ConceptPage(c=c, lib=lib, tab=t.name, way=(e.name == "lesson" ? e.params.way : ""), uid=`${e.id}`, status=statusOf(c.id, resonates, curious, passed), kept=kept,
+                        ConceptPage(c=c, lib=lib, tab=t.name, way=(e.name == "lesson" ? e.params.way : ""), uid=`${e.id}`, status=statusOf(c.id, myResonates, myCurious, myPassed), kept=myKept,
                           notes=fields.filter(n => n.conceptId == c.id), setStatus=setStatus, toggleKeep=toggleKeep, removeNote=removeNote)
                     else if e.name == "pathway"
                       column class=Page
@@ -324,16 +403,16 @@ component App
                             text w.summary class=Lead color="ink.soft"
                             column gap=8
                               row
-                                button press=remember(w.id) aria-pressed=(remembered == w.id) buttonStyle="bordered" testId="remember"
-                                  text (remembered == w.id ? "Forget this path" : "Remember this path")
-                              text (remembered == w.id ? "Today will show your last stop on this path." : remembered == "" ? "You can browse without saving your place." : "This will replace the path on Today.") color="ink.soft" font-size="0.9375rem"
+                                button press=remember(w.id) aria-pressed=(myRemembered == w.id) buttonStyle="bordered" testId="remember"
+                                  text (myRemembered == w.id ? "Forget this path" : "Remember this path")
+                              text (myRemembered == w.id ? "Today will show your last stop on this path." : myRemembered == "" ? "You can browse without saving your place." : "This will replace the path on Today.") color="ink.soft" font-size="0.9375rem"
                             for id in w.conceptIds key=id
                               box height=1 background-color="paper.sunk"
                               link href=`/paths/${w.id}/${id}` testId=`step-${id}` display="flex" align-items="center" gap=14 padding="1px 0" text-decoration="none" color="ink"
                                 Glyph(id=id, chapter=chapterOf(lib, id))
                                 column gap=4 flex=1 min-width=0
                                   text nameOf(lib, id) font-weight=600 font-size="min(-exact-title3, 32px)"
-                                  if remembered == w.id and position == id
+                                  if myRemembered == w.id and myPosition == id
                                     text "Last opened" color="sage.deep"
                                 Chevron()
                     else if e.name == "atlas"
@@ -351,12 +430,12 @@ component App
                                   column flex=1 min-width=0 gap=2
                                     text c.name class=Serif font-size="min(-exact-body, 30px)" font-weight=600
                                     text c.tagline font-size="0.9375rem" color="ink.soft"
-                                  if statusOf(c.id, resonates, curious, passed) != ""
-                                    ResponseMark(status=statusOf(c.id, resonates, curious, passed))
+                                  if statusOf(c.id, myResonates, myCurious, myPassed) != ""
+                                    ResponseMark(status=statusOf(c.id, myResonates, myCurious, myPassed))
                                   Chevron()
                     else if e.name == "today"
                       column class=Page id="today-start" max-width="48rem" padding="14px 20px 36px" gap=24
-                        if not welcomed or replay
+                        if not myWelcomed or replay
                           Pace(compact=media.width < 360, slot=`pace-${e.id}`, browse=browseAtlas, finish=finishPace)
                         else
                           if saved == `pace-${e.id}`
@@ -365,12 +444,12 @@ component App
                             Glyph(id="asking", chapter="saying")
                             text "Build a request" flex=1 text-align="left" font-weight=600 font-size="1rem"
                             Chevron()
-                          for w in lib.pathways.filter(x => x.id == remembered) key=w.id
+                          for w in lib.pathways.filter(x => x.id == myRemembered) key=w.id
                             column class=Card gap=8
                               text w.name font-weight=600 font-size="min(-exact-title3, 32px)"
-                              if w.conceptIds.includes(position)
-                                link href=`/paths/${w.id}/${position}` testId="resume" color="ember.deep"
-                                  text `Return to ${nameOf(lib, position)}`
+                              if w.conceptIds.includes(myPosition)
+                                link href=`/paths/${w.id}/${myPosition}` testId="resume" color="ember.deep"
+                                  text `Return to ${nameOf(lib, myPosition)}`
                               link href=`/paths/${w.id}` color="ember.deep"
                                 text "See all ideas in this path"
                           for p in lib.prompts.slice(promptAt, promptAt + 1) key=p.id
@@ -411,11 +490,11 @@ component App
                                     button press=pick("atlas") buttonStyle="bordered" testId="words-open-atlas"
                                       text "Open the Atlas"
                             for group in ["resonates", "curious", "passed"] key=group
-                              if (group == "resonates" ? resonates : group == "curious" ? curious : passed).filter(x => visibleIds.includes(x)).length > 0
+                              if (group == "resonates" ? myResonates : group == "curious" ? myCurious : myPassed).filter(x => visibleIds.includes(x)).length > 0
                                 column gap=10
                                   text (group == "resonates" ? "Resonates" : group == "curious" ? "Curious about" : "Not for me") class=Label
                                   row gap=8 flex-wrap="wrap" testId=`words-${group}`
-                                    for id in (group == "resonates" ? resonates : group == "curious" ? curious : passed).filter(x => visibleIds.includes(x)) key=id
+                                    for id in (group == "resonates" ? myResonates : group == "curious" ? myCurious : myPassed).filter(x => visibleIds.includes(x)) key=id
                                       link href=`/yours/${id}` testId=`word-${id}` text-decoration="none" min-height=44 box-sizing="border-box" padding="13px 15px" border-radius=999
                                         background-color=(group == "resonates" ? "ember.glow" : group == "curious" ? "honey.soft" : "paper.sunk") color="ink" font-weight=500 font-size="0.9375rem"
                                         text nameOf(lib, id)
@@ -449,8 +528,8 @@ component App
                                 case none
                                   box height=0
                             text "The app switcher hides this screen even with app lock off. If you lose access, check your device passcode in Settings. There’s no account to reset." class=Lead color="ink.soft"
-                            text (privacy.excluded ? "The app asks iOS to leave your entries and choices out of backups. Deleting the app or losing this device can mean losing them." : "Couldn’t confirm backup exclusion. Device backups may include your entries and choices.") class=Lead color="ink.soft" testId="backup"
-                            if not privacy.protectedFiles
+                            text (privacy.excluded and not hasLegacy ? "The app asks iOS to leave your entries and choices out of backups. Deleting the app or losing this device can mean losing them." : "Couldn’t confirm backup exclusion. Device backups may include your entries and choices.") class=Lead color="ink.soft" testId="backup"
+                            if not privacy.protectedFiles or hasLegacy
                               text "Couldn’t confirm file protection while the device is locked." color="ink.soft"
                             text "Erasing leaves app lock and any earlier backups alone." color="ink.soft"
                           else
@@ -461,13 +540,13 @@ component App
                                 text "Export my entries"
                             if justCopied
                               text "Copied your entries. Paste them only somewhere private." aria-live="polite" color="sage.deep" testId="export-copied"
-                          if remembered != ""
+                          if myRemembered != ""
                             row
-                              button press=remember(remembered) testId="forget"
+                              button press=remember(myRemembered) testId="forget"
                                 text "Forget my path"
                           if failed(erased) and not pending(erased)
                             text "Erasure failed. Try Erase everything again." role="alert" testId="erase-error"
-                          else if justErased and editingId == "" and not pending(erased) and notes.length == 0 and not unavailable and kept.length + curious.length + passed.length + resonates.length + drafts.length == 0
+                          else if justErased and editingId == "" and not pending(erased) and notes.length == 0 and not unavailable and myKept.length + myCurious.length + myPassed.length + myResonates.length + drafts.length == 0
                             text "Your entries were erased." aria-live="polite" testId="erased"
                           row
                             button disabled=busy commandfor="erase-all" command="show-modal" testId="erase-open"

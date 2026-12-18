@@ -76,3 +76,14 @@ shape Time
 shape Media
   prefersReducedMotion: bool
   width: number
+
+shape Choices
+  ready: bool
+  stored: bool
+  resonates: string[]
+  curious: string[]
+  passed: string[]
+  kept: string[]
+  remembered: string
+  position: string
+  welcomed: bool

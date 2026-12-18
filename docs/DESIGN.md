@@ -218,9 +218,13 @@ or retain a second copy of personal wording in its launch cache.
 
 The lock controls access to the interface. Separately, request
 [complete file protection](https://developer.apple.com/documentation/foundation/fileprotectiontype/complete)
-for the notes directory and Exact's saved choices, including existing files.
+for the app data directory and existing files. Entries and choices share
+`notes.json`. On upgrade, read the old preferences only when the file has
+no choices. Clear those preferences after a successful atomic write. If
+the write fails, warn the reader and offer a retry. An explicit empty
+selection after erasure prevents stale preferences from being imported.
 Request [backup exclusion](https://developer.apple.com/documentation/foundation/urlresourcevalues/isexcludedfrombackup)
-on the directories so replacing an entry does not replace that setting.
+on the data directory so replacing an entry does not replace that setting.
 Show a warning if the app cannot confirm either setting. Losing the device
 may mean losing the entries. Erasing clears the app's saved content and
 drafts, leaves app lock in place and cannot recall old backups or copies.
@@ -305,7 +309,7 @@ installation and fictional data. Leave personal installations intact.
 | Upgrade | Save a legacy note, a phrase and choices. Install over that version. Check text, dates, order, grouping and lock status before and after a save and relaunch. |
 | App lock | Enable lock and cold start. Cancel, refuse biometrics, try passcode fallback and lockout. Return after interruption during unlock and while disabling lock. No content appears until success. A failed change preserves the old setting. |
 | Background | Check the switcher with lock on and off, a draft, a confirmation sheet and an authentication prompt. Private content stays covered and inaccessible to VoiceOver. Return from background and check that stale authentication cannot open it. |
-| File protection | Inspect notes, choices and lock marker after upgrade and atomic replacement. Confirm complete protection and backup exclusion on the containing directories. Restore a test backup to a spare device and check that entries and choices are absent. |
+| File protection | Inspect notes, choices and lock marker after upgrade and atomic replacement. Confirm complete protection and backup exclusion on the containing directory. Restore a test backup to a spare device and check that entries and choices are absent. |
 | Recovery and erasure | On a test installation, simulate a failed save and erase. Check the error and retry without losing earlier data. Cancel erasure with two drafts, then confirm. Reopen offline and check drafts, notes, phrases, reactions and path history are gone and lock remains enabled. |
 | Access | On iPhone and iPad, use VoiceOver from Pace through Asking, Yours, rehearsal and deletion. Check focus after Cancel, alerts, chart alternatives and keyboard access. Repeat with Reduce Motion, largest text, both themes and offline cold start. |
 

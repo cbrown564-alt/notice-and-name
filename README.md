@@ -32,9 +32,8 @@ and no canvas. Every picture is code in `instruments/`.
   a phrase. Open **Journal** to reflect and read earlier notes on that topic.
   Everything in Yours is free.
 
-No account, analytics or network grant. Notes and personal phrases share
-one local JSON file. Exact keeps reactions, bookmarks, welcome state and
-the optional path separately. Browsing does not save a visit list. Drafts
+No account, analytics or network grant. Notes, personal phrases, reactions,
+bookmarks, welcome state and the optional path share one local JSON file. Browsing does not save a visit list. Drafts
 live in memory while their page is open. Erasing clears the file and
 resets the app's choices, drafts and tabs. It cannot remove browser history,
 backups or already shared copies. Anyone with access to the unlocked app
@@ -43,7 +42,7 @@ can read Yours. Clearing browser site data can remove local entries.
 On iOS, open **Yours → Privacy** to enable app lock. It uses device
 authentication on launch and after backgrounding. The switcher cover works
 independently. The app requests complete file protection and backup exclusion
-for both storage locations. There is no separate password or recovery service.
+for the directory containing this file. There is no separate password or recovery service.
 Use fictional entries until the [device checks](docs/DESIGN.md#before-release)
 are complete.
 

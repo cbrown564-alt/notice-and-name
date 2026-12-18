@@ -19,8 +19,8 @@ test "cancel keeps choices and an open draft, confirmed erasure clears both afte
   tap "erase-confirm"
   clock data
   expect state drafts == []
-  expect state kept == []
-  expect state curious == []
+  expect state myKept == []
+  expect state myCurious == []
   expect tree has "erased"
   reload
   tap "tab-yours"

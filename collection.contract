@@ -18,9 +18,9 @@ members App
   derive visibleIds = topics.map(ch => ch.conceptIds).flat()
   derive visibleFields = fields.filter(n => topic == "" or n.topic == topic)
   derive visiblePhrases = personal.filter(n => (topic == "" or n.topic == topic) and (intent == "" or intent == n.intent))
-  derive examples = lib.concepts.filter(c => visibleIds.includes(c.id)).map(c => c.phrases.filter(p => kept.includes(p.id))).flat()
-  derive marked = resonates.concat(curious).concat(passed)
-  derive savedTopics = notes.map(n => n.topic).concat(lib.concepts.filter(c => marked.includes(c.id) or c.phrases.filter(p => kept.includes(p.id)).length > 0).map(c => c.chapter))
+  derive examples = lib.concepts.filter(c => visibleIds.includes(c.id)).map(c => c.phrases.filter(p => myKept.includes(p.id))).flat()
+  derive marked = myResonates.concat(myCurious).concat(myPassed)
+  derive savedTopics = notes.map(n => n.topic).concat(lib.concepts.filter(c => marked.includes(c.id) or c.phrases.filter(p => myKept.includes(p.id)).length > 0).map(c => c.chapter))
   action finishPractice
     practicing = ""
     concealed = false

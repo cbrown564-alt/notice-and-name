@@ -18,7 +18,7 @@ test "trying a pace changes the words without saving a preference"
   expect tree has "pace-privacy"
   tap "welcome-today"
   expect tree has "prompt"
-  expect state remembered == ""
+  expect state myRemembered == ""
   reload
   expect tree missing "welcome"
   tap "pace-replay"
@@ -144,7 +144,7 @@ test "erase everything empties Yours"
   clock data
   expect tree has "words-empty"
   expect tree has "notes-empty"
-  expect state curious == []
+  expect state myCurious == []
 
 test "a word, a phrase and a note are kept and shown in Yours"
   at "/atlas/angling"
@@ -153,7 +153,7 @@ test "a word, a phrase and a note are kept and shown in Yours"
   type "note-draft" "A small tilt forward."
   tap "note-save"
   clock data
-  expect state resonates.0 == "angling"
+  expect state myResonates.0 == "angling"
   reload
   tap "tab-yours"
   expect text "word-angling" == "Angling"

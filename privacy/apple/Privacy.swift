@@ -55,8 +55,8 @@ public final class PrivacyModule: ExactPackage {
 }
 
 #if os(iOS)
-// Exact stores persisted choices in kv, outside app:/data. Mark the directories
-// themselves, since Exact replaces files atomically. Include pre-upgrade files.
+// Entries and choices share app:/data/notes.json. Exclude its parent so
+// atomic replacements stay covered. Include files from earlier versions.
 private struct LocalFiles {
     let marker: URL
     let roots: [URL]
@@ -64,17 +64,8 @@ private struct LocalFiles {
     var protectedFiles = true
 
     init(_ context: ExactPackageContext) throws {
-        let fm = FileManager.default
         marker = context.data.appendingPathComponent("app-lock")
-        let kv: URL
-        if context.agent {
-            kv = context.data.deletingLastPathComponent().appendingPathComponent("kv")
-        } else {
-            let support = try fm.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
-            guard let id = Bundle.main.bundleIdentifier else { throw CocoaError(.fileNoSuchFile) }
-            kv = support.appendingPathComponent(id).appendingPathComponent("kv")
-        }
-        roots = [context.data, kv]
+        roots = [context.data]
         try refreshProtection()
     }
 

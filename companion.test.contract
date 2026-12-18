@@ -73,7 +73,7 @@ test "partner path has its own order, optional resume and a way back"
   clock settle
   expect text "concept-name" == "Asking"
   expect tree missing "next-concept"
-  expect state remembered == ""
+  expect state myRemembered == ""
   expect state opened == []
   tap "path-overview"
   clock settle
@@ -91,7 +91,7 @@ test "partner path has its own order, optional resume and a way back"
   tap "path-next"
   clock settle
   expect text "concept-name" == "The Language of Touch"
-  expect state position == "touch-language"
+  expect state myPosition == "touch-language"
   tap "tab-atlas"
   tap "atlas-touch-language"
   clock settle
@@ -114,8 +114,8 @@ test "partner path has its own order, optional resume and a way back"
   expect tree has "resume"
   tap "tab-yours"
   tap "forget"
-  expect state remembered == ""
-  expect state position == ""
+  expect state myRemembered == ""
+  expect state myPosition == ""
 
 test "a held touch keeps the description without a motion or a prompt"
   at "/atlas/touch-language"
@@ -152,8 +152,8 @@ test "the last idea on one path can be in the middle of another"
   at "/paths/sensation/touch-language"
   expect tree has "path-end"
   expect tree missing "path-next"
-  expect state remembered == ""
-  expect state position == ""
+  expect state myRemembered == ""
+  expect state myPosition == ""
   expect state opened == []
 
 test "any Say it example can be rewritten into My language with its intent preserved"

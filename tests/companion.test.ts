@@ -22,6 +22,8 @@ function fixture(initial: string) {
     file,
     storage,
     read: () => answer('loadNotes', [true], store, storage),
+    choices: (unlocked = true) => answer('loadChoices', [unlocked], store, storage),
+    choose: () => answer('writeChoices', [['asking'], ['angling'], [], ['example'], 'partner', 'asking', true], store, storage),
     readLocked: () => answer('loadNotes', [false], store, storage),
     write: (text: string, id = '', topic = '', intent = '') =>
       answer('writeEntry', [id, 'phrase', 'asking', text, '', topic, intent], store, storage),
@@ -85,7 +87,7 @@ test('existing phrases stay unlabelled and moving a thought keeps its origin, da
   await expect(f.write('Test', '', 'touch', 'invalid')).rejects.toThrow();
   expect(f.file.raw).toBe(unchanged);
   await f.erase();
-  expect(JSON.parse(f.file.raw)).toEqual({ next: 1, entries: [] });
+  expect(JSON.parse(f.file.raw)).toEqual({ next: 1, entries: [], choices: emptyChoices });
 });
 
 test('bad data refuses ordinary writes but allows deliberate erasure', async () => {
@@ -149,4 +151,45 @@ test('atlas order, IDs, sources and routes agree', () => {
     expect(new Set(w.conceptIds).size).toBe(w.conceptIds.length);
     for (const id of w.conceptIds) expect(ids).toContain(id);
   }
+});
+
+const emptyChoices = {
+  resonates: [], curious: [], passed: [], kept: [], remembered: '', position: '', welcomed: false,
+};
+
+test('migrating choices preserves legacy notes and survives edits, relaunch and erasure', async () => {
+  const initial = JSON.stringify([old]);
+  const f = fixture(initial);
+  expect((await f.choices()).stored).toBe(false);
+  expect(f.file.raw).toBe(initial);
+  f.file.full = true;
+  await expect(f.choose()).rejects.toThrow('No space');
+  expect(f.file.raw).toBe(initial);
+  f.file.full = false;
+  await f.choose();
+  expect(await f.read()).toEqual([mapped]);
+  await f.write('A quiet minute');
+  await f.remove('7');
+  const reopened = fixture(f.file.raw);
+  expect(await reopened.choices()).toEqual({
+    ready: true, stored: true, resonates: ['asking'], curious: ['angling'], passed: [],
+    kept: ['example'], remembered: 'partner', position: 'asking', welcomed: true,
+  });
+  reopened.file.blocked = true;
+  expect(await reopened.choices(false)).toEqual({ ...emptyChoices, ready: false, stored: false });
+  reopened.file.blocked = false;
+  await reopened.erase();
+  expect(await fixture(reopened.file.raw).choices()).toEqual({ ...emptyChoices, ready: true, stored: true });
+  expect(await reopened.read()).toEqual([]);
+});
+
+test('malformed choices cannot be silently overwritten by a note or preference update', async () => {
+  const initial = JSON.stringify({ next: 1, entries: [], choices: { ...emptyChoices, kept: [42] } });
+  const f = fixture(initial);
+  await expect(f.choices()).rejects.toThrow('Invalid choices');
+  await expect(f.choose()).rejects.toThrow('Invalid choices');
+  await expect(f.write('test')).rejects.toThrow('Invalid choices');
+  expect(f.file.raw).toBe(initial);
+  await f.erase();
+  expect((await f.choices()).kept).toEqual([]);
 });
